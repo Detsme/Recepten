@@ -1,0 +1,17 @@
+---
+titel: "Spoom"
+categorie: "Nagerecht"
+personen: 8
+ingredienten:
+  - "4 eiwitten"
+  - "200 gram suiker"
+  - "500 milliliter champane(oise)"
+  - "250 gram sorbetijs"
+bereiding:
+  - "Met mixer eiwitten stijfkloppen en suiker langzaam toevoegen."
+  - "Champie in klein straaltje toevoegen."
+  - "Blijven mixen en epel voor lepel ijs toevoegen."
+---
+## Tip
+
+Zorg bij het kloppen van eiwitten voor een vetvrije beslagkom. Eventueel met een klein beetje azijn schoonmaken. Serveren in hoge glazen eventueel met een suikerrandje ( glas ondersteboven in een klein laagje water en daarna in een laagje suiker dopen.) LET OP MET EIWIT BIJ OUDEREN EN KINDEREN.

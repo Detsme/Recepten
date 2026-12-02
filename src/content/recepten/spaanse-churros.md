@@ -1,0 +1,29 @@
+---
+titel: "Spaanse churros"
+categorie: "Overig"
+personen: 8
+ingredienten:
+  - "500 milliliter warm water"
+  - "500 gram bloem"
+  - "1.5 lepels olijfolie"
+  - "1 theelepel zout"
+  - "3 theelepels bakpoeder"
+  - "1 liter olijfolie om in te frituren"
+bereiding:
+  - "Meng water,"
+  - "1,5 eetlepel olijfolie,"
+  - "zout en bakpoeder in een steelpan."
+  - "Breng aan de kook."
+  - "Zodra het gaat schuimen, haal je het van het vuur en giet je het direct over de bloem in een kom."
+  - "Roer goed door met een houten lepel tot je een stijf deeg hebt."
+  - "Vul een churro pomp of spuitzak met grove kartelmond met het deeg; druk aan om alle lucht te verwijderen."
+  - "Verhit 1 liter olijfolie in een wok of diepe koekenpan."
+  - "Pomp het deeg erui in strengen van 15-20 cm lang."
+  - "Frituur in de olie tot ze goudbruin zijn."
+  - "Frituur in gedeelten, zodat er niet teveel tegelijk in de pan zitten."
+  - "Haal de churros uit de olie en laat uitlekken op keukenpapier."
+  - "Leg ze op een serveerschaal en bestrooi met suiker."
+---
+## Tip
+
+Lekker met koffie of warme chocolademelk.

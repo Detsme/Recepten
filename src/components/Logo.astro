@@ -1,0 +1,112 @@
+---
+// Detsme Recepten logo: a cooking pot whose steam rises as a heart.
+interface Props {
+  variant?: 'header' | 'footer';
+}
+const { variant = 'header' } = Astro.props;
+---
+
+<span class:list={['logo', variant]}>
+  <svg class="pan" viewBox="0 0 64 64" aria-hidden="true">
+    <!-- steam heart -->
+    <path
+      class="hartje"
+      d="M32 21.5c-6.6-4.3-10.5-7.8-10.5-11.8a5.2 5.2 0 0 1 10.5-1.6 5.2 5.2 0 0 1 10.5 1.6c0 4-3.9 7.5-10.5 11.8Z"
+      fill="#e98a9a"></path>
+    <!-- little steam curls -->
+    <path d="M17 17c-2-2.5 2-4 0-7M47 17c2-2.5-2-4 0-7" fill="none" stroke="#e98a9a" stroke-width="2" stroke-linecap="round" opacity="0.7"></path>
+    <!-- lid + knob -->
+    <circle cx="32" cy="26" r="2.6" fill="#4f4f4c"></circle>
+    <rect x="9" y="28" width="46" height="5" rx="2.5" fill="#4f4f4c"></rect>
+    <!-- handles -->
+    <rect x="3" y="36" width="9" height="4.5" rx="2.25" fill="#4f4f4c"></rect>
+    <rect x="52" y="36" width="9" height="4.5" rx="2.25" fill="#4f4f4c"></rect>
+    <!-- pot -->
+    <path d="M11 33h42v9.5A13.5 13.5 0 0 1 39.5 56h-15A13.5 13.5 0 0 1 11 42.5Z" fill="#7fae5e"></path>
+    <path d="M16 39.5h32" stroke="#a9cc8f" stroke-width="2.4" stroke-linecap="round"></path>
+  </svg>
+  <span class="woord">
+    <span class="detsme">Detsme</span>
+    <span class="recepten">recepten</span>
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1;
+  }
+  .pan {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .hartje {
+    transform-origin: 32px 15px;
+    transition: transform 0.3s ease;
+  }
+  :global(a:hover) > .logo .hartje,
+  :global(a:hover) .logo .hartje {
+    animation: klop 0.9s ease;
+  }
+  @keyframes klop {
+    25% {
+      transform: translateY(-3px) scale(1.15);
+    }
+    50% {
+      transform: translateY(-1px) scale(0.95);
+    }
+    75% {
+      transform: translateY(-4px) scale(1.12);
+    }
+  }
+  .woord {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .detsme {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 2.3rem;
+    letter-spacing: -0.01em;
+    color: #4f4f4c;
+  }
+  .recepten {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: 0.32em;
+    color: var(--accent-dark);
+    margin-top: 2px;
+    padding-left: 2px;
+  }
+
+  .footer .pan {
+    width: 40px;
+    height: 40px;
+  }
+  .footer .detsme {
+    font-size: 1.6rem;
+  }
+  .footer .recepten {
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 760px) {
+    .header .pan {
+      width: 42px;
+      height: 42px;
+    }
+    .header .detsme {
+      font-size: 1.75rem;
+    }
+    .header .recepten {
+      font-size: 0.9rem;
+    }
+  }
+</style>

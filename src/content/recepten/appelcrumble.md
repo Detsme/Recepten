@@ -1,0 +1,23 @@
+---
+titel: "Appelcrumble"
+categorie: "Nagerecht"
+personen: 6
+oven: "180°C Hete lucht"
+ingredienten:
+  - "200 gram zelfrijzend bakmeel"
+  - "100 gram basterdsuiker"
+  - "100 gram boter in kleine klontjes"
+  - "500 gram appels"
+  - "80 gram suiker"
+  - "2 theelepels kaneel"
+bereiding:
+  - "Meng het bakmeel met de bastertsuiker"
+  - "Roer de klontjes boter erdoor en wrijf het mengsel tussen de vingers tot het deeg een kruimelstructuur heeft."
+  - "Meng de geschilde en in stukje gesneden appel ( en/of ander fruit) met suiker en kaneel en leg dit in de ovenschaal."
+  - "Strooi de kruimels daarover en druk iets aan."
+  - "Set de schaal in het midden van de oven gedurende 30 minuten."
+  - "Bak tot de crumble lichtbruin is en krokant."
+---
+## Tip
+
+server met vanille of kaneelijs met slagroom. Je kunt vel soorten fruit gebruiken zoals ananas, peren, banaan, Mango, etc etc. Je kunt ook eerst vanillavla of baukje banketbakkersroom en dan pas de kruimels doen.

@@ -1,0 +1,30 @@
+---
+titel: "Duitse kwarktaart met vruchten"
+categorie: "Gebak"
+personen: 12
+oven: "150°C Hete lucht"
+ingredienten:
+  - "5 eieren"
+  - "150 gram suiker"
+  - "1 citroen"
+  - "1000 gram kwark"
+  - "50 gram maizena"
+  - "1 blik fruit naar smaak"
+  - "150 milliliter vruchensap"
+  - "50 milliliter heet water"
+  - "2 blaadjes gelatine"
+benodigdheden:
+  - "taartvorm 26 cm"
+bereiding:
+  - "Voorbereiding"
+  - "Eieren en suiker licht romig kloppen tot een lichte creme"
+  - "Citroensap en kwark mengen"
+  - "Maizena daaraan toevoegen en goed mengen,"
+  - "Vul het beslag in een ingevette springvorm (26 cm)."
+  - "Hete luchtoven 150 ° ongeveer 1 uur bakken"
+  - "Laat afkoelen."
+  - "Vruchten van uw keuze te gebruiken,"
+  - "Gelei kan erover, kan ook zonder"
+  - "Gelei"
+  - "Leg de blaadjes gelatine ca. 5 minuten in koud water. Knijp ze uit. Meng het hete water met het sap en laat de gelatine hierin oplossen. Zet de gelei 30 minuten in de koelkast zodat ze lobbig wordt."
+---

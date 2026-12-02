@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Overzicht from '../components/Overzicht.astro';
+
+const recepten = (await getCollection('recepten')).sort((a, b) =>
+  a.data.titel.localeCompare(b.data.titel, 'nl'),
+);
+---
+
+<Layout title="Mijn favorieten">
+  <Overzicht titel="Mijn favorieten" recepten={recepten}>
+    <p class="leeg" id="geen-fav">
+      Je hebt nog geen favorieten. Klik op het hartje bij een recept om het hier te bewaren.<br />
+      <small>Favorieten worden alleen in deze browser opgeslagen.</small>
+    </p>
+  </Overzicht>
+</Layout>
+
+<script>
+  import { getFavorieten } from '../scripts/favorieten';
+
+  function toon() {
+    const favs = new Set(getFavorieten());
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('.card').forEach((k) => {
+      const ok = favs.has(k.dataset.id!);
+      k.hidden = !ok;
+      if (ok) n++;
+    });
+    document.getElementById('geen-fav')!.hidden = n > 0;
+  }
+  toon();
+  document.addEventListener('favorieten', toon);
+</script>
+
+<style>
+  .leeg {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+</style>

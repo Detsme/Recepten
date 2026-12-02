@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { categorieen } from '../content.config';
+import { catInfo, catSlug } from '../lib/categorie';
+
+const recepten = (await getCollection('recepten')).sort((a, b) =>
+  a.data.titel.localeCompare(b.data.titel, 'nl'),
+);
+const metFoto = recepten.filter((r) => r.data.foto);
+
+// Per category: recipes with a photo first, then the rest.
+const secties = categorieen
+  .map((c) => {
+    const lijst = recepten
+      .filter((r) => r.data.categorie === c)
+      .sort((a, b) => Number(!!b.data.foto) - Number(!!a.data.foto));
+    return { c, totaal: lijst.length, toon: lijst.slice(0, 3) };
+  })
+  .filter((s) => s.totaal > 0);
+---
+
+<Layout actief="home">
+  <!-- Search results (filled by script when ?q= is given) -->
+  <section class="wrap resultaten" id="resultaten" hidden>
+    <h2 class="lijnkop" id="resultaat-kop">Zoekresultaten</h2>
+    <div class="grid">
+      {recepten.map((r) => <RecipeCard recept={r} />)}
+    </div>
+    <p class="leeg" id="leeg" hidden>Niks gevonden. Probeer een ander woord, of <a href="/recepten/">bekijk alle recepten</a>.</p>
+  </section>
+
+  <div id="startpagina">
+    <section class="wrap intro">
+      <h1>Wat eten we vandaag?</h1>
+      <p>
+        Hier verzamelen we al jaren onze lievelingsrecepten: van hachee en draadjevlees tot
+        Dudok-appeltaart en zelfgemaakte churros. Zoek op ingrediënt, blader per gang, of laat je
+        verrassen met een willekeurig recept. Zo is er altijd een antwoord op de vraag: wat eten we
+        vandaag?
+      </p>
+    </section>
+
+    <section class="wrap sectie">
+      <h2 class="lijnkop">Uitgelicht uit eigen keuken</h2>
+      <div class="grid">
+        {metFoto.slice(0, 6).map((r) => <RecipeCard recept={r} />)}
+      </div>
+      <div class="meer">
+        <a href="/recepten/" class="knop donker">Bekijk alle {recepten.length} recepten</a>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2 class="lijnkop">Vind jouw recept</h2>
+        <div class="vind">
+          <a href="/recepten/" class="knop">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
+            Alle recepten A-Z
+          </a>
+          <button type="button" class="knop verras">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7 0 2 1 3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Verras me met een recept
+          </button>
+          <a href="/favorieten/" class="knop">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
+            Mijn favorieten
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {
+      secties.map((s) => (
+        <section class="wrap sectie">
+          <h2 class="lijnkop">{catInfo[s.c].kop}</h2>
+          <div class="grid">
+            {s.toon.map((r) => (
+              <RecipeCard recept={r} />
+            ))}
+          </div>
+          {s.totaal > 3 && (
+            <div class="meer">
+              <a href={`/categorie/${catSlug(s.c)}/`} class="knop donker">
+                Alle {s.totaal} {catInfo[s.c].meervoud.toLowerCase()}
+              </a>
+            </div>
+          )}
+        </section>
+      ))
+    }
+  </div>
+</Layout>
+
+<script>
+  const q = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+  if (q) {
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const woorden = norm(q).split(/\s+/).filter(Boolean);
+    const sectie = document.getElementById('resultaten')!;
+    let n = 0;
+    sectie.querySelectorAll<HTMLElement>('.card').forEach((k) => {
+      const ok = woorden.every((w) => (k.dataset.zoek ?? '').includes(w));
+      k.hidden = !ok;
+      if (ok) n++;
+    });
+    document.getElementById('resultaat-kop')!.textContent = `${n} ${n === 1 ? 'recept' : 'recepten'} met “${q}”`;
+    document.getElementById('leeg')!.hidden = n > 0;
+    document.getElementById('startpagina')!.hidden = true;
+    sectie.hidden = false;
+    (document.getElementById('q') as HTMLInputElement).value = q;
+    document.title = `Zoeken: ${q} · Detsme Recepten`;
+  }
+</script>
+
+<style>
+  .intro {
+    max-width: 900px;
+    padding-top: 56px;
+    padding-bottom: 48px;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 2.6rem);
+    font-weight: 400;
+    margin-bottom: 14px;
+  }
+  .intro p {
+    font-size: 1.15rem;
+    margin: 0;
+    color: #5f5f5c;
+  }
+  .sectie {
+    padding-top: 20px;
+    padding-bottom: 48px;
+  }
+  .resultaten {
+    padding-top: 48px;
+  }
+  .meer {
+    text-align: center;
+    margin-top: 36px;
+  }
+  .band {
+    background: var(--band);
+    padding: 52px 0 56px;
+    margin: 20px 0 56px;
+  }
+  .vind {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+  }
+  .vind .knop {
+    font-size: 0.95rem;
+    padding: 12px 24px;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .leeg {
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+  .leeg a {
+    color: var(--accent-dark);
+  }
+</style>

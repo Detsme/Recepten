@@ -1,0 +1,33 @@
+---
+titel: "Frangipanetaart met peren en pistachenootjes"
+categorie: "Gebak"
+personen: 8
+oven: "170°C Hete lucht"
+ingredienten:
+  - "1 pakje bladerdeeg"
+  - "150 gram amandelpoeder"
+  - "150 gram poedersuiker"
+  - "120 gram boter op kamertemperatuur"
+  - "50 gram bloem"
+  - "4 eieren"
+  - "2 rijpe peren"
+  - "4 lepels gehakte pistachnoten"
+bereiding:
+  - "Broyage:"
+  - "150 gram amandelen of poeder , 150 gram poedersuiker (fijnmalen in robot)"
+  - "Bereiding"
+  - "Klop de boter zacht en voeg de broyage toe,"
+  - "voeg dan 1 ei toe,"
+  - "dan kleine hoeveelheid bloem."
+  - "Ga zo verder tot alles gemengd is."
+  - "Laat dit een nacht rusten"
+  - "Bereidingswijze"
+  - "Neem een vorm 22 cm en, boter en bebloem die, beleg dan met het bladerdeeg. Vul tot de helft met franginpanemengsel;"
+  - "Schil en halveer de peren en snijdt ze in."
+  - "Leg op het deeg"
+  - "Daarna rest deeg toevoegen ( peren nog net iets zichtbaar)"
+  - "Bestrooi met pistachenoten ."
+---
+## Tip
+
+Kan met een randje bloemsuiker of portie opgeklopte room

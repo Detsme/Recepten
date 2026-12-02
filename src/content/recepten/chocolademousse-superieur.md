@@ -1,0 +1,20 @@
+---
+titel: "Chocolademousse superieur"
+categorie: "Nagerecht"
+personen: 6
+ingredienten:
+  - "4 eieren"
+  - "400 gram chocola"
+  - "1 liter slagroom"
+  - "1 eetlepel suiker"
+  - "25 centiliter rum"
+bereiding:
+  - "Klop slagroom stevig en zet koel weg"
+  - "Klop eieren met suiker en drank zeer luchtig"
+  - "Laat chocola smelten ( au bain marie of magnotron)"
+  - "Meng eerst de choco lauw met de eiermassa en daarna met de room"
+  - "Room alleen met spatel \"invouwen\" ( voorzichtig mengen)"
+---
+## Tip
+
+Neem alleen de beste chocola Serveer met iets hards zoals kletskoppen.

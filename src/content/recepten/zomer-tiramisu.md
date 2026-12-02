@@ -1,0 +1,18 @@
+---
+titel: "Zomer Tiramisu"
+categorie: "Nagerecht"
+personen: 6
+ingredienten:
+  - "4 eierdooiers"
+  - "40 gram suiker"
+  - "500 gram mascarpone"
+  - "4 eiwitten"
+  - "10 gram suiker"
+  - "1 zakje vanillesuiker"
+  - "0.5 deciliter citroensap"
+  - "150 gram lange vingers of dunne plakken cake"
+  - "zomerfruit zoals aardbeien, frambozen, bramen, etc"
+bereiding:
+  - "Klop de eidooiers met 40 gr suiker tot een dikke witte creme. klop er 500g mascarpone met vanillesuiker door."
+  - "Klop 3 eiwitten stijf en voeg tijdens het kloppen geleidelijk 10g suiker toe en spatel dit door de dooiercreme. Begin met de lange vingers op de bodem van de schaal. Giet daarover het citroensap. Giet de helft van de creme in een wijde schaal met platte bodem. Leg hierover 2/3 van het fruit overheen. Giet de rest van de creme erover. Rest van het fruit als garnering gebruiken. Laat de tiramisu goed opstijven (minstens twee uur ) in de koelkast."
+---

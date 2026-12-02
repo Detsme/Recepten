@@ -1,0 +1,60 @@
+media:
+  input: public/fotos
+  output: /fotos
+  extensions: [jpg, jpeg, png, webp]
+
+content:
+  - name: recepten
+    label: Recepten
+    type: collection
+    path: src/content/recepten
+    filename: "{fields.titel}.md"
+    view:
+      fields: [titel, categorie, personen]
+      primary: titel
+      sort: [titel, categorie]
+      default:
+        sort: titel
+        order: asc
+    fields:
+      - name: titel
+        label: Naam van het gerecht
+        type: string
+        required: true
+      - name: categorie
+        label: Categorie
+        type: select
+        required: true
+        default: Hoofdgerecht
+        options:
+          values: [Voorgerecht, Hoofdgerecht, Bijgerecht, Nagerecht, Gebak, Overig]
+      - name: personen
+        label: Aantal personen
+        type: number
+      - name: foto
+        label: Foto
+        type: image
+      - name: oven
+        label: Oventemperatuur
+        type: string
+        description: "Bijvoorbeeld: 180°C hete lucht"
+      - name: kcal
+        label: Kilocalorieën per persoon
+        type: number
+      - name: ingredienten
+        label: Ingrediënten
+        type: string
+        list: true
+        description: "Eén ingrediënt per regel, hoeveelheid vooraan (bijv. '200 gram bloem'). Een regel die eindigt op ':' wordt een tussenkopje."
+      - name: benodigdheden
+        label: Benodigdheden
+        type: string
+        list: true
+      - name: bereiding
+        label: Bereiding
+        type: text
+        list: true
+        description: Eén stap per veld
+      - name: body
+        label: Tips en opmerkingen
+        type: rich-text

@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import RecipeCard from './RecipeCard.astro';
+
+interface Props {
+  titel: string;
+  intro?: string;
+  recepten: CollectionEntry<'recepten'>[];
+}
+const { titel, intro, recepten } = Astro.props;
+---
+
+<section class="wrap overzicht">
+  <h1 class="lijnkop">{titel}</h1>
+  {intro && <p class="intro">{intro}</p>}
+  <slot />
+  <div class="grid">
+    {recepten.map((r) => <RecipeCard recept={r} />)}
+  </div>
+</section>
+
+<style>
+  .overzicht {
+    padding-top: 52px;
+  }
+  .intro {
+    text-align: center;
+    color: #5f5f5c;
+    margin: -10px auto 36px;
+    max-width: 640px;
+  }
+  .overzicht :global(.card[hidden]) {
+    display: none;
+  }
+</style>

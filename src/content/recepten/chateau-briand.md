@@ -1,0 +1,20 @@
+---
+titel: "Chateau briand"
+categorie: "Hoofdgerecht"
+personen: 6
+oven: "200°C Hete lucht"
+foto: "/fotos/chateau-briand.jpg"
+ingredienten:
+  - "500 gram Chateau briand"
+  - "peper"
+  - "zout"
+  - "roomboter"
+  - "olijfolie"
+bereiding:
+  - "Vlees minstens 20 minuten buiten de koeling laten rusten."
+  - "Met peper en zout op smaak brengen en in een pan met ruim roomboter en olijfolie aanbraden."
+  - "10 minuten in de oven laten nagaren op 200 graden. ( kerntemperatuur 65 graden )"
+---
+## Tip
+
+Schuin snijden en met champinonroomsaus voor rood vlees opdienen.

@@ -1,0 +1,30 @@
+---
+titel: "Tarte Flambee / Flammenkuche"
+categorie: "Hoofdgerecht"
+personen: 6
+oven: "200°C Hete lucht"
+ingredienten:
+  - "1 pak Broodmix"
+  - "500 gram kwark"
+  - "125 gram creme fraiche"
+  - "4 uien in dunne ringen"
+  - "300 gram stukjes spek"
+  - "peper"
+  - "geraspte kaas"
+bereiding:
+  - "De bodem is een plat stuk deeg, vergelijkbaar met een pizzabodem, alleen vierkant (natuurlijk smaakt het rond ook wel redelijk)."
+  - "Het deeg gewoon volgens gebruiksaanwijzing maken, en er vervolgens hele platte stukken van rollen of gooien."
+  - "Leg dit op een bakplaat."
+  - "Voor het beleg maak je een mengsel van de kwark, de creme fraiche en wat peper."
+  - "Smeer de bodem in met dit mengsel. Strooi daarna uien en spek hieroverheen."
+  - "Als laatste de geraspte kaas."
+  - "Het is belangrijk met geen enkel ingredient zuinig om te gaan."
+  - "De tarte moet nu in de oven."
+  - "De taart moet zo'n 10 tot 15 minuten in de oven."
+  - "Als de spekjes lekker krokant zijn geworden, is ie klaar."
+---
+## Tip
+
+Officieel wordt de tarte in een houtskoolvuur gebakken. 
+Een gasoven levert mooiere resultaten op dan hetelucht. 
+In het mengsel kan je ook roomkaas verwerken.

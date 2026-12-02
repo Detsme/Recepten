@@ -1,0 +1,28 @@
+# Apache-instellingen (Zonnet / Tiscom hosting)
+
+# Altijd via https en www
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://www.detsme.nl%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^detsme\.nl$ [NC]
+RewriteRule ^ https://www.detsme.nl%{REQUEST_URI} [L,R=301]
+
+# Oude receptenlinks doorsturen naar de nieuwe site
+RedirectMatch 301 ^/gerecht/.*$ /
+RedirectMatch 301 ^/index2\.htm$ /
+
+ErrorDocument 404 /404.html
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), screen-wake-lock=(self)"
+  Header always set X-Frame-Options "DENY"
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

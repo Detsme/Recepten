@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Overzicht from '../components/Overzicht.astro';
+
+const recepten = (await getCollection('recepten')).sort((a, b) =>
+  a.data.titel.localeCompare(b.data.titel, 'nl'),
+);
+---
+
+<Layout title="Alle recepten">
+  <Overzicht titel="Alle recepten" intro={`Alle ${recepten.length} recepten op alfabet.`} recepten={recepten} />
+</Layout>

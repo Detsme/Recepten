@@ -1,0 +1,26 @@
+---
+titel: "Gevulde paprika"
+categorie: "Hoofdgerecht"
+personen: 4
+ingredienten:
+  - "4 grote paprika's"
+  - "1 prei ( fijn gesneden )"
+  - "1 grote rode ui ( fijn gesnipperd )"
+  - "150 gram champignons ( fijn gesneden )"
+  - "350 gram gehakt"
+  - "2 eetlepels ketjap manis"
+  - "125 milliliter creme fraiche"
+bereiding:
+  - "Paprika's over de lengte doorsnijden op 1/3 - 2/3 dus net boven het steeltje."
+  - "Van binnenuit alle pitjes verwijderen."
+  - "In kokend water leggen en 10 minuten laten blancheren."
+  - "Gehakt rul bakken met gehaktkruiden. prei. ui en champignons toevoegen."
+  - "Goed doorbakken."
+  - "Ketjap en creme fraiche toevoegen."
+  - "Op smaak brengen met zout en peper."
+  - "op het laatst de in plakjes gesneden geitenkaas toevoegen en goed doorroeren."
+  - "Paprika's vanuit het water laten uitlekken en vullen met gehakt-groente mix."
+---
+## Tip
+
+Serveren met wilde rijst of rijst met noten. Eventueel met een salade serveren.

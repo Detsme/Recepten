@@ -1,0 +1,22 @@
+---
+titel: "Rozijnen-portsaus"
+categorie: "Bijgerecht"
+personen: 4
+ingredienten:
+  - "25 gram rozijnen"
+  - "4 eetlepels rode port"
+  - "30 gram boter"
+  - "2 eetlepels bessengelei"
+  - "1 deciliter vleesfond"
+  - "1 theelepel aardappelpuree"
+bereiding:
+  - "Week de rozijnen in de port ca 30 minuten."
+  - "Giet het braadvet van het vlees ( bijvoorbeeld Chateau briand) uit de pan een laat de bessengelei in de pan smelten."
+  - "Voeg de vleesfond toe en roer de aanbaksel los."
+  - "Voeg de rozijnen en met de port toe en laat de saus 2 minuten koken."
+  - "Roer het aardappelmeel met 1 el water glad en voeg dit al roerende bij de saus. Breng op smaak met peper en zout,"
+  - "Snijd het vlees in dunne plakjes en verdeel deze over 2 borden."
+---
+## Tip
+
+Past perfect bij Chateau Briand
