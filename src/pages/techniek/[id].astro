@@ -1,0 +1,246 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { koppelingen } from '../../lib/technieken';
+
+export async function getStaticPaths() {
+  const technieken = await getCollection('technieken');
+  return technieken.map((techniek) => ({ params: { id: techniek.id }, props: { techniek } }));
+}
+
+const { techniek } = Astro.props;
+const d = techniek.data;
+const { Content } = await render(techniek);
+const heeftBody = techniek.body?.trim().length;
+const recepten = (await koppelingen()).receptenVan.get(techniek.id) ?? [];
+---
+
+<Layout title={d.titel} description={d.samenvatting ?? `Kooktechniek: ${d.titel}.`} actief="technieken">
+  <article class="techniek wrap">
+    <nav class="terug" aria-label="Kruimelpad"><a href="/">Home</a> › <a href="/technieken/">Technieken</a></nav>
+
+    <header class:list={['kop', { 'met-foto': d.foto }]}>
+      <div>
+        <span class="pill" data-cat="Techniek">Kooktechniek</span>
+        <h1>{d.titel}</h1>
+        {d.samenvatting && <p class="samenvatting">{d.samenvatting}</p>}
+      </div>
+      {d.foto && <img class="foto" src={d.foto} alt={d.titel} />}
+    </header>
+
+    <div class:list={['inhoud', { 'met-aside': d.benodigdheden.length > 0 }]}>
+      {
+        d.benodigdheden.length > 0 && (
+          <aside class="benodigd">
+            <h2>Benodigdheden</h2>
+            <ul>
+              {d.benodigdheden.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+      <section>
+        {
+          d.stappen.length > 0 && (
+            <>
+              <h2>Zo doe je het</h2>
+              <ol class="stappen">
+                {d.stappen.map((stap) => (
+                  <li tabindex="0">
+                    <p>{stap}</p>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )
+        }
+        {
+          heeftBody && (
+            <div class="extra">
+              <Content />
+            </div>
+          )
+        }
+      </section>
+    </div>
+  </article>
+
+  {
+    recepten.length > 0 && (
+      <section class="wrap gebruikt">
+        <h2 class="lijnkop">Gebruikt in</h2>
+        <div class="grid">
+          {recepten.map((r) => (
+            <RecipeCard recept={r} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.stappen li').forEach((li) => {
+    const toggle = () => li.classList.toggle('klaar');
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+</script>
+
+<style>
+  .techniek {
+    padding-top: 28px;
+  }
+  .terug {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .terug a {
+    text-decoration: none;
+  }
+  .terug a:hover {
+    color: var(--accent-dark);
+  }
+  .kop {
+    display: grid;
+    gap: 32px;
+    align-items: center;
+    margin-bottom: 40px;
+    max-width: 900px;
+  }
+  .kop.met-foto {
+    grid-template-columns: 1.1fr 1fr;
+    max-width: none;
+  }
+  .kop > * {
+    min-width: 0;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    margin: 10px 0 14px;
+  }
+  .samenvatting {
+    font-size: 1.15rem;
+    color: #5f5f5c;
+    margin: 0;
+  }
+  .foto {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  h2 {
+    font-size: 1.6rem;
+  }
+  .inhoud {
+    display: grid;
+    gap: 40px;
+    align-items: start;
+    max-width: 900px;
+  }
+  .inhoud.met-aside {
+    grid-template-columns: minmax(240px, 320px) 1fr;
+    max-width: none;
+  }
+  .inhoud > * {
+    min-width: 0;
+  }
+  .benodigd {
+    background: var(--band);
+    border-radius: var(--radius);
+    padding: 26px;
+  }
+  .benodigd ul {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  .benodigd li::before {
+    content: '🍳 ';
+  }
+  .stappen {
+    list-style: none;
+    counter-reset: stap;
+    padding: 0;
+    margin: 18px 0 0;
+  }
+  .stappen li {
+    counter-increment: stap;
+    position: relative;
+    padding: 14px 16px 14px 62px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .stappen li:hover {
+    background: var(--band);
+  }
+  .stappen li::before {
+    content: counter(stap);
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-weight: 700;
+    background: var(--cat-techniek);
+    color: #fff;
+  }
+  .stappen p {
+    margin: 0;
+  }
+  .stappen li.klaar p {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .stappen li.klaar::before {
+    content: '✓';
+    background: #c9c9c4;
+  }
+  .extra {
+    margin-top: 32px;
+    padding: 22px 24px;
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+  }
+  .extra :global(h2) {
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+  }
+  .extra :global(h2:not(:first-child)) {
+    margin-top: 18px;
+  }
+  .extra :global(p) {
+    margin: 0;
+  }
+  .gebruikt {
+    padding-top: 64px;
+  }
+
+  @media (max-width: 820px) {
+    .kop.met-foto,
+    .inhoud.met-aside {
+      grid-template-columns: 1fr;
+    }
+    .foto {
+      order: -1;
+    }
+  }
+</style>

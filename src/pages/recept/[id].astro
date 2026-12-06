@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { catInfo, catSlug } from '../../lib/categorie';
+import { koppelingen } from '../../lib/technieken';
 
 export async function getStaticPaths() {
   const recepten = await getCollection('recepten');
@@ -12,6 +13,7 @@ const { recept } = Astro.props;
 const d = recept.data;
 const { Content } = await render(recept);
 const heeftBody = recept.body?.trim().length;
+const technieken = (await koppelingen()).techniekenVan.get(recept.id) ?? [];
 
 // Split "1,5 kg bloem" into a scalable quantity and the rest.
 const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
@@ -140,6 +142,20 @@ const regels = d.ingredienten.map((tekst) => {
           heeftBody && (
             <div class="extra">
               <Content />
+            </div>
+          )
+        }
+        {
+          technieken.length > 0 && (
+            <div class="technieken">
+              <h3>Technieken in dit recept</h3>
+              <ul>
+                {technieken.map((t) => (
+                  <li>
+                    <a href={`/techniek/${t.id}/`}>🔪 {t.data.titel}</a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )
         }
@@ -481,6 +497,31 @@ const regels = d.ingredienten.map((tekst) => {
   .extra :global(p) {
     margin: 0;
   }
+  .technieken {
+    margin-top: 28px;
+  }
+  .technieken ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .technieken a {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cat-techniek) 12%, #fff);
+    color: var(--cat-techniek);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .technieken a:hover {
+    background: var(--cat-techniek);
+    color: #fff;
+  }
 
   @media (max-width: 820px) {
     .kop.met-foto,
@@ -501,6 +542,7 @@ const regels = d.ingredienten.map((tekst) => {
     :global(.site-footer),
     .terug,
     .acties,
+    .technieken,
     .porties {
       display: none !important;
     }

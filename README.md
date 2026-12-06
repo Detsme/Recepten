@@ -36,6 +36,29 @@ Lekker met stroop.
 
 Zet de hoeveelheid vooraan in een ingrediënt: dan rekent het porties-knopje (– / +) hem automatisch om.
 
+## Een kooktechniek toevoegen
+
+In Pages CMS staat naast *Recepten* ook *Kooktechnieken*. Elke techniek is één bestand in [`src/content/technieken/`](src/content/technieken/):
+
+```markdown
+---
+titel: "Uien glazig fruiten"
+samenvatting: "Eén zin uitleg."        # optioneel
+foto: "/fotos/uien.jpg"                # optioneel
+benodigdheden:
+  - "Koekenpan"
+stappen:
+  - "Snijd de uien in ringen."
+recepten:                              # optioneel: naam van het recept zoals op de site
+  - "Hachee"
+---
+## Tip
+
+Extra uitleg.
+```
+
+Bij de recepten die onder `recepten:` staan, verschijnt dan automatisch een link naar de techniek.
+
 ## Lokaal bekijken
 
 ```sh
@@ -45,13 +68,14 @@ npm run dev      # http://localhost:4321
 
 ## Online zetten op Zonnet (Tiscom)
 
-1. **Eerst SSL aanzetten** in het hostingpaneel van Zonnet/Tiscom (Let's Encrypt-certificaat voor `detsme.nl` en `www.detsme.nl`). Nu krijgen bezoekers het certificaat van zonnet.nl te zien, en daardoor de beveiligingswaarschuwing.
-2. `npm run build`
-3. Maak een backup van de oude site, verwijder de oude bestanden en upload de **inhoud** van de map `dist/` (inclusief het verborgen bestand `.htaccess`) via FTP/SFTP naar de webmap.
+**Automatisch:** bij elke wijziging op GitHub (ook via Pages CMS) bouwt GitHub de site en zet hem via FTP op Zonnet ([`.github/workflows/publiceren.yml`](.github/workflows/publiceren.yml)). Dat werkt zodra je dit eenmalig instelt in GitHub, onder *Settings → Secrets and variables → Actions*:
 
-`.htaccess` stuurt alles naar `https://www.detsme.nl`, zet de beveiligingsheaders en leidt oude `/gerecht/`-links naar de nieuwe startpagina. **Let op:** staat SSL nog niet aan, dan geeft die https-doorverwijzing een foutmelding. Haal in dat geval tijdelijk het eerste `RewriteCond`/`RewriteRule`-blok uit `public/.htaccess`.
+- Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`
+- Variabelen (optioneel): `FTP_PROTOCOL` (`ftps` is de standaard, `ftp` als Zonnet geen FTPS ondersteunt) en `FTP_DIR` (de webmap, bijvoorbeeld `/public_html/`; de standaard is de map waarin je na het inloggen terechtkomt)
 
-Na een nieuw recept: opnieuw `npm run build` en de inhoud van `dist/` uploaden.
+**Eenmalig vooraf:**
 
-### Alternatief: automatisch publiceren
-Wil je recepten in de browser toevoegen (Pages CMS) en dat ze vanzelf online komen, dan is gratis hosting via Cloudflare Pages of Netlify handiger. Het domein blijft dan gewoon van jou bij Zonnet: je wijzigt alleen de DNS-records. `public/_headers` is voor die hosts bedoeld.
+1. **Zet SSL aan** in het hostingpaneel van Zonnet/Tiscom (Let's Encrypt-certificaat voor `detsme.nl` en `www.detsme.nl`).
+2. Maak een backup van de oude site en verwijder de oude bestanden uit de webmap. De automatische upload ruimt alleen zijn eigen bestanden op.
+
+**Met de hand (noodroute):** `npm run build` en upload de **inhoud** van `dist/` (inclusief `.htaccess`) via FTP/SFTP.

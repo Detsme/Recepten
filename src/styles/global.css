@@ -23,6 +23,7 @@
   --cat-nagerecht: #c4566a;
   --cat-gebak: #9a6b45;
   --cat-overig: #6a7fd1;
+  --cat-techniek: #3f8a8c;
 }
 
 *,
@@ -174,6 +175,7 @@ h3 {
 [data-cat='Nagerecht'] { --c: var(--cat-nagerecht); }
 [data-cat='Gebak'] { --c: var(--cat-gebak); }
 [data-cat='Overig'] { --c: var(--cat-overig); }
+[data-cat='Techniek'] { --c: var(--cat-techniek); }
 
 /* Recipe grid */
 .grid {

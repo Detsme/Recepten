@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import TechniekCard from '../components/TechniekCard.astro';
+
+const technieken = (await getCollection('technieken')).sort((a, b) =>
+  a.data.titel.localeCompare(b.data.titel, 'nl'),
+);
+---
+
+<Layout title="Kooktechnieken" description="Kooktechnieken uit de keuken van Detsme, stap voor stap uitgelegd." actief="technieken">
+  <section class="wrap overzicht">
+    <h1 class="lijnkop">Kooktechnieken</h1>
+    <p class="intro">Handgrepen en basistechnieken die in onze recepten terugkomen, stap voor stap uitgelegd.</p>
+    {
+      technieken.length ? (
+        <div class="grid">
+          {technieken.map((t) => (
+            <TechniekCard techniek={t} />
+          ))}
+        </div>
+      ) : (
+        <p class="intro">Er staan nog geen technieken op de site.</p>
+      )
+    }
+  </section>
+</Layout>
+
+<style>
+  .overzicht {
+    padding-top: 52px;
+  }
+  .intro {
+    text-align: center;
+    color: #5f5f5c;
+    margin: -10px auto 36px;
+    max-width: 640px;
+  }
+</style>

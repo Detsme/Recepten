@@ -26,4 +26,17 @@ const recepten = defineCollection({
   }),
 });
 
-export const collections = { recepten };
+const technieken = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/technieken' }),
+  schema: z.object({
+    titel: z.string(),
+    samenvatting: z.string().optional(),
+    foto: z.string().optional(),
+    benodigdheden: z.array(z.string()).default([]),
+    stappen: z.array(z.string()).default([]),
+    // Names (or file names) of recipes that use this technique.
+    recepten: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { recepten, technieken };

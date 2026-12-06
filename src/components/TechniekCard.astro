@@ -1,0 +1,100 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  techniek: CollectionEntry<'technieken'>;
+}
+const { techniek } = Astro.props;
+const d = techniek.data;
+---
+
+<article class="card" data-cat="Techniek">
+  <a href={`/techniek/${techniek.id}/`} class="card-link">
+    <div class="thumb">
+      {
+        d.foto ? (
+          <img src={d.foto} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <span class="placeholder" aria-hidden="true">🔪</span>
+        )
+      }
+    </div>
+    <div class="body">
+      <h3>{d.titel}</h3>
+      {d.samenvatting && <p class="samenvatting">{d.samenvatting}</p>}
+      <p class="meta">
+        <span class="pill" data-cat="Techniek">Techniek</span>
+        {d.stappen.length > 0 && <span>{d.stappen.length} stappen</span>}
+      </p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+  .card-link {
+    text-decoration: none;
+    display: block;
+    height: 100%;
+  }
+  .thumb {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--c) 13%, #fff);
+    display: grid;
+    place-items: center;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .card:hover .thumb img {
+    transform: scale(1.04);
+  }
+  .placeholder {
+    font-size: 3.2rem;
+    transition: transform 0.3s ease;
+  }
+  .card:hover .placeholder {
+    transform: scale(1.12) rotate(-6deg);
+  }
+  .body {
+    padding: 16px 18px 18px;
+  }
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin: 0 0 8px;
+  }
+  .samenvatting {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    color: #5f5f5c;
+    line-height: 1.5;
+  }
+  .meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6f6f6b;
+  }
+</style>

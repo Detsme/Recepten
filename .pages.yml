@@ -58,3 +58,45 @@ content:
       - name: body
         label: Tips en opmerkingen
         type: rich-text
+
+  - name: technieken
+    label: Kooktechnieken
+    type: collection
+    path: src/content/technieken
+    filename: "{fields.titel}.md"
+    view:
+      fields: [titel]
+      primary: titel
+      sort: [titel]
+      default:
+        sort: titel
+        order: asc
+    fields:
+      - name: titel
+        label: Naam van de techniek
+        type: string
+        required: true
+      - name: samenvatting
+        label: Korte uitleg
+        type: string
+        description: "Eén zin: wat is het en waarvoor gebruik je het?"
+      - name: foto
+        label: Foto
+        type: image
+      - name: benodigdheden
+        label: Benodigdheden
+        type: string
+        list: true
+      - name: stappen
+        label: Stappen
+        type: text
+        list: true
+        description: Eén stap per veld
+      - name: recepten
+        label: Gebruikt in recepten
+        type: string
+        list: true
+        description: "Naam van het recept zoals op de site (bijv. 'Hachee'). Het recept krijgt dan automatisch een link naar deze techniek."
+      - name: body
+        label: Tips en opmerkingen
+        type: rich-text
