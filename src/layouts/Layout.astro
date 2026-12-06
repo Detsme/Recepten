@@ -15,7 +15,7 @@ interface Props {
   description?: string;
   actief?: string;
 }
-const { title, description = 'De verzamelde recepten van Marleen en Peter.', actief } = Astro.props;
+const { title, description = 'De verzamelde recepten van Marleen, Peter en Steven.', actief } = Astro.props;
 const fullTitle = title ? `${title} · Detsme Recepten` : 'Detsme Recepten';
 const alleIds = (await getCollection('recepten')).map((r) => r.id);
 const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, label: catInfo[c].meervoud }));
@@ -83,7 +83,7 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
     <footer class="voet">
       <div class="wrap">
         <p class="voet-logo"><Logo variant="footer" /></p>
-        <p>Gekookt, geproefd en opgeschreven door Marleen &amp; Peter</p>
+        <p>Gekookt, geproefd en opgeschreven door Marleen, Peter &amp; Steven</p>
       </div>
     </footer>
   </body>
