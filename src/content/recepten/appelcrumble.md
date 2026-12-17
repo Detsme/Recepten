@@ -1,6 +1,11 @@
 ---
 titel: "Appelcrumble"
 categorie: "Nagerecht"
+keuken: "Overig"
+zwaarte: "Gemiddeld"
+seizoen:
+  - "Herfst"
+  - "Winter"
 personen: 6
 oven: "180°C Hete lucht"
 ingredienten:

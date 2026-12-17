@@ -1,6 +1,11 @@
 ---
 titel: "Rozijnen-portsaus"
 categorie: "Bijgerecht"
+keuken: "Frans"
+zwaarte: "Gemiddeld"
+seizoen:
+  - "Herfst"
+  - "Winter"
 personen: 4
 ingredienten:
   - "25 gram rozijnen"

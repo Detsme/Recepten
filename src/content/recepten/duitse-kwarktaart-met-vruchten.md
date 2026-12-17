@@ -1,6 +1,10 @@
 ---
 titel: "Duitse kwarktaart met vruchten"
 categorie: "Gebak"
+keuken: "Duits"
+zwaarte: "Gemiddeld"
+seizoen:
+  - "Zomer"
 personen: 12
 oven: "150°C Hete lucht"
 ingredienten:

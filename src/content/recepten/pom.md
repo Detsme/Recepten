@@ -1,6 +1,8 @@
 ---
 titel: "Pom"
 categorie: "Hoofdgerecht"
+keuken: "Overig"
+zwaarte: "Stevig"
 personen: 6
 oven: "170°C Hete lucht"
 ingredienten:

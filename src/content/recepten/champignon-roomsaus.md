@@ -1,6 +1,8 @@
 ---
 titel: "Champignon roomsaus"
 categorie: "Bijgerecht"
+keuken: "Frans"
+zwaarte: "Stevig"
 personen: 6
 ingredienten:
   - "250 gram champignons"

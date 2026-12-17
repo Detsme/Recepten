@@ -39,6 +39,9 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
         <a href="/" class="logo-link" aria-label="Detsme Recepten, naar de startpagina">
           <Logo />
         </a>
+        <div class="rechts">
+        <a href="/vragen/" class="boodschap-link vraag-link">💬 Vraag het Steven</a>
+        <a href="/boodschappen/" class="boodschap-link">🛒 Boodschappen</a>
         <a href="/favorieten/" class="fav-link" aria-label="Mijn favorieten">
           <span class="hartje-rond">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
@@ -46,6 +49,7 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
           </span>
           <span class="fav-label">Favorieten</span>
         </a>
+        </div>
       </div>
       <nav class="menu" aria-label="Hoofdmenu">
         <div class="wrap menu-rij">
@@ -61,6 +65,8 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
               ))
             }
             <li><a href="/technieken/" class:list={{ actief: actief === 'technieken' }}>Technieken</a></li>
+            <li><a href="/koelkast/" class:list={{ actief: actief === 'koelkast' }}>Koelkast</a></li>
+            <li><a href="/vragen/" class:list={{ actief: actief === 'vragen' }}>Vraag het Steven</a></li>
           </ul>
           <button type="button" class="knop roze verras">🎲 Verras me</button>
         </div>
@@ -84,8 +90,19 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
       <div class="wrap">
         <p class="voet-logo"><Logo variant="footer" /></p>
         <p>Gekookt, geproefd en opgeschreven door Marleen, Peter &amp; Steven</p>
+        <p class="voet-links">
+          <a href="/insturen/">Zelf een recept insturen</a> · <a href="/vragen/">Vraag het Steven</a> · <a href="/technieken/">Kooktechnieken</a> · <a href="/koelkast/">Wat ligt er in de koelkast?</a>
+        </p>
       </div>
     </footer>
+
+    {
+      actief !== 'boodschappen' && (
+        <a href="/boodschappen/" class="boodschap-knop" data-als-favs hidden>
+          🛒 Boodschappenlijstje <span class="fav-teller" hidden />
+        </a>
+      )
+    }
   </body>
 </html>
 
@@ -121,8 +138,27 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
     display: inline-block;
     text-decoration: none;
   }
-  .fav-link {
+  .rechts {
     justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .boodschap-link {
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 0.95rem;
+    color: #5f5f5c;
+  }
+  .boodschap-link:hover {
+    color: var(--accent-dark);
+  }
+  @media (max-width: 1100px) {
+    .vraag-link {
+      display: none;
+    }
+  }
+  .fav-link {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -265,6 +301,54 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
   }
   .voet-logo {
     margin-bottom: 14px !important;
+  }
+  .voet-links {
+    margin-top: 12px !important;
+  }
+  .voet-links a {
+    color: var(--accent-dark);
+  }
+
+  /* Floating shopping-list button, phones only */
+  .boodschap-knop {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .boodschap-knop:not([hidden]) {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgb(0 0 0 / 0.22);
+    }
+    .boodschap-knop .fav-teller:not([hidden]) {
+      position: static;
+      background: #fff;
+      color: var(--accent-dark);
+    }
+    .boodschap-link {
+      display: none;
+    }
+    .voet {
+      padding-bottom: 96px;
+    }
+  }
+  @media print {
+    .top,
+    .voet,
+    .boodschap-knop {
+      display: none !important;
+    }
   }
 
   @media (max-width: 760px) {

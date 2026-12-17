@@ -1,6 +1,8 @@
 ---
 titel: "Champignonroomsaus voor rood vlees"
 categorie: "Bijgerecht"
+keuken: "Frans"
+zwaarte: "Stevig"
 personen: 6
 foto: "/fotos/champignonroomsaus-voor-rood-vlees.jpg"
 ingredienten:

@@ -1,0 +1,28 @@
+---
+// Embeds the recipe data the browser needs (fridge matcher, shopping list) as JSON.
+// A JSON data block is not executed, so it is fine under the strict CSP.
+import { getCollection } from 'astro:content';
+import { variantenPerRecept } from '../lib/varianten';
+
+const varianten = await variantenPerRecept();
+const recepten = (await getCollection('recepten'))
+  .map((r) => ({
+    varianten: (varianten.get(r.id) ?? []).map((v) => ({
+      naam: v.data.naam,
+      erbij: v.data.erbij,
+      weglaten: v.data.weglaten,
+    })),
+    id: r.id,
+    titel: r.data.titel,
+    categorie: r.data.categorie,
+    foto: r.data.foto ?? '',
+    personen: r.data.personen ?? 0,
+    ingredienten: r.data.ingredienten,
+  }))
+  .sort((a, b) => a.titel.localeCompare(b.titel, 'nl'));
+
+// Escape '<' so the JSON can never close the script tag.
+const json = JSON.stringify(recepten).replace(/</g, '\\u003c');
+---
+
+<script type="application/json" id="receptdata" set:html={json} />

@@ -1,0 +1,172 @@
+---
+// Questions to Steven. Asking needs only a name; a question shows up here once it is answered.
+// Data comes from /api/vragen.php (PHP on the server), so it is always current.
+interface Props {
+  /** Recipe id and title; leave out for general cooking questions. */
+  recept?: { id: string; titel: string };
+  /** Also show answered questions about recipes (on the general page). */
+  alles?: boolean;
+  kop?: string;
+}
+const { recept, alles = false, kop = 'Vragen over dit recept' } = Astro.props;
+---
+
+<section class="vragen" data-recept={recept?.id ?? ''} data-alles={alles ? '1' : ''}>
+  <h2>{kop}</h2>
+  <ul class="vraag-lijst" aria-live="polite"></ul>
+  <p class="vraag-leeg" hidden>
+    {recept ? 'Nog geen vragen over dit recept. Stel gerust de eerste!' : 'Nog geen beantwoorde vragen.'}
+  </p>
+
+  <form class="vraag-form" novalidate>
+    <h3>{recept ? 'Vraag het Steven' : 'Stel je kookvraag aan Steven'}</h3>
+    <p class="uitleg">
+      Steven beantwoordt je vraag hier op de site. Je hoeft geen e-mailadres of telefoonnummer op te
+      geven; kijk over een paar dagen gewoon even terug.
+    </p>
+    <label>
+      <span>Je voornaam *</span>
+      <input name="naam" required maxlength="60" autocomplete="given-name" />
+    </label>
+    <label>
+      <span>Je vraag *</span>
+      <textarea name="vraag" required minlength="10" maxlength="1500" rows="4"
+        placeholder={recept ? `Bijv. kan ik ${recept.titel.toLowerCase()} een dag van tevoren maken?` : 'Bijv. hoe lang moet een ei koken voor een zacht eitje?'}
+      ></textarea>
+    </label>
+    <!-- Spam trap: hidden from people, bots fill it in -->
+    <input name="website" class="val" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <p class="privacy">Je voornaam en je vraag worden met het antwoord op de site getoond.</p>
+    <p class="melding" role="status" hidden></p>
+    <button type="submit" class="knop groen">Vraag versturen</button>
+  </form>
+</section>
+
+<script>
+  import { initVragen } from '../scripts/vragen';
+  document.querySelectorAll<HTMLElement>('.vragen').forEach(initVragen);
+</script>
+
+<style>
+  .vragen {
+    margin-top: 48px;
+  }
+  .vragen h2 {
+    font-size: 1.6rem;
+    margin-bottom: 14px;
+  }
+  .vraag-lijst {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 22px;
+    display: grid;
+    gap: 14px;
+  }
+  .vraag-lijst :global(li) {
+    background: var(--band);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .vraag-lijst :global(.v-meta) {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0 0 4px;
+  }
+  .vraag-lijst :global(.v-meta a) {
+    color: var(--accent-dark);
+  }
+  .vraag-lijst :global(.v-vraag) {
+    margin: 0;
+    font-weight: 500;
+    white-space: pre-line;
+  }
+  .vraag-lijst :global(.v-antwoord) {
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    background: #fff;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    white-space: pre-line;
+  }
+  .vraag-lijst :global(.v-antwoord strong) {
+    display: block;
+    font-family: var(--serif);
+    color: var(--accent-dark);
+    margin-bottom: 2px;
+  }
+  .vraag-leeg {
+    color: var(--muted);
+  }
+  .vraag-form {
+    display: grid;
+    gap: 14px;
+    max-width: 640px;
+    padding: 22px 24px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+  }
+  .vraag-form h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .uitleg,
+  .privacy {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+  }
+  label > span {
+    font-weight: 500;
+  }
+  input,
+  textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #cfcfca;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    width: 100%;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .val {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+  }
+  button {
+    justify-self: start;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .melding {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+  }
+  .melding:global(.ok) {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .melding:global(.fout) {
+    background: var(--pink);
+    color: var(--pink-ink);
+  }
+  @media print {
+    .vragen {
+      display: none;
+    }
+  }
+</style>

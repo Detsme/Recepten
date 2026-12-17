@@ -1,0 +1,13 @@
+{
+  "name": "Detsme beheer",
+  "short_name": "Detsme",
+  "start_url": "/beheer/",
+  "scope": "/beheer/",
+  "display": "standalone",
+  "background_color": "#f4f4f2",
+  "theme_color": "#3f7d4e",
+  "icons": [
+    { "src": "/beheer/icoon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.svg?v=2", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

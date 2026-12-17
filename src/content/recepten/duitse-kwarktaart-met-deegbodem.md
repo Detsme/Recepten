@@ -1,6 +1,8 @@
 ---
 titel: "Duitse Kwarktaart met deegbodem"
 categorie: "Gebak"
+keuken: "Duits"
+zwaarte: "Gemiddeld"
 personen: 12
 oven: "200°C Hete lucht"
 ingredienten:

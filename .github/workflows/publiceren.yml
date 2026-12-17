@@ -1,7 +1,11 @@
-# Builds the site on every change to main and uploads it to Zonnet via FTP.
-# Needs repository secrets FTP_SERVER, FTP_USERNAME and FTP_PASSWORD
-# (Settings → Secrets and variables → Actions). Optional variables:
-# FTP_PROTOCOL (ftps or ftp, default ftps) and FTP_DIR (default ./).
+# Builds the site on every change to main and uploads it to the web hosting via FTP.
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD  – upload
+#   BEHEER_SETUPCODE                        – one-time code to create the first beheer account
+#   BEHEER_GITHUB_TOKEN                     – fine-grained token (this repo, Contents: read and write)
+#                                             so the beheer panel can place submissions
+# Optional variables: FTP_PROTOCOL (ftps or ftp, default ftps), FTP_DIR (default ./),
+#   MELDING_EMAIL (gets a short e-mail for each new question or submission).
 name: Publiceren
 
 on:
@@ -32,7 +36,24 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      - name: Upload naar Zonnet
+      # Server settings for the PHP part; secrets never live in the repository.
+      - name: Serverinstellingen schrijven
+        env:
+          SETUPCODE: ${{ secrets.BEHEER_SETUPCODE }}
+          GH_TOKEN_BEHEER: ${{ secrets.BEHEER_GITHUB_TOKEN }}
+          MELDING_EMAIL: ${{ vars.MELDING_EMAIL }}
+          REPO: ${{ github.repository }}
+        run: |
+          php -r 'file_put_contents("dist/api/_config.php", "<?php\nreturn " . var_export([
+            "setupcode" => getenv("SETUPCODE") ?: "",
+            "github_token" => getenv("GH_TOKEN_BEHEER") ?: "",
+            "github_repo" => getenv("REPO"),
+            "github_branch" => "main",
+            "melding_email" => getenv("MELDING_EMAIL") ?: "",
+          ], true) . ";\n");'
+          php -l dist/api/_config.php
+
+      - name: Upload naar de webhosting
         if: env.FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

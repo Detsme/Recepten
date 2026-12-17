@@ -1,6 +1,8 @@
 ---
 titel: "Joodse appeltaart"
 categorie: "Gebak"
+keuken: "Hollands"
+zwaarte: "Stevig"
 personen: 10
 oven: "180°C Hete lucht"
 ingredienten:

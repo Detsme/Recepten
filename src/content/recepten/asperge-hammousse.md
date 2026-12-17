@@ -1,6 +1,10 @@
 ---
 titel: "Asperge-hammousse"
 categorie: "Voorgerecht"
+keuken: "Hollands"
+zwaarte: "Licht"
+seizoen:
+  - "Lente"
 personen: 4
 ingredienten:
   - "400 gram gekookte asperges"

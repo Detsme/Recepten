@@ -1,0 +1,445 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ReceptData from '../components/ReceptData.astro';
+---
+
+<Layout title="Boodschappenlijst" description="De boodschappen voor de recepten in je menu." actief="boodschappen">
+  <ReceptData />
+  <section class="wrap boodschappen">
+    <h1 class="lijnkop">Boodschappenlijst</h1>
+    <p class="intro geen-print">
+      Alles voor de recepten in je menu (de recepten met een hartje). Vink aan wat je al in huis hebt:
+      dat komt niet op de lijst die je print of deelt.
+    </p>
+
+    <div id="leeg" class="leeg" hidden>
+      <p>Je menu is nog leeg. Tik op het hartje bij een recept om het in je menu te zetten.</p>
+      <p>
+        <a href="/recepten/" class="knop">Alle recepten</a>
+        <a href="/koelkast/" class="knop">Wat ligt er in de koelkast?</a>
+      </p>
+    </div>
+
+    <div id="lijst-blok" hidden>
+      <div class="acties geen-print">
+        <button type="button" class="knop groen" id="app">💬 WhatsApp</button>
+        <button type="button" class="knop" id="deel" hidden>📤 Delen</button>
+        <button type="button" class="knop" id="kopieer">📋 Kopiëren</button>
+        <button type="button" class="knop" id="print">🖨️ Printen</button>
+      </div>
+      <p class="melding geen-print" id="melding" role="status" hidden></p>
+
+      <div id="recepten"></div>
+
+      <section class="los">
+        <h2>Overige boodschappen</h2>
+        <ul class="items" id="los-lijst"></ul>
+        <form id="los-form" class="los-form geen-print" autocomplete="off">
+          <label for="los-input" class="sr">Zelf iets toevoegen</label>
+          <input id="los-input" placeholder="Zelf iets toevoegen, bijv. koffie" />
+          <button type="submit" class="knop">Toevoegen</button>
+        </form>
+      </section>
+
+      <p class="geen-print wis">
+        <button type="button" class="link-knop" id="wis-vinkjes">Alle vinkjes wissen</button>
+        ·
+        <button type="button" class="link-knop" id="wis-menu">Menu leegmaken</button>
+      </p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { leesRecepten, isKop, schaalRegel, metVariant, gekozenVarianten } from '../scripts/receptdata';
+  import { getFavorieten } from '../scripts/favorieten';
+
+  const alle = new Map(leesRecepten().map((r) => [r.id, r]));
+  const lees = <T,>(k: string, d: T): T => {
+    try {
+      return JSON.parse(localStorage.getItem(k) ?? '') ?? d;
+    } catch {
+      return d;
+    }
+  };
+  const schrijf = (k: string, v: unknown) => localStorage.setItem(k, JSON.stringify(v));
+
+  const K_PERS = 'detsme-personen';
+  const K_VINK = 'detsme-afgevinkt';
+  const K_LOS = 'detsme-boodschappen-los';
+  let personen: Record<string, number> = lees(K_PERS, {});
+  let vinkjes: string[] = lees(K_VINK, []);
+  let los: string[] = lees(K_LOS, []);
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  /** The current menu: favourite recipes with their (scaled) ingredient lines. */
+  function menu() {
+    const gekozen = gekozenVarianten();
+    return getFavorieten()
+      .map((id) => alle.get(id))
+      .filter((r) => r !== undefined)
+      .map((r) => {
+        const p = personen[r.id] || r.personen;
+        const f = r.personen && p ? p / r.personen : 1;
+        const vi = gekozen[r.id];
+        const variant = vi === undefined ? undefined : r.varianten[vi];
+        return {
+          r,
+          p,
+          variant: variant?.naam,
+          regels: metVariant(r.ingredienten, variant).map((tekst, i) => ({
+            sleutel: `${r.id}|${variant ? vi : ''}|${i}`,
+            kop: isKop(tekst),
+            tekst: isKop(tekst) ? tekst.replace(/:\s*$/, '') : schaalRegel(tekst, f),
+          })),
+        };
+      });
+  }
+
+  const item = (sleutel: string, tekst: string, extra = '') =>
+    `<li><label><input type="checkbox" data-vink="${esc(sleutel)}" ${vinkjes.includes(sleutel) ? 'checked' : ''}><span>${esc(tekst)}</span></label>${extra}</li>`;
+
+  function toon() {
+    const m = menu();
+    document.getElementById('leeg')!.hidden = m.length > 0 || los.length > 0;
+    document.getElementById('lijst-blok')!.hidden = m.length === 0 && los.length === 0;
+
+    document.getElementById('recepten')!.innerHTML = m
+      .map(
+        ({ r, p, variant, regels }) => `<section class="recept">
+          <div class="recept-kop">
+            <h2><a href="/recept/${esc(r.id)}/">${esc(r.titel)}</a>${variant ? ` <small class="variant">· ${esc(variant)}</small>` : ''}</h2>
+            ${
+              r.personen
+                ? `<div class="porties"><button type="button" data-pers="${esc(r.id)}" data-d="-1" aria-label="Minder personen">−</button><output>${p}</output><button type="button" data-pers="${esc(r.id)}" data-d="1" aria-label="Meer personen">+</button><span>pers.</span></div>`
+                : ''
+            }
+            <button type="button" class="link-knop geen-print" data-uit="${esc(r.id)}">Uit menu</button>
+          </div>
+          ${
+            regels.length
+              ? `<ul class="items">${regels.map((g) => (g.kop ? `<li class="subkop">${esc(g.tekst)}</li>` : item(g.sleutel, g.tekst))).join('')}</ul>`
+              : '<p class="geen">Geen ingrediënten opgegeven.</p>'
+          }
+        </section>`,
+      )
+      .join('');
+
+    document.getElementById('los-lijst')!.innerHTML = los
+      .map((t, i) => item(`los|${t}`, t, `<button type="button" class="weg geen-print" data-los="${i}" aria-label="Verwijder ${esc(t)}">×</button>`))
+      .join('');
+  }
+
+  /** Plain-text list of what still has to be bought (unchecked items). */
+  function tekst(markdown: boolean) {
+    const b = (s: string) => (markdown ? `*${s}*` : s.toUpperCase());
+    const delen: string[] = [];
+    for (const { r, p, variant, regels } of menu()) {
+      const open = regels.filter((g) => !g.kop && !vinkjes.includes(g.sleutel));
+      if (!open.length) continue;
+      delen.push([b(r.titel + (variant ? `, ${variant}` : '') + (r.personen ? ` (${p} pers.)` : '')), ...open.map((g) => `- ${g.tekst}`)].join('\n'));
+    }
+    const losOpen = los.filter((t) => !vinkjes.includes(`los|${t}`));
+    if (losOpen.length) delen.push([b('Overig'), ...losOpen.map((t) => `- ${t}`)].join('\n'));
+    return delen.length ? `🛒 Boodschappenlijst\n\n${delen.join('\n\n')}` : '';
+  }
+
+  function meld(t: string) {
+    const el = document.getElementById('melding')!;
+    el.textContent = t;
+    el.hidden = false;
+    setTimeout(() => (el.hidden = true), 3000);
+  }
+  function nietsTeDoen() {
+    const t = tekst(true);
+    if (!t) meld('Alles is afgevinkt: er hoeft niets gehaald te worden.');
+    return t;
+  }
+
+  // --- Events ------------------------------------------------------------------
+  document.addEventListener('change', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (!el.dataset.vink) return;
+    vinkjes = el.checked ? [...vinkjes, el.dataset.vink] : vinkjes.filter((v) => v !== el.dataset.vink);
+    schrijf(K_VINK, vinkjes);
+  });
+
+  document.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    const pers = el.closest<HTMLElement>('[data-pers]');
+    if (pers) {
+      const r = alle.get(pers.dataset.pers!)!;
+      personen[r.id] = Math.max(1, Math.min(99, (personen[r.id] || r.personen) + Number(pers.dataset.d)));
+      schrijf(K_PERS, personen);
+      toon();
+    }
+    const uit = el.closest<HTMLElement>('[data-uit]');
+    if (uit) {
+      // Reuse the shared favourites toggle by clicking a temporary heart.
+      const h = document.createElement('button');
+      h.dataset.fav = uit.dataset.uit!;
+      h.hidden = true;
+      document.body.append(h);
+      h.click();
+      h.remove();
+    }
+    const weg = el.closest<HTMLElement>('[data-los]');
+    if (weg) {
+      los.splice(Number(weg.dataset.los), 1);
+      schrijf(K_LOS, los);
+      toon();
+    }
+  });
+
+  document.getElementById('los-form')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('los-input') as HTMLInputElement;
+    const t = inp.value.trim();
+    if (t && !los.includes(t)) {
+      los.push(t);
+      schrijf(K_LOS, los);
+      toon();
+    }
+    inp.value = '';
+    inp.focus();
+  });
+
+  document.getElementById('app')!.addEventListener('click', () => {
+    const t = nietsTeDoen();
+    if (t) location.href = `https://wa.me/?text=${encodeURIComponent(t)}`;
+  });
+  const deel = document.getElementById('deel')!;
+  if ('share' in navigator) {
+    deel.hidden = false;
+    deel.addEventListener('click', async () => {
+      const t = nietsTeDoen();
+      if (!t) return;
+      try {
+        await navigator.share({ title: 'Boodschappenlijst', text: t });
+      } catch {
+        /* cancelled */
+      }
+    });
+  }
+  document.getElementById('kopieer')!.addEventListener('click', async () => {
+    const t = nietsTeDoen();
+    if (!t) return;
+    try {
+      await navigator.clipboard.writeText(t);
+      meld('Gekopieerd! Plak de lijst waar je maar wilt.');
+    } catch {
+      meld('Kopiëren lukte niet in deze browser.');
+    }
+  });
+  document.getElementById('print')!.addEventListener('click', () => window.print());
+  document.getElementById('wis-vinkjes')!.addEventListener('click', () => {
+    vinkjes = [];
+    schrijf(K_VINK, vinkjes);
+    toon();
+  });
+  document.getElementById('wis-menu')!.addEventListener('click', () => {
+    if (!confirm('Alle recepten uit je menu halen?')) return;
+    localStorage.setItem('detsme-favorieten', '[]');
+    document.dispatchEvent(new CustomEvent('favorieten'));
+  });
+
+  document.addEventListener('favorieten', toon);
+  toon();
+</script>
+
+<style>
+  .boodschappen {
+    padding-top: 52px;
+    max-width: 820px;
+  }
+  .intro {
+    text-align: center;
+    color: #5f5f5c;
+    margin: -10px auto 28px;
+    max-width: 640px;
+  }
+  .leeg {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+  .leeg .knop {
+    margin: 4px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .acties {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .melding {
+    text-align: center;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border-radius: var(--radius);
+    padding: 10px;
+    margin: -12px 0 24px;
+  }
+  .boodschappen :global(.recept),
+  .los {
+    background: var(--band);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .boodschappen :global(.recept-kop) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 8px;
+  }
+  .boodschappen :global(h2) {
+    font-size: 1.4rem;
+    flex: 1;
+    min-width: 0;
+  }
+  .boodschappen :global(h2 a) {
+    text-decoration: none;
+  }
+  .boodschappen :global(h2 a:hover) {
+    color: var(--accent-dark);
+  }
+  .boodschappen :global(h2 .variant) {
+    font-size: 0.95rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .boodschappen :global(.porties) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.9rem;
+  }
+  .boodschappen :global(.porties button) {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .boodschappen :global(.porties output) {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .boodschappen :global(.link-knop),
+  .link-knop {
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+  }
+  .boodschappen :global(.items) {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .boodschappen :global(.items li) {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px dashed var(--line);
+  }
+  .boodschappen :global(.items li:last-child) {
+    border-bottom: 0;
+  }
+  .boodschappen :global(.items label) {
+    flex: 1;
+    display: flex;
+    gap: 11px;
+    padding: 8px 0;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .boodschappen :global(.items input) {
+    accent-color: var(--accent);
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .boodschappen :global(.items input:checked + span) {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .boodschappen :global(.subkop) {
+    font-family: var(--serif);
+    font-weight: 600;
+    padding: 12px 0 2px;
+  }
+  .boodschappen :global(.weg) {
+    border: 0;
+    background: none;
+    font-size: 1.2rem;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0 6px;
+  }
+  .boodschappen :global(.geen) {
+    color: var(--muted);
+    margin: 0;
+  }
+  .los h2 {
+    margin-bottom: 8px;
+  }
+  .los-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .los-form input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    border: 1px solid #cfcfca;
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: #fff;
+  }
+  .wis {
+    text-align: center;
+    color: var(--muted);
+  }
+
+  @media print {
+    .geen-print,
+    .boodschappen :global(.geen-print),
+    .boodschappen :global(.porties button) {
+      display: none !important;
+    }
+    .boodschappen :global(.items li:has(input:checked)) {
+      display: none;
+    }
+    .boodschappen :global(.recept),
+    .los {
+      background: none;
+      border: 1px solid #ddd;
+      break-inside: avoid;
+    }
+    .los:not(:has(li)) {
+      display: none;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 titel: "Chocoladetaart"
 categorie: "Gebak"
+zwaarte: "Stevig"
 personen: 10
 oven: "180°C Hete lucht"
 ingredienten:

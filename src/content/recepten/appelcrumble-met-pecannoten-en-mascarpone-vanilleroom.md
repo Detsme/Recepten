@@ -1,6 +1,11 @@
 ---
 titel: "Appelcrumble met pecannoten en mascarpone-vanilleroom"
 categorie: "Nagerecht"
+keuken: "Overig"
+zwaarte: "Stevig"
+seizoen:
+  - "Herfst"
+  - "Winter"
 personen: 6
 oven: "200°C"
 foto: "/fotos/appelcrumble-met-pecannoten-en-mascarpone-vanilleroom.jpg"

@@ -1,6 +1,8 @@
 ---
 titel: "Gangmakers"
 categorie: "Gebak"
+keuken: "Hollands"
+zwaarte: "Gemiddeld"
 personen: 45
 oven: "210°C Hete lucht"
 ingredienten:

@@ -41,6 +41,14 @@ content:
       - name: kcal
         label: Kilocalorieën per persoon
         type: number
+      - name: bron
+        label: Bron
+        type: string
+        description: "Waar komt het recept vandaan? Boek, tijdschrift, website of persoon."
+      - name: ingestuurd_door
+        label: Ingestuurd door
+        type: string
+        description: "Naam van de bezoeker die het recept heeft ingestuurd."
       - name: ingredienten
         label: Ingrediënten
         type: string
@@ -55,8 +63,77 @@ content:
         type: text
         list: true
         description: Eén stap per veld
+      - name: past_bij
+        label: Past goed bij
+        type: string
+        list: true
+        description: "Naam van een ander recept zoals op de site (bijv. 'Tiramisu'). Komt als 'Tip van de kok' in het menuvoorstel; werkt automatisch ook andersom."
+      - name: keuken
+        label: Keuken
+        type: select
+        description: "Voor automatische menusuggesties: gerechten uit dezelfde keuken passen goed bij elkaar."
+        options:
+          values: [Hollands, Frans, Italiaans, Duits, Spaans, Amerikaans, Aziatisch, Overig]
+      - name: zwaarte
+        label: Zwaarte
+        type: select
+        description: "Licht, gemiddeld of stevig. Bij een stevig hoofdgerecht stelt de site een licht toetje voor."
+        options:
+          values: [Licht, Gemiddeld, Stevig]
+      - name: seizoen
+        label: Seizoen
+        type: select
+        description: "Optioneel: wanneer is dit gerecht op zijn best?"
+        options:
+          values: [Lente, Zomer, Herfst, Winter]
+          multiple: true
       - name: body
         label: Tips en opmerkingen
+        type: rich-text
+
+  - name: varianten
+    label: Varianten
+    type: collection
+    path: src/content/varianten
+    filename: "{fields.recept}-{fields.naam}.md"
+    view:
+      fields: [naam, recept]
+      primary: naam
+      sort: [recept, naam]
+      default:
+        sort: recept
+        order: asc
+    fields:
+      - name: recept
+        label: Variant op recept
+        type: string
+        required: true
+        description: "Naam van het recept zoals op de site (bijv. 'Hachee')."
+      - name: naam
+        label: Naam van de variant
+        type: string
+        required: true
+        description: "Bijv. 'Met rode wijn' of 'Vegetarisch'. Wordt een knopje boven de ingrediënten."
+      - name: erbij
+        label: Extra ingrediënten
+        type: string
+        list: true
+        description: "Eén per regel, hoeveelheid vooraan (rekent mee met het aantal personen)."
+      - name: weglaten
+        label: Weglaten
+        type: string
+        list: true
+        description: "Een woord per regel: elk ingrediënt waarin dat woord staat valt weg (bijv. 'azijn')."
+      - name: stappen
+        label: Extra stappen
+        type: text
+        list: true
+        description: "Komen na de gewone bereiding, licht gemarkeerd."
+      - name: ingestuurd_door
+        label: Ingestuurd door
+        type: string
+      - name: body
+        label: Uitleg
         type: rich-text
 
   - name: technieken

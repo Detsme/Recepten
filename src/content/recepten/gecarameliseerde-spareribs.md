@@ -1,6 +1,8 @@
 ---
 titel: "Gecarameliseerde spareribs"
 categorie: "Hoofdgerecht"
+keuken: "Amerikaans"
+zwaarte: "Stevig"
 personen: 4
 oven: "170°C Hete lucht"
 ingredienten:

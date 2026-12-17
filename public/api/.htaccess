@@ -1,0 +1,4 @@
+# Only the two public endpoints and the recipe list may be requested directly.
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>

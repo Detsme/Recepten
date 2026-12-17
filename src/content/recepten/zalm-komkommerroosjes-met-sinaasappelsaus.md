@@ -1,6 +1,8 @@
 ---
 titel: "Zalm-komkommerroosjes met sinaasappelsaus"
 categorie: "Voorgerecht"
+keuken: "Frans"
+zwaarte: "Licht"
 personen: 2
 kcal: 285
 foto: "/fotos/zalm-komkommerroosjes-met-sinaasappelsaus.jpg"

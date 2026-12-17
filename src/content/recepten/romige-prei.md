@@ -1,6 +1,11 @@
 ---
 titel: "Romige prei"
 categorie: "Hoofdgerecht"
+keuken: "Hollands"
+zwaarte: "Gemiddeld"
+seizoen:
+  - "Herfst"
+  - "Winter"
 personen: 4
 oven: "180°C Hete lucht"
 ingredienten:

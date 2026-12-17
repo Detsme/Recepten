@@ -1,6 +1,8 @@
 ---
 titel: "Tarte Flambee / Flammenkuche"
 categorie: "Hoofdgerecht"
+keuken: "Frans"
+zwaarte: "Gemiddeld"
 personen: 6
 oven: "200°C Hete lucht"
 ingredienten:

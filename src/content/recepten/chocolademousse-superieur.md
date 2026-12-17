@@ -1,6 +1,8 @@
 ---
 titel: "Chocolademousse superieur"
 categorie: "Nagerecht"
+keuken: "Frans"
+zwaarte: "Stevig"
 personen: 6
 ingredienten:
   - "4 eieren"

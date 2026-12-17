@@ -1,0 +1,279 @@
+:root {
+  --groen: #3f7d4e;
+  --groen-licht: #e6f0e8;
+  --rood: #b3261e;
+  --inkt: #2f2f2d;
+  --grijs: #6f6f6b;
+  --lijn: #e4e4e0;
+  --band: #f4f4f2;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--inkt);
+  background: var(--band);
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+.kop {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  background: var(--groen);
+  color: #fff;
+}
+.merk {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wie {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 4px 0 12px;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 4px;
+}
+a {
+  color: var(--groen);
+}
+.kaart {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+label small {
+  font-weight: 400;
+  color: var(--grijs);
+}
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 16px; /* no zoom on iPhone */
+  font-weight: 400;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cfcfca;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--inkt);
+}
+textarea {
+  resize: vertical;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--groen);
+  outline-offset: -1px;
+}
+.rij {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+.knop {
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  background: var(--groen);
+  color: #fff;
+  cursor: pointer;
+  width: 100%;
+}
+.knop.licht {
+  background: var(--band);
+  color: var(--inkt);
+}
+.knop.rood {
+  background: #fbe9e7;
+  color: var(--rood);
+}
+.knoppen {
+  display: flex;
+  gap: 8px;
+}
+.link {
+  border: 0;
+  background: none;
+  color: var(--rood);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+blockquote {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--band);
+  border-radius: 10px;
+  border-left: 4px solid var(--groen);
+}
+details summary {
+  cursor: pointer;
+  color: var(--grijs);
+  font-size: 0.92rem;
+  margin-bottom: 8px;
+}
+details[open] {
+  display: grid;
+  gap: 12px;
+}
+.meta {
+  color: var(--grijs);
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+.melding {
+  background: var(--groen-licht);
+  color: var(--groen);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.fout {
+  background: #fbe9e7;
+  color: var(--rood);
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.leeg {
+  color: var(--grijs);
+  text-align: center;
+  padding: 30px 0;
+}
+.filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 0 12px;
+}
+.filters a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  text-decoration: none;
+  color: var(--inkt);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.filters a.aan {
+  background: var(--groen);
+  color: #fff;
+}
+.lijst {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.lijst a {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--inkt);
+}
+.lijst .meta {
+  margin: 0;
+}
+.label {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--band);
+  font-size: 0.75rem;
+  color: var(--grijs);
+}
+.label.groen {
+  background: var(--groen-licht);
+  color: var(--groen);
+}
+.gebruikers {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.gebruikers li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--lijn);
+}
+.gebruikers form {
+  margin: 0;
+}
+.uitloggen {
+  margin: 20px 0 8px;
+}
+code {
+  font-size: 0.85em;
+  word-break: break-all;
+}
+.tabs {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: #fff;
+  border-top: 1px solid var(--lijn);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs a {
+  flex: 1;
+  text-align: center;
+  padding: 14px 4px;
+  text-decoration: none;
+  color: var(--grijs);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.tabs a.aan {
+  color: var(--groen);
+  box-shadow: inset 0 3px 0 var(--groen);
+}
+.tabs b {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--rood);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 20px;
+}

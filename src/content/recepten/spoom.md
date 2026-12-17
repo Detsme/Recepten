@@ -1,6 +1,10 @@
 ---
 titel: "Spoom"
 categorie: "Nagerecht"
+keuken: "Frans"
+zwaarte: "Licht"
+seizoen:
+  - "Zomer"
 personen: 8
 ingredienten:
   - "4 eiwitten"

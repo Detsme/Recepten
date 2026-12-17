@@ -3,6 +3,10 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { catInfo, catSlug } from '../../lib/categorie';
 import { koppelingen } from '../../lib/technieken';
+import { variantenPerRecept } from '../../lib/varianten';
+import { combinaties } from '../../lib/combineren';
+import { valtWeg } from '../../scripts/receptdata';
+import Vragen from '../../components/Vragen.astro';
 
 export async function getStaticPaths() {
   const recepten = await getCollection('recepten');
@@ -14,6 +18,13 @@ const d = recept.data;
 const { Content } = await render(recept);
 const heeftBody = recept.body?.trim().length;
 const technieken = (await koppelingen()).techniekenVan.get(recept.id) ?? [];
+const varianten = await Promise.all(
+  ((await variantenPerRecept()).get(recept.id) ?? []).map(async (v) => ({
+    ...v.data,
+    Uitleg: v.body?.trim() ? (await render(v)).Content : null,
+  })),
+);
+const menu = await combinaties(recept);
 
 // Split "1,5 kg bloem" into a scalable quantity and the rest.
 const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
@@ -24,7 +35,11 @@ const toNum = (s: string) => {
   }
   return Number(s.replace(',', '.'));
 };
-const regels = d.ingredienten.map((tekst) => {
+type Regel =
+  | { kop: string }
+  | { tekst: string; weg?: string }
+  | { qty: number; qty2?: number; origineel: string; rest: string; weg?: string };
+const ontleed = (tekst: string): Regel => {
   if (/:\s*$/.test(tekst)) return { kop: tekst.replace(/:\s*$/, '') };
   const m = tekst.match(QTY);
   if (!m) return { tekst };
@@ -34,11 +49,20 @@ const regels = d.ingredienten.map((tekst) => {
     origineel: m[0],
     rest: tekst.slice(m[0].length),
   };
+};
+// Mark each line with the variations (indices) that leave it out.
+const regels: Regel[] = d.ingredienten.map((tekst) => {
+  const r = ontleed(tekst);
+  if ('kop' in r) return r;
+  const weg = varianten.flatMap((v, i) => (valtWeg(tekst, v.weglaten) ? [i] : [])).join(' ');
+  return weg ? { ...r, weg } : r;
 });
+const extraRegels = varianten.map((v) => v.erbij.map(ontleed));
+const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].includes(cat);
 ---
 
 <Layout title={d.titel} description={`${d.categorie}: ${d.titel}. Recept van Detsme.`} actief={d.categorie}>
-  <article class="recept wrap" data-personen={d.personen ?? ''}>
+  <article class="recept wrap" data-personen={d.personen ?? ''} data-id={recept.id}>
     <nav class="terug" aria-label="Kruimelpad"><a href="/">Home</a> › <a href={`/categorie/${catSlug(d.categorie)}/`}>{catInfo[d.categorie].meervoud}</a></nav>
 
     <header class:list={['kop', { 'met-foto': d.foto }]}>
@@ -78,13 +102,37 @@ const regels = d.ingredienten.map((tekst) => {
           }
         </div>
         {
-          regels.length ? (
+          varianten.length > 0 && (
+            <div class="varianten" role="radiogroup" aria-label="Variant">
+              <button type="button" class="variant-knop aan" data-kies="" role="radio" aria-checked="true">
+                Origineel
+              </button>
+              {varianten.map((v, i) => (
+                <button type="button" class="variant-knop" data-kies={i} role="radio" aria-checked="false">
+                  {v.naam}
+                </button>
+              ))}
+            </div>
+          )
+        }
+        {
+          regels.length || varianten.length ? (
             <ul class="lijst">
-              {regels.map((r) =>
+              {[
+                ...regels.map((r) => ({ r, variant: undefined as number | undefined })),
+                ...extraRegels.flatMap((lijst, i) =>
+                  lijst.length
+                    ? [
+                        { r: { kop: `Voor de variant ${varianten[i].naam.toLowerCase()}` } as Regel, variant: i },
+                        ...lijst.map((r) => ({ r, variant: i })),
+                      ]
+                    : [],
+                ),
+              ].map(({ r, variant }) =>
                 'kop' in r ? (
-                  <li class="subkop">{r.kop}</li>
+                  <li class:list={['subkop', { 'v-extra': variant !== undefined }]} data-variant={variant} hidden={variant !== undefined}>{r.kop}</li>
                 ) : (
-                  <li>
+                  <li class:list={{ 'v-extra': variant !== undefined }} data-variant={variant} data-weg={r.weg} hidden={variant !== undefined}>
                     <label>
                       <input type="checkbox" />
                       <span>
@@ -137,12 +185,55 @@ const regels = d.ingredienten.map((tekst) => {
               </li>
             ))
           }
+          {
+            varianten.flatMap((v, i) =>
+              v.stappen.map((stap) => (
+                <li tabindex="0" class="v-extra" data-variant={i} hidden>
+                  <p>{stap}</p>
+                </li>
+              )),
+            )
+          }
         </ol>
+        {
+          varianten.map((v, i) => (
+            <div class="variant-uitleg" data-variant={i} hidden>
+              <h3>Variant: {v.naam}</h3>
+              {v.Uitleg && <v.Uitleg />}
+              {v.ingestuurd_door && <p class="bron">Variant ingestuurd door {v.ingestuurd_door}</p>}
+            </div>
+          ))
+        }
+        <p class="variant-insturen">
+          <a href={`/insturen/?variant=${encodeURIComponent(recept.id)}`}>
+            ✏️ Maak jij dit recept op je eigen manier? Stuur je variant in
+          </a>
+        </p>
         {
           heeftBody && (
             <div class="extra">
               <Content />
             </div>
+          )
+        }
+        {
+          (d.bron || d.ingestuurd_door) && (
+            <p class="bron">
+              {d.bron && (
+                <>
+                  Bron:{' '}
+                  {/^https?:\/\//.test(d.bron) ? (
+                    <a href={d.bron} rel="noopener nofollow">
+                      {new URL(d.bron).hostname.replace(/^www\./, '')}
+                    </a>
+                  ) : (
+                    d.bron
+                  )}
+                </>
+              )}
+              {d.bron && d.ingestuurd_door && ' · '}
+              {d.ingestuurd_door && <>Ingestuurd door {d.ingestuurd_door}</>}
+            </p>
           )
         }
         {
@@ -161,10 +252,54 @@ const regels = d.ingredienten.map((tekst) => {
         }
       </section>
     </div>
+
+    {
+      menu.length > 0 && (
+        <section class="menu-voorstel">
+          <h2>{isMenu(d.categorie) ? 'Maak er een menu van' : 'Past goed bij'}</h2>
+          <div class="gangen">
+            {isMenu(d.categorie) && (
+              <article class="gang deze">
+                <p class="gang-naam">{d.categorie}</p>
+                <div class="gang-thumb">{d.foto ? <img src={d.foto} alt="" loading="lazy" /> : <span aria-hidden="true">🍽️</span>}</div>
+                <h3>{d.titel}</h3>
+              </article>
+            )}
+            {menu.map((g) => (
+              <article class="gang" data-gang>
+                <p class="gang-naam">{g.naam}</p>
+                {g.opties.map(({ r, handmatig }, i) => (
+                  <a href={`/recept/${r.id}/`} class="gang-optie" data-id={r.id} hidden={i > 0}>
+                    <div class="gang-thumb">
+                      {r.data.foto ? <img src={r.data.foto} alt="" loading="lazy" /> : <span aria-hidden="true">🍽️</span>}
+                    </div>
+                    <h3>{r.data.titel}</h3>
+                    {handmatig && <p class="tip">👍 Tip van de kok</p>}
+                  </a>
+                ))}
+                {g.opties.length > 1 && (
+                  <button type="button" class="link-knop ander">🔄 Iets anders</button>
+                )}
+              </article>
+            ))}
+          </div>
+          {isMenu(d.categorie) && (
+            <p class="menu-acties">
+              <button type="button" class="knop donker" id="menu-bewaren">🛒 Zet dit menu op mijn boodschappenlijst</button>
+            </p>
+          )}
+        </section>
+      )
+    }
+
+    <Vragen recept={{ id: recept.id, titel: d.titel }} />
   </article>
 </Layout>
 
 <script>
+  import { gekozenVarianten, kiesVariant } from '../../scripts/receptdata';
+  import { getFavorieten } from '../../scripts/favorieten';
+
   // --- Portions ---------------------------------------------------------
   const art = document.querySelector<HTMLElement>('.recept')!;
   const basis = Number(art.dataset.personen) || 0;
@@ -249,6 +384,51 @@ const regels = d.ingredienten.map((tekst) => {
   }
 
   document.getElementById('print')!.addEventListener('click', () => window.print());
+
+  // --- Variations ----------------------------------------------------------
+  const receptId = art.dataset.id!;
+  function toonVariant(kies: string) {
+    document.querySelectorAll<HTMLButtonElement>('.variant-knop').forEach((b) => {
+      const aan = b.dataset.kies === kies;
+      b.classList.toggle('aan', aan);
+      b.setAttribute('aria-checked', String(aan));
+    });
+    document.querySelectorAll<HTMLElement>('[data-variant]').forEach((el) => {
+      el.hidden = el.dataset.variant !== kies;
+    });
+    document.querySelectorAll<HTMLElement>('[data-weg]').forEach((el) => {
+      el.classList.toggle('weg', kies !== '' && el.dataset.weg!.split(' ').includes(kies));
+    });
+    art.classList.toggle('met-variant', kies !== '');
+  }
+  document.querySelectorAll<HTMLButtonElement>('.variant-knop').forEach((b) =>
+    b.addEventListener('click', () => {
+      const kies = b.dataset.kies!;
+      kiesVariant(receptId, kies === '' ? null : Number(kies));
+      toonVariant(kies);
+    }),
+  );
+  const eerder = gekozenVarianten()[receptId];
+  if (eerder !== undefined && document.querySelector(`.variant-knop[data-kies="${eerder}"]`)) toonVariant(String(eerder));
+
+  // --- Menu suggestion -------------------------------------------------------
+  document.querySelectorAll<HTMLElement>('[data-gang]').forEach((gang) => {
+    gang.querySelector('.ander')?.addEventListener('click', () => {
+      const opties = [...gang.querySelectorAll<HTMLElement>('.gang-optie')];
+      const nu = opties.findIndex((o) => !o.hidden);
+      opties.forEach((o, i) => (o.hidden = i !== (nu + 1) % opties.length));
+    });
+  });
+  const bewaarMenu = document.getElementById('menu-bewaren');
+  bewaarMenu?.addEventListener('click', () => {
+    const ids = [receptId, ...[...document.querySelectorAll<HTMLElement>('.gang-optie:not([hidden])')].map((o) => o.dataset.id!)];
+    const favs = getFavorieten();
+    const nieuw = [...favs, ...ids.filter((id) => !favs.includes(id))];
+    localStorage.setItem('detsme-favorieten', JSON.stringify(nieuw));
+    document.dispatchEvent(new CustomEvent('favorieten', { detail: nieuw }));
+    bewaarMenu.textContent = '✓ Op je boodschappenlijst gezet';
+    setTimeout(() => (location.href = '/boodschappen/'), 700);
+  });
 </script>
 
 <style>
@@ -500,6 +680,15 @@ const regels = d.ingredienten.map((tekst) => {
   .technieken {
     margin-top: 28px;
   }
+  .bron {
+    margin: 28px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .bron a {
+    color: var(--accent-dark);
+  }
   .technieken ul {
     list-style: none;
     padding: 0;
@@ -523,6 +712,137 @@ const regels = d.ingredienten.map((tekst) => {
     color: #fff;
   }
 
+  .varianten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -4px 0 14px;
+  }
+  .variant-knop {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .variant-knop:hover {
+    border-color: var(--accent);
+  }
+  .variant-knop.aan {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .lijst li.weg {
+    display: none;
+  }
+  .lijst li.v-extra:not(.subkop) {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border-radius: 8px;
+    padding-inline: 6px;
+  }
+  .stappen li.v-extra {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .variant-uitleg {
+    margin-top: 24px;
+    padding: 18px 22px;
+    border: 2px solid var(--accent-soft);
+    border-radius: 14px;
+  }
+  .variant-uitleg h3 {
+    margin: 0 0 6px;
+  }
+  .variant-uitleg :global(p) {
+    margin: 0 0 6px;
+  }
+  .variant-insturen {
+    margin: 22px 0 0;
+    font-size: 0.92rem;
+  }
+  .variant-insturen a {
+    color: var(--accent-dark);
+  }
+
+  .menu-voorstel {
+    margin-top: 56px;
+    padding: 28px;
+    background: var(--band);
+    border-radius: var(--radius);
+  }
+  .menu-voorstel h2 {
+    margin-bottom: 18px;
+  }
+  .gangen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .gang {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gang.deze {
+    outline: 2px solid var(--accent);
+  }
+  .gang-naam {
+    margin: 0;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .gang-optie {
+    text-decoration: none;
+    color: inherit;
+    display: grid;
+    gap: 6px;
+  }
+  .gang-optie[hidden] {
+    display: none;
+  }
+  .gang-optie:hover h3 {
+    color: var(--accent-dark);
+  }
+  .gang-thumb {
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--band);
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+  }
+  .gang-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gang h3 {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  .tip {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--accent-dark);
+  }
+  .ander {
+    align-self: flex-start;
+    margin-top: auto;
+    font-size: 0.85rem;
+  }
+  .menu-acties {
+    margin: 20px 0 0;
+  }
+
   @media (max-width: 820px) {
     .kop.met-foto,
     .inhoud {
@@ -543,6 +863,9 @@ const regels = d.ingredienten.map((tekst) => {
     .terug,
     .acties,
     .technieken,
+    .varianten,
+    .variant-insturen,
+    .menu-voorstel,
     .porties {
       display: none !important;
     }

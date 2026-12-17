@@ -1,6 +1,8 @@
 ---
 titel: "Scones"
 categorie: "Hoofdgerecht"
+keuken: "Overig"
+zwaarte: "Gemiddeld"
 personen: 7
 oven: "220°C Hete lucht"
 ingredienten:

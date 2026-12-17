@@ -14,6 +14,9 @@ const recepten = (await getCollection('recepten')).sort((a, b) =>
       Je hebt nog geen favorieten. Klik op het hartje bij een recept om het hier te bewaren.<br />
       <small>Favorieten worden alleen in deze browser opgeslagen.</small>
     </p>
+    <p class="naar-lijst" data-als-favs hidden>
+      <a href="/boodschappen/" class="knop donker">🛒 Maak de boodschappenlijst</a>
+    </p>
   </Overzicht>
 </Layout>
 
@@ -35,6 +38,13 @@ const recepten = (await getCollection('recepten')).sort((a, b) =>
 </script>
 
 <style>
+  .naar-lijst {
+    text-align: center;
+    margin: -10px 0 32px;
+  }
+  .naar-lijst[hidden] {
+    display: none;
+  }
   .leeg {
     text-align: center;
     color: var(--muted);

@@ -1,6 +1,8 @@
 ---
 titel: "Tiramisu zonder slagroom"
 categorie: "Nagerecht"
+keuken: "Italiaans"
+zwaarte: "Gemiddeld"
 personen: 6
 ingredienten:
   - "125 milliliter sterke koffie (of zakjes espresso oploskoffie)"

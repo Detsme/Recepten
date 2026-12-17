@@ -1,6 +1,10 @@
 ---
 titel: "Frangipanetaart met peren en pistachenootjes"
 categorie: "Gebak"
+keuken: "Frans"
+zwaarte: "Gemiddeld"
+seizoen:
+  - "Herfst"
 personen: 8
 oven: "170°C Hete lucht"
 ingredienten:

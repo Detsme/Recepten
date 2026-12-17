@@ -1,6 +1,10 @@
 ---
 titel: "Gecaramelliseerde witlof"
 categorie: "Bijgerecht"
+keuken: "Hollands"
+zwaarte: "Licht"
+seizoen:
+  - "Winter"
 personen: 4
 foto: "/fotos/gecaramelliseerde-witlof.jpg"
 ingredienten:

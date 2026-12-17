@@ -1,6 +1,11 @@
 ---
 titel: "Hachee"
 categorie: "Hoofdgerecht"
+keuken: "Hollands"
+zwaarte: "Stevig"
+seizoen:
+  - "Herfst"
+  - "Winter"
 personen: 4
 oven: "150°C Hete lucht"
 kcal: 585

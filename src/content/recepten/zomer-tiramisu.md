@@ -1,6 +1,10 @@
 ---
 titel: "Zomer Tiramisu"
 categorie: "Nagerecht"
+keuken: "Italiaans"
+zwaarte: "Licht"
+seizoen:
+  - "Zomer"
 personen: 6
 ingredienten:
   - "4 eierdooiers"

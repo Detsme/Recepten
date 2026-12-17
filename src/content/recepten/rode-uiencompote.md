@@ -1,6 +1,8 @@
 ---
 titel: "Rode uiencompote"
 categorie: "Bijgerecht"
+keuken: "Frans"
+zwaarte: "Licht"
 personen: 6
 ingredienten:
   - "1 kilogram rode uien in halve ringen"

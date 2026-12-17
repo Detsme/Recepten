@@ -1,0 +1,334 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { categorieen } from '../content.config';
+
+const recepten = (await getCollection('recepten'))
+  .map((r) => ({ id: r.id, titel: r.data.titel }))
+  .sort((a, b) => a.titel.localeCompare(b.titel, 'nl'));
+---
+
+<Layout title="Recept insturen" description="Stuur je eigen lievelingsrecept in voor de Detsme receptensite." actief="insturen">
+  <section class="wrap insturen">
+    <h1 class="lijnkop">Recept insturen</h1>
+    <p class="intro">
+      Heb je een recept dat hier niet mag ontbreken, of maak je een van onze recepten op je eigen
+      manier? Stuur het in! We koken het na en zetten het, met jouw naam, op de site.
+    </p>
+
+    <form id="insturen" novalidate>
+      <fieldset class="soort">
+        <legend>Wat wil je insturen?</legend>
+        <label><input type="radio" name="soort" value="recept" checked /> <span>Een nieuw recept</span></label>
+        <label><input type="radio" name="soort" value="variant" /> <span>Een variant op een recept van de site</span></label>
+      </fieldset>
+
+      <div class="rij">
+        <label>
+          <span>Je naam *</span>
+          <input name="naam" required maxlength="80" autocomplete="name" />
+          <small>Deze naam zetten we bij het recept.</small>
+        </label>
+        <label>
+          <span>Je e-mailadres</span>
+          <input name="email" type="email" maxlength="120" autocomplete="email" />
+          <small>Niet verplicht. Alleen als we je iets willen vragen; we tonen het nooit.</small>
+        </label>
+      </div>
+
+      <div class="alleen-variant" hidden>
+        <label>
+          <span>Op welk recept is het een variant? *</span>
+          <select name="recept" data-verplicht>
+            <option value="">Kies een recept…</option>
+            {recepten.map((r) => <option value={r.id}>{r.titel}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Naam van je variant *</span>
+          <input name="variantnaam" maxlength="80" data-verplicht placeholder="Bijv. 'Met rode wijn' of 'Vegetarisch'" />
+        </label>
+        <label>
+          <span>Wat gaat er extra in?</span>
+          <textarea name="erbij" rows="4" placeholder={'1 dl rode wijn\n2 takjes tijm'}></textarea>
+          <small>Eén ingrediënt per regel, met de hoeveelheid vooraan.</small>
+        </label>
+        <label>
+          <span>Wat laat je weg?</span>
+          <textarea name="weglaten" rows="2" placeholder={'azijn'}></textarea>
+          <small>Eén ingrediënt per regel.</small>
+        </label>
+        <label>
+          <span>Wat doe je anders?</span>
+          <textarea name="stappen" rows="4" placeholder={'Blus het vlees af met de wijn voordat de bouillon erbij gaat.'}></textarea>
+          <small>Eén stap per regel.</small>
+        </label>
+      </div>
+
+      <div class="alleen-recept">
+      <label>
+        <span>Naam van het gerecht *</span>
+        <input name="titel" required />
+      </label>
+
+      <div class="rij">
+        <label>
+          <span>Soort gerecht</span>
+          <select name="categorie">
+            {categorieen.map((c) => <option selected={c === 'Hoofdgerecht'}>{c}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Aantal personen</span>
+          <input name="personen" type="number" min="1" max="99" inputmode="numeric" />
+        </label>
+      </div>
+
+      <label>
+        <span>Bron *</span>
+        <input name="bron" required placeholder="Bijv. 'Oma Jansen', 'Jamie Oliver – 5 ingrediënten, blz. 82' of een link" />
+        <small>Waar komt het recept vandaan? Van een boek, tijdschrift, website of van iemand? Zonder bron kunnen we het helaas niet plaatsen.</small>
+      </label>
+
+      <label>
+        <span>Ingrediënten *</span>
+        <textarea name="ingredienten" rows="8" required placeholder={'250 gram bloem\n500 ml melk\n2 eieren'}></textarea>
+        <small>Eén ingrediënt per regel, met de hoeveelheid vooraan.</small>
+      </label>
+
+      <label>
+        <span>Bereiding *</span>
+        <textarea name="bereiding" rows="8" required placeholder={'Meng de bloem met de melk.\nKlop de eieren erdoor.'}></textarea>
+        <small>Eén stap per regel.</small>
+      </label>
+      </div>
+
+      <label>
+        <span>Tips of opmerkingen</span>
+        <textarea name="tips" rows="3"></textarea>
+      </label>
+
+      <!-- Spam trap: hidden from people, bots fill it in -->
+      <input name="website" class="val" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <label class="akkoord">
+        <input type="checkbox" name="akkoord" required />
+        <span>Ik vind het goed dat dit met mijn naam (en bij een recept de bron) op detsme.nl wordt geplaatst. *</span>
+      </label>
+
+      <p class="melding" id="melding" role="status" hidden></p>
+      <button type="submit" class="knop groen">Recept insturen</button>
+    </form>
+  </section>
+</Layout>
+
+<script>
+  const form = document.getElementById('insturen') as HTMLFormElement;
+  const melding = document.getElementById('melding')!;
+  const knop = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const geladen = Date.now();
+
+  // Recipe or variation: show the right fields and make only those required.
+  const recept = form.querySelector<HTMLElement>('.alleen-recept')!;
+  const variant = form.querySelector<HTMLElement>('.alleen-variant')!;
+  recept.querySelectorAll<HTMLElement>('[required]').forEach((el) => (el.dataset.verplicht = ''));
+  function wissel() {
+    const isVariant = (form.elements.namedItem('soort') as RadioNodeList).value === 'variant';
+    recept.hidden = isVariant;
+    variant.hidden = !isVariant;
+    recept.querySelectorAll<HTMLInputElement>('[data-verplicht]').forEach((el) => (el.required = !isVariant));
+    variant.querySelectorAll<HTMLInputElement>('[data-verplicht]').forEach((el) => (el.required = isVariant));
+    knop.textContent = isVariant ? 'Variant insturen' : 'Recept insturen';
+  }
+  form.querySelectorAll('input[name=soort]').forEach((r) => r.addEventListener('change', wissel));
+
+  // Coming from a recipe page: /insturen/?variant=hachee
+  const vooraf = new URLSearchParams(location.search).get('variant');
+  if (vooraf !== null) {
+    form.querySelector<HTMLInputElement>('input[name=soort][value=variant]')!.checked = true;
+    (form.elements.namedItem('recept') as HTMLSelectElement).value = vooraf;
+  }
+  wissel();
+
+  function meld(tekst: string, soort: 'fout' | 'ok') {
+    melding.textContent = tekst;
+    melding.className = `melding ${soort}`;
+    melding.hidden = false;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form));
+    delete data.akkoord;
+    const tekst = knop.textContent;
+    knop.disabled = true;
+    knop.textContent = 'Bezig met versturen…';
+    try {
+      const res = await fetch('/api/insturen.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...data, bedenktijd: Math.round((Date.now() - geladen) / 1000) }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.fout || '');
+      form.reset();
+      wissel();
+      meld('Dank je wel! We hebben het ontvangen en gaan het binnenkort naproeven. Na redactie verschijnt het op de site.', 'ok');
+    } catch (err) {
+      meld((err as Error).message || 'Er ging iets mis bij het versturen. Probeer het later nog eens.', 'fout');
+    } finally {
+      knop.disabled = false;
+      knop.textContent = tekst;
+    }
+  });
+</script>
+
+<style>
+  .insturen {
+    padding-top: 52px;
+    max-width: 820px;
+  }
+  .intro {
+    text-align: center;
+    color: #5f5f5c;
+    margin: -10px auto 36px;
+    max-width: 640px;
+  }
+  form {
+    display: grid;
+    gap: 20px;
+  }
+  .rij {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+  }
+  label > span {
+    font-weight: 500;
+    color: var(--strong);
+  }
+  small {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #cfcfca;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    width: 100%;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .soort {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+  .soort legend {
+    font-weight: 500;
+    color: var(--strong);
+    margin-bottom: 8px;
+  }
+  .soort label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .soort label:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .soort input {
+    accent-color: var(--accent);
+    width: auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .alleen-recept,
+  .alleen-variant {
+    display: grid;
+    gap: 20px;
+  }
+  .alleen-recept[hidden],
+  .alleen-variant[hidden] {
+    display: none;
+  }
+  .akkoord {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .akkoord span {
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .akkoord input {
+    accent-color: var(--accent);
+    width: 18px;
+    height: 18px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .val {
+    position: absolute;
+    left: -9999px;
+  }
+  button {
+    justify-self: start;
+    font-size: 0.95rem;
+    padding: 12px 28px;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .melding {
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+  }
+  .melding.ok {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .melding.fout {
+    background: var(--pink);
+    color: var(--pink-ink);
+  }
+  @media (max-width: 640px) {
+    .rij {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

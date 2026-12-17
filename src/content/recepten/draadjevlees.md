@@ -1,6 +1,11 @@
 ---
 titel: "Draadjevlees"
 categorie: "Hoofdgerecht"
+keuken: "Hollands"
+zwaarte: "Stevig"
+seizoen:
+  - "Herfst"
+  - "Winter"
 personen: 4
 ingredienten:
   - "500 gram sucadelapjes"

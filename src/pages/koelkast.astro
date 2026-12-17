@@ -1,0 +1,490 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ReceptData from '../components/ReceptData.astro';
+
+const snel = ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', 'aardappelen', 'appels', 'room', 'kaas', 'eieren'];
+---
+
+<Layout title="Wat ligt er in de koelkast?" description="Vul in wat je in huis hebt en krijg een menuvoorstel uit onze recepten." actief="koelkast">
+  <ReceptData />
+  <section class="wrap koelkast">
+    <h1 class="lijnkop">Wat ligt er in de koelkast?</h1>
+    <p class="intro">Vul in wat je in huis hebt. Wij zoeken de recepten die het beste passen en stellen een menu voor.</p>
+
+    <div class="invoer">
+      <form id="toevoegen" class="zoekveld" autocomplete="off">
+        <label for="ingr" class="sr">Ingrediënt</label>
+        <input id="ingr" placeholder="Bijv. kip, prei, room… (Enter om toe te voegen)" />
+        <button type="submit" class="knop groen">Toevoegen</button>
+      </form>
+      <ul class="chips" id="chips" aria-label="Wat je in huis hebt"></ul>
+      <p class="snel">
+        Snel toevoegen:
+        {snel.map((s) => <button type="button" class="snel-knop" data-snel={s}>+ {s}</button>)}
+      </p>
+      <label class="basis">
+        <input type="checkbox" id="basis" checked />
+        <span>Basisvoorraad heb ik altijd (zout, peper, olie, boter, suiker, bloem, water…)</span>
+      </label>
+    </div>
+
+    <div id="resultaat" hidden>
+      <div class="menu-kop">
+        <h2 class="lijnkop">Ons voorstel</h2>
+      </div>
+      <div class="menu" id="menu"></div>
+      <p class="acties">
+        <button type="button" class="knop" id="ander">🔄 Ander voorstel</button>
+        <a href="/boodschappen/" class="knop donker">🛒 Naar mijn boodschappenlijst</a>
+      </p>
+      <p class="hint">Tik op het hartje om een gerecht in je menu te zetten; daarna staat het op je boodschappenlijst.</p>
+
+      <h2 class="lijnkop alles-kop">Alle recepten die passen</h2>
+      <ul class="alles" id="alles"></ul>
+    </div>
+    <p class="leeg" id="leeg" hidden>Geen recepten gevonden met deze ingrediënten. Probeer een ander woord.</p>
+  </section>
+</Layout>
+
+<script>
+  import { leesRecepten, isKop, type Recept } from '../scripts/receptdata';
+
+  const KEY = 'detsme-koelkast';
+  const recepten = leesRecepten();
+
+  // Pantry staples, counted as "in stock" when the checkbox is on.
+  const BASIS = ['zout', 'peper', 'olie', 'olijfolie', 'zonnebloemolie', 'boter', 'roomboter', 'margarine', 'suiker', 'kristalsuiker', 'basterdsuiker', 'bloem', 'water', 'azijn', 'bakpoeder', 'vanillesuiker', 'paneermeel', 'maizena', 'bouillon', 'bouillonblokje', 'nootmuskaat', 'kaneel', 'mosterd', 'ketchup'];
+
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const stam = (w: string) => {
+    const k = w.replace(/(tjes|jes|en|s|e)$/, '');
+    return k.length >= 2 ? k : w;
+  };
+  const woorden = (s: string) => norm(s).split(/[^a-z]+/).filter((w) => w.length >= 2);
+
+  // Compound words that are a different ingredient than their parts (aardappel is no appel).
+  const EIGEN = new Set(['aardappel', 'aardappels', 'aardappelen', 'sinaasappel', 'sinaasappels', 'pijnappel', 'roomboter', 'eiwit', 'eigeel', 'kokosmelk', 'karnemelk']);
+
+  /** Does an ingredient line contain this term? Handles plurals and compounds (geitenkaas ~ kaas). */
+  function bevat(regelWoorden: string[], term: string) {
+    const t = stam(norm(term).trim());
+    if (!t) return false;
+    return regelWoorden.some((w) => {
+      const s = stam(w);
+      if (EIGEN.has(w)) return s === t || t.startsWith(s);
+      if (s === t || w.startsWith(t)) return true;
+      return t.length >= 4 && w.includes(t);
+    });
+  }
+
+  // Pre-split all ingredient lines once.
+  const index = recepten.map((r) => ({
+    r,
+    regels: r.ingredienten.filter((i) => !isKop(i)).map((i) => ({ tekst: i, w: woorden(i) })),
+  }));
+
+  interface Match {
+    r: Recept;
+    score: number;
+    raak: number;
+    mist: string[];
+  }
+
+  function zoek(termen: string[], basis: boolean): Match[] {
+    const uit: Match[] = [];
+    for (const { r, regels } of index) {
+      if (!regels.length) continue;
+      let raak = 0;
+      let heb = 0;
+      const mist: string[] = [];
+      for (const regel of regels) {
+        if (basis && BASIS.some((b) => regel.w.includes(b))) {
+          heb++;
+        } else if (termen.some((t) => bevat(regel.w, t))) {
+          raak++;
+          heb++;
+        } else {
+          mist.push(regel.tekst);
+        }
+      }
+      if (raak === 0) continue;
+      uit.push({ r, raak, mist, score: heb / regels.length });
+    }
+    return uit.sort((a, b) => b.score - a.score || b.raak - a.raak);
+  }
+
+  // --- State ----------------------------------------------------------------
+  let termen: string[] = [];
+  try {
+    termen = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+  } catch {}
+  let ronde = 0;
+
+  const chips = document.getElementById('chips')!;
+  const input = document.getElementById('ingr') as HTMLInputElement;
+  const basisEl = document.getElementById('basis') as HTMLInputElement;
+
+  function bewaar() {
+    localStorage.setItem(KEY, JSON.stringify(termen));
+  }
+  function voegToe(tekst: string) {
+    for (const t of tekst.split(/[,;\n]/).map((s) => s.trim().toLowerCase()).filter(Boolean)) {
+      if (!termen.includes(t)) termen.push(t);
+    }
+    ronde = 0;
+    bewaar();
+    toon();
+  }
+
+  // --- Rendering --------------------------------------------------------------
+  const GANGEN: { naam: string; cats: string[] }[] = [
+    { naam: 'Voorgerecht', cats: ['Voorgerecht'] },
+    { naam: 'Hoofdgerecht', cats: ['Hoofdgerecht'] },
+    { naam: 'Bijgerecht of saus', cats: ['Bijgerecht'] },
+    { naam: 'Toetje', cats: ['Nagerecht', 'Gebak'] },
+  ];
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const pct = (m: Match) => Math.round(m.score * 100);
+  const hart = (id: string) =>
+    `<button type="button" class="hart" data-fav="${esc(id)}" aria-pressed="false" aria-label="Zet in mijn menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg></button>`;
+  const mistTekst = (m: Match) =>
+    m.mist.length ? `Je mist nog: ${m.mist.slice(0, 4).map(esc).join(', ')}${m.mist.length > 4 ? ` en ${m.mist.length - 4} meer` : ''}` : 'Je hebt alles in huis!';
+
+  function toon() {
+    chips.innerHTML = termen
+      .map((t, i) => `<li><span>${esc(t)}</span><button type="button" data-weg="${i}" aria-label="Verwijder ${esc(t)}">×</button></li>`)
+      .join('');
+
+    const res = document.getElementById('resultaat')!;
+    const leeg = document.getElementById('leeg')!;
+    if (!termen.length) {
+      res.hidden = leeg.hidden = true;
+      return;
+    }
+    const matches = zoek(termen, basisEl.checked);
+    res.hidden = !matches.length;
+    leeg.hidden = matches.length > 0;
+    if (!matches.length) return;
+
+    document.getElementById('menu')!.innerHTML = GANGEN.map((g) => {
+      const lijst = matches.filter((m) => g.cats.includes(m.r.categorie));
+      if (!lijst.length) return '';
+      const m = lijst[ronde % lijst.length];
+      return `<article class="gang">
+        <p class="gang-naam">${g.naam}</p>
+        <a href="/recept/${esc(m.r.id)}/" class="gang-link">
+          <div class="thumb">${m.r.foto ? `<img src="${esc(m.r.foto)}" alt="" loading="lazy">` : '<span aria-hidden="true">🍽️</span>'}</div>
+          <h3>${esc(m.r.titel)}</h3>
+        </a>
+        <p class="pas"><span class="balk"><span style="width:${pct(m)}%"></span></span> ${pct(m)}% in huis</p>
+        <p class="mist">${mistTekst(m)}</p>
+        ${hart(m.r.id)}
+      </article>`;
+    }).join('');
+
+    document.getElementById('alles')!.innerHTML = matches
+      .map(
+        (m) => `<li>
+          <a href="/recept/${esc(m.r.id)}/"><strong>${esc(m.r.titel)}</strong></a>
+          <span class="pill" data-cat="${esc(m.r.categorie)}">${esc(m.r.categorie)}</span>
+          <span class="pct">${pct(m)}%</span>
+          <small>${mistTekst(m)}</small>
+          ${hart(m.r.id)}
+        </li>`,
+      )
+      .join('');
+
+    document.dispatchEvent(new CustomEvent('favorieten'));
+  }
+
+  document.getElementById('toevoegen')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    voegToe(input.value);
+    input.value = '';
+    input.focus();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-snel]').forEach((b) =>
+    b.addEventListener('click', () => voegToe(b.dataset.snel!)),
+  );
+  chips.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-weg]');
+    if (!b) return;
+    termen.splice(Number(b.dataset.weg), 1);
+    ronde = 0;
+    bewaar();
+    toon();
+  });
+  basisEl.addEventListener('change', toon);
+  document.getElementById('ander')!.addEventListener('click', () => {
+    ronde++;
+    toon();
+  });
+
+  toon();
+</script>
+
+<style>
+  .koelkast {
+    padding-top: 52px;
+  }
+  .intro {
+    text-align: center;
+    color: #5f5f5c;
+    margin: -10px auto 30px;
+    max-width: 640px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .invoer {
+    max-width: 780px;
+    margin: 0 auto 48px;
+    background: var(--band);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .zoekveld {
+    display: flex;
+    gap: 10px;
+  }
+  .zoekveld input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    border: 1px solid #cfcfca;
+    border-radius: 999px;
+    padding: 10px 18px;
+    background: #fff;
+  }
+  .zoekveld input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .chips {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chips :global(li) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 6px 4px 14px;
+    font-weight: 500;
+  }
+  .chips :global(button) {
+    border: 0;
+    background: rgb(255 255 255 / 0.25);
+    color: #fff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .snel {
+    margin: 16px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .snel-knop {
+    font: inherit;
+    font-size: 0.85rem;
+    border: 1px solid #cfcfca;
+    background: #fff;
+    border-radius: 999px;
+    padding: 3px 12px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .snel-knop:hover {
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  .basis {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 16px;
+    font-size: 0.92rem;
+  }
+  .basis input {
+    accent-color: var(--accent);
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+  .menu :global(.gang) {
+    position: relative;
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    padding-bottom: 16px;
+  }
+  .menu :global(.gang-naam) {
+    margin: 0;
+    padding: 10px 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #5f5f5c;
+    color: #fff;
+  }
+  .menu :global(.gang-link) {
+    text-decoration: none;
+  }
+  .menu :global(.thumb) {
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    font-size: 2.6rem;
+    background: #eaeae6;
+    overflow: hidden;
+  }
+  .menu :global(.thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .menu :global(h3) {
+    font-size: 1.25rem;
+    padding: 12px 16px 4px;
+  }
+  .menu :global(.gang-link:hover h3) {
+    color: var(--accent-dark);
+  }
+  .menu :global(.pas),
+  .menu :global(.mist) {
+    margin: 0;
+    padding: 0 16px;
+    font-size: 0.85rem;
+  }
+  .menu :global(.mist) {
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+  .menu :global(.pas) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--accent-dark);
+  }
+  .menu :global(.balk) {
+    flex: 1;
+    height: 6px;
+    background: #ddddd8;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .menu :global(.balk span) {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+  .koelkast :global(.hart) {
+    position: absolute;
+    top: 48px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 0;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--pink-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  }
+  .koelkast :global(.hart path) {
+    fill: transparent;
+  }
+  .koelkast :global(.hart.aan path) {
+    fill: currentColor;
+  }
+  .acties {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 28px 0 8px;
+  }
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin: 0;
+  }
+  .alles-kop {
+    margin-top: 56px;
+  }
+  .alles {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto;
+    max-width: 900px;
+  }
+  .alles :global(li) {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 12px 56px 12px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .alles :global(li a) {
+    text-decoration: none;
+  }
+  .alles :global(li a:hover) {
+    color: var(--accent-dark);
+  }
+  .alles :global(.pct) {
+    font-weight: 600;
+    color: var(--accent-dark);
+    font-size: 0.9rem;
+  }
+  .alles :global(small) {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .alles :global(.hart) {
+    top: 10px;
+    right: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .leeg {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+</style>

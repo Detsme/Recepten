@@ -22,6 +22,9 @@ function render() {
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', aan ? 'Verwijder uit favorieten' : 'Bewaar als favoriet');
   });
+  document.querySelectorAll<HTMLElement>('[data-als-favs]').forEach((el) => {
+    el.hidden = favs.size === 0;
+  });
   document.querySelectorAll<HTMLElement>('.fav-teller').forEach((t) => {
     t.hidden = favs.size === 0;
     t.textContent = String(favs.size);

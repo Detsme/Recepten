@@ -1,6 +1,8 @@
 ---
 titel: "Tiramisu"
 categorie: "Nagerecht"
+keuken: "Italiaans"
+zwaarte: "Stevig"
 personen: 6
 ingredienten:
   - "125 milliliter sterke koffie (eventueel met zakjes espresso oplos"

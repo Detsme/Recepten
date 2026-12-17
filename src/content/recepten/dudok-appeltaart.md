@@ -1,6 +1,8 @@
 ---
 titel: "Dudok Appeltaart"
 categorie: "Gebak"
+keuken: "Hollands"
+zwaarte: "Stevig"
 personen: 10
 ingredienten:
   - "300 gram bloem"

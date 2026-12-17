@@ -1,6 +1,8 @@
 ---
 titel: "Poffertjes"
 categorie: "Hoofdgerecht"
+keuken: "Hollands"
+zwaarte: "Gemiddeld"
 personen: 6
 ingredienten:
   - "125 gram bloem"

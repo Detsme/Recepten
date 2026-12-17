@@ -1,6 +1,8 @@
 ---
 titel: "Gevulde paprika"
 categorie: "Hoofdgerecht"
+keuken: "Hollands"
+zwaarte: "Gemiddeld"
 personen: 4
 ingredienten:
   - "4 grote paprika's"

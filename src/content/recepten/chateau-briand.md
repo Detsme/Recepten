@@ -1,6 +1,10 @@
 ---
 titel: "Chateau briand"
 categorie: "Hoofdgerecht"
+keuken: "Frans"
+zwaarte: "Stevig"
+past_bij:
+  - "Champignonroomsaus voor rood vlees"
 personen: 6
 oven: "200°C Hete lucht"
 foto: "/fotos/chateau-briand.jpg"

@@ -1,6 +1,8 @@
 ---
 titel: "Zanddeeg appeltaart"
 categorie: "Gebak"
+keuken: "Hollands"
+zwaarte: "Stevig"
 personen: 6
 oven: "175°C Hete lucht"
 ingredienten:
