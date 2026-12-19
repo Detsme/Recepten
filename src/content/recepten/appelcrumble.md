@@ -20,15 +20,15 @@ ingredienten:
   - "80 gram suiker"
   - "2 theelepels kaneel"
 bereiding:
-  - "Meng het bakmeel met de bastertsuiker"
+  - "Meng het bakmeel met de basterdsuiker"
   - "Roer de klontjes boter erdoor en wrijf het mengsel tussen de vingers tot het deeg een kruimelstructuur heeft."
-  - "Meng de geschilde en in stukje gesneden appel ( en/of ander fruit) met suiker en kaneel en leg dit in de ovenschaal."
+  - "Meng de geschilde en in stukjes gesneden appel (en/of ander fruit) met suiker en kaneel en leg dit in de ovenschaal."
   - "Strooi de kruimels daarover en druk iets aan."
-  - "Set de schaal in het midden van de oven gedurende 30 minuten."
+  - "Zet de schaal in het midden van de oven gedurende 30 minuten."
   - "Bak tot de crumble lichtbruin is en krokant."
 benodigdheden:
   - "ovenschaal"
 ---
 ## Tip
 
-server met vanille of kaneelijs met slagroom. Je kunt veel soorten fruit gebruiken zoals ananas, peren, banaan, Mango, etc etc. Je kunt ook eerst vanillevla of baukje banketbakkersroom en dan pas de kruimels doen.
+Serveer met vanille of kaneelijs met slagroom. Je kunt veel soorten fruit gebruiken zoals ananas, peren, banaan, Mango, etc. Je kunt ook eerst vanillevla of Baukje banketbakkersroom en dan pas de kruimels doen.

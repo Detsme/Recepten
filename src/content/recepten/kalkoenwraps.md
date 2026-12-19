@@ -14,12 +14,12 @@ ingredienten:
   - "1 paprika gesnipperd"
   - "1 trosje cherrytomaatjes klein gesneden"
 bereiding:
-  - "wrap op snijplank leggen"
-  - "insmeren met kaas"
-  - "plak kalkoen filet erop"
-  - "uii, paprika, tomaatjes etc toevoegen"
-  - "wrap oprollen en in folie in de koelkast leggen tot gebruik"
-  - "net voor gebruik uit folie en in stukjes serveren"
+  - "Wrap op snijplank leggen"
+  - "Insmeren met kaas"
+  - "Plak kalkoenfilet erop"
+  - "Ui, paprika, tomaatjes etc toevoegen"
+  - "Wrap oprollen en in folie in de koelkast leggen tot gebruik"
+  - "Net voor gebruik uit folie en in stukjes serveren"
 benodigdheden:
   - "folie"
 ---

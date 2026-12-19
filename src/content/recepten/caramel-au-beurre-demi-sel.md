@@ -25,7 +25,7 @@ benodigdheden:
 ---
 ## Tip
 
-Deze creme is delicieux op pannenkoeken !!
-Voor gebruik, warm de caramel au bain Marie op.
+Deze crème is delicieus op pannenkoeken!
+Voor gebruik, warm de caramel au bain-marie op.
 Het citroenzuur zorgt ervoor dat de suiker niet gaat klonteren
-Kan 2 a 3 maanden in de koelkast worden bewaard. ( de suiker werkt als conserveringsmiddel)
+Kan 2 à 3 maanden in de koelkast worden bewaard. (de suiker werkt als conserveringsmiddel)

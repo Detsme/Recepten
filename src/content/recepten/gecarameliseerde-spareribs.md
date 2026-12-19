@@ -1,5 +1,5 @@
 ---
-titel: "Gecarameliseerde spareribs"
+titel: "Gekarameliseerde spareribs"
 categorie: "Hoofdgerecht"
 keuken: "Amerikaans"
 zwaarte: "Stevig"
@@ -14,7 +14,7 @@ ingredienten:
   - "zout"
   - "peper"
   - "20 mini maïskolfjes"
-  - "1 deciliter arachidisolie"
+  - "1 deciliter arachideolie"
   - "2 takjes rozemarijn"
   - "2 takjes tijm"
   - "50 gram honing"
@@ -26,13 +26,13 @@ ingredienten:
   - "3 dooiers"
 bereiding:
   - "Laat de varkensribbetjes in ruim kokend water met zout ± 15 minuten koken, laat ze uitlekken, en dep ze met keukenpapier droog en snijd ze van elkaar los."
-  - "Blancheer de verse maïskolfjes in ruim kokend met zout ± 15 minuten."
-  - "Verhit 1 dl arachide-olie en bak de ribbetjes samen met de knoflook, de rozemarijn, tijm en laurier 10 minuten tot de ribbetjes bruin zijn."
+  - "Blancheer de verse maïskolfjes in ruim kokend water met zout ± 15 minuten."
+  - "Verhit 1 dl arachideolie en bak de ribbetjes samen met de knoflook, de rozemarijn, tijm en laurier 10 minuten tot de ribbetjes bruin zijn."
   - "Doe het vlees over in de braadslede."
   - "Verwarm de oven voor op 170°C."
   - "Vermeng de honing met de gember, tomatenpuree, azijn, sojasaus, olijfolie en eidooiers."
   - "Strijk dit mengsel over het vlees, zodat de ribbetjes goed zijn bedekt."
-  - "Laat de ribbetjes in het midden van de oven in 35-45 minuten carameliseren."
+  - "Laat de ribbetjes in het midden van de oven in 35-45 minuten karameliseren."
   - "Verdeel de ribbetjes met de maïskolfjes over de borden, schenk de achtergebleven saus eromheen."
 benodigdheden:
   - "braadslede"

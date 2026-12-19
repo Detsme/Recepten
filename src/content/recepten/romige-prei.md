@@ -12,27 +12,27 @@ ingredienten:
   - "2 grote preien"
   - "1 teentje knoflook"
   - "125 gram champignons"
-  - "125 milliliter Creme fraiche"
-  - "4 Zalmfilets"
+  - "125 milliliter crème fraîche"
+  - "4 zalmfilets"
   - "75 milliliter zoete witte wijn"
   - "100 gram geraspte oude kaas"
   - "2 theelepels kerriepoeder"
 bereiding:
-  - "Snij de prei in kleine stukjes"
-  - "bestrooi de zalm (of andere vis) met peper en zout"
-  - "bak de prei met een beetje boter een beetje op"
-  - "voeg de champginons toe"
-  - "blus af met de witte wijn"
-  - "voeg de kerrie toe"
-  - "voeg de creme fraiche toe"
-  - "voeg de knoflook toe"
-  - "proef af en voeg naar smaak pepper en zout toe"
+  - "Snijd de prei in kleine stukjes"
+  - "Bestrooi de zalm (of andere vis) met peper en zout"
+  - "Bak de prei met een beetje boter een beetje op"
+  - "Voeg de champignons toe"
+  - "Blus af met de witte wijn"
+  - "Voeg de kerrie toe"
+  - "Voeg de crème fraîche toe"
+  - "Voeg de knoflook toe"
+  - "Proef af en voeg naar smaak peper en zout toe"
   - "Leg de zalm in een ovenvaste schaal"
-  - "leg daar het preimengsel overheen (ook het vocht)"
-  - "bestrooi met de geraspte kaas"
+  - "Leg daar het preimengsel overheen (ook het vocht)"
+  - "Bestrooi met de geraspte kaas"
 benodigdheden:
   - "ovenvaste schaal"
 ---
 ## Tip
 
-je kan boven op de geraspte kaas ook nog cashewnoten strooien Prima met pasta. Je kan nog varieren door er paprika bij te doen of een lenteuitje
+Je kan boven op de geraspte kaas ook nog cashewnoten strooien Prima met pasta. Je kan nog variëren door er paprika bij te doen of een lenteuitje

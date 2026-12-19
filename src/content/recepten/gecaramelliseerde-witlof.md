@@ -1,5 +1,5 @@
 ---
-titel: "Gecaramelliseerde witlof"
+titel: "Gekarameliseerde witlof"
 categorie: "Bijgerecht"
 keuken: "Hollands"
 zwaarte: "Licht"
@@ -12,7 +12,7 @@ ingredienten:
   - "100 gram boter"
   - "2 eetlepels olijfolie"
   - "1 flesje oud bruin /bock bier / kriek"
-  - "0.5 bouillon blokje (tuinkruiden)"
+  - "0.5 bouillonblokje (tuinkruiden)"
   - "2 eetlepels kristalsuiker"
   - "2 eetlepels bruine suiker"
 bereiding:

@@ -7,8 +7,8 @@ personen: 6
 foto: "/fotos/champignonroomsaus-voor-rood-vlees.jpg"
 ingredienten:
   - "restjes van runderhaas"
-  - "1 grote ui ( fijn versnipperd )"
-  - "250 gram champignons ( gesneden )"
+  - "1 grote ui (fijn versnipperd)"
+  - "250 gram champignons (gesneden)"
   - "100 gram boter"
   - "2 eetlepels olijfolie"
   - "1 tomaat"

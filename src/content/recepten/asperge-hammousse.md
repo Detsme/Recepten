@@ -26,7 +26,7 @@ bereiding:
   - "Laten afkoelen en dan de slagroom er door spatelen."
   - "Verdeel de mousse over 4 ramequins en laat deze afkoelen in de koelkast."
   - "Pureer de achterham in de keukenmachine"
-  - "Verwarm de bouillon en los hier de (geweekte)gelatineblaadjes in op."
+  - "Verwarm de bouillon en los hier de (geweekte) gelatineblaadjes in op."
   - "Laat wat afkoelen en spatel de slagroom door het mengsel."
   - "Verdeel de hammousse over de ramequins boven op de aspergemousse."
   - "Laat minstens 2 uur in de koelkast opstijven."

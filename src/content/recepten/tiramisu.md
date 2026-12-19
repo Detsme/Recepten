@@ -9,7 +9,7 @@ foto_maker: "Javier Lastras"
 foto_licentie: "CC BY 2.0"
 foto_bron: "https://commons.wikimedia.org/wiki/File:Dessert_Tiramisu.jpg"
 ingredienten:
-  - "125 milliliter sterke koffie (eventueel met zakjes espresso oplos"
+  - "125 milliliter sterke koffie (eventueel met zakjes oplosespresso)"
   - "4 eidooiers"
   - "40 gram suiker"
   - "3 eetlepels advocaat"
@@ -22,9 +22,9 @@ ingredienten:
   - "2 eetlepels roomboter"
   - "flinke scheut Calvados"
 bereiding:
-  - "Mascarpone. ( Kan voor een Light versie vervangen worden door 500 Gr magere kwark met wat vanille essence)"
-  - "lop de eidooiers met 40 gr suiker tot een dikke witte creme. Roer er 500g mascarpone, 3 el advocaat en 2 el rum door."
-  - "Klop 3 eiwitten stijf en voeg tijdens het kloppen geleidelijk 10g suiker toe en spatel dit door de dooiercreme. Giet de helft van de creme in een wijde schaal met platte bodem. Dompel de lange vingers ( of de cake ) heel even in de koffie en leg ze naast elkaar over de creme. Giet de rest van de creme erover. Laat de tiramisu goed opstijven ( minstens twee uur ) in de koelkast. Kijk even bij serveertips voor een uitgebreide versie."
+  - "Mascarpone. (Kan voor een light versie vervangen worden door 500 gram magere kwark met wat vanille-essence)"
+  - "Klop de eidooiers met 40 gr suiker tot een dikke witte crème. Roer er 500 g mascarpone, 3 el advocaat en 2 el rum door."
+  - "Klop 3 eiwitten stijf en voeg tijdens het kloppen geleidelijk 10 g suiker toe en spatel dit door de dooiercrème. Giet de helft van de crème in een wijde schaal met platte bodem. Dompel de lange vingers (of de cake) heel even in de koffie en leg ze naast elkaar over de crème. Giet de rest van de crème erover. Laat de tiramisu goed opstijven (minstens twee uur) in de koelkast. Kijk even bij serveertips voor een uitgebreide versie."
   - "Als je wilt kan je de Tiramisu serveren met \"eilandjes\" van appel. Dat maakt het extra lekker en feestelijk."
   - "Hiervoor doe je de boter in een koekenpan. Als dit gesmolten is de appelpartjes erbij en goed door laten bakken. Flinke scheut Calvados erbij en de kaneel toevoegen. Laten sudderen tot het een appelcompote is. Laat eerst goed afkoelen en schep met een lepel de eilandjes over de Tiramisu heen voordat je alles in de koelkast zet om op te stijven."
 benodigdheden:

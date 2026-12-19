@@ -17,9 +17,9 @@ ingredienten:
 bereiding:
   - "Klop slagroom stevig en zet koel weg"
   - "Klop eieren met suiker en drank zeer luchtig"
-  - "Laat chocola smelten ( au bain marie of magnotron)"
+  - "Laat chocola smelten (au bain-marie of magnetron)"
   - "Meng eerst de choco lauw met de eiermassa en daarna met de room"
-  - "Room alleen met spatel \"invouwen\" ( voorzichtig mengen)"
+  - "Room alleen met spatel \"invouwen\" (voorzichtig mengen)"
 benodigdheden:
   - "spatel"
 ---

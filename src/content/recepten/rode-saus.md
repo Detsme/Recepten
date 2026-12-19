@@ -4,17 +4,17 @@ categorie: "Bijgerecht"
 personen: 1
 ingredienten: []
 bereiding:
-  - "deel van olie afgieten"
-  - "restjes runderhaas aanbakken"
-  - "uitjes fruiten"
-  - "knoflook toevoegen"
-  - "rozemarijn toevoegen"
-  - "thijm toevoegen"
-  - "wijn toevoegen ( 1/2 liter )"
-  - "inkoken"
-  - "Demi glace toevoegen (runderfond)"
-  - "zeven"
-  - "Monteren mbv roomboter. Let op niet meer koken."
+  - "Deel van olie afgieten"
+  - "Restjes runderhaas aanbakken"
+  - "Uitjes fruiten"
+  - "Knoflook toevoegen"
+  - "Rozemarijn toevoegen"
+  - "Tijm toevoegen"
+  - "Wijn toevoegen (1/2 liter)"
+  - "Inkoken"
+  - "Demi-glace toevoegen (runderfond)"
+  - "Zeven"
+  - "Monteren met behulp van roomboter. Let op niet meer koken."
 benodigdheden:
   - "zeef"
 ---

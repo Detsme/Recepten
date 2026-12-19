@@ -21,9 +21,9 @@ ingredienten:
 bereiding:
   - "Smelt de boter in een pan met dikke bodem en fruit de uiringen tot ze glazig zijn."
   - "Voeg de basterdsuiker, peper, zout en kaneelstokje toe."
-  - "Schep alles goed door elkaar en blus af met de port , jus d’orange en de azijn."
+  - "Schep alles goed door elkaar en blus af met de port, jus d’orange en de azijn."
   - "Laat het, op laag vuur, stoven."
-  - "Voeg de rest van de kruiden, honing, koflook, laurier en tijm toe."
+  - "Voeg de rest van de kruiden, honing, knoflook, laurier en tijm toe."
   - "Doe de deksel op de pan en laat onder regelmatig roeren de compote helemaal gaar koken en laat zo nodig inkoken tot bijna alle vocht is verdampt"
 benodigdheden:
   - "pan met dikke bodem en deksel"
