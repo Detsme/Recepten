@@ -15,7 +15,6 @@ ingredienten:
   - "3 el neutrale olie (bijvoorbeeld zonnebloemolie)"
   - "1 tl kaneel"
   - "een snufje zout"
-  - "eventueel 1 à 2 el water"
 bereiding:
   - "Verwarm de oven voor op 180 °C."
   - "Schil de appels, verwijder de klokhuizen en snijd ze in blokjes. Meng ze met de kaneel en verdeel ze over de ovenschaal. Suiker is niet nodig."
