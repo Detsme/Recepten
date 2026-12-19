@@ -2,6 +2,10 @@
 titel: "Caramel au beurre demi sel"
 categorie: "Bijgerecht"
 personen: 10
+foto: "/fotos/caramel-au-beurre-demi-sel.jpg"
+foto_maker: "Rebecca Siegel"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Caramel_Sauce_-_Caramel_Syrup.jpg"
 ingredienten:
   - "500 gram kristalsuiker"
   - "3 eetlepels water"

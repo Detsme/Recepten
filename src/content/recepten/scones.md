@@ -5,6 +5,10 @@ keuken: "Overig"
 zwaarte: "Gemiddeld"
 personen: 7
 oven: "220°C Hete lucht"
+foto: "/fotos/scones.jpg"
+foto_maker: "Benson Kua from Toronto, Canada"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Lemon_Scones_(6849625315).jpg"
 ingredienten:
   - "60 gram rozijnen ( een uur geweld in grand marnier)"
   - "320 gram bloem"

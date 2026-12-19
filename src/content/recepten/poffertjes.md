@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Hollands"
 zwaarte: "Gemiddeld"
 personen: 6
+foto: "/fotos/poffertjes.jpg"
+foto_maker: "Illustratedjc"
+foto_licentie: "CC BY-SA 4.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Poffertjes-Melkhuis_(cropped).jpg"
 ingredienten:
   - "125 gram bloem"
   - "125 gram boekwietmeel"

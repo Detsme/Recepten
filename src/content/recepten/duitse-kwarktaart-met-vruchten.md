@@ -7,6 +7,10 @@ seizoen:
   - "Zomer"
 personen: 12
 oven: "150°C Hete lucht"
+foto: "/fotos/duitse-kwarktaart-met-vruchten.jpg"
+foto_maker: "zingyyellow"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Baked_cheesecake_with_raspberries_and_blueberries.jpg"
 ingredienten:
   - "5 eieren"
   - "150 gram suiker"

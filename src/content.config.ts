@@ -34,6 +34,10 @@ const recepten = defineCollection({
     oven: z.string().optional(),
     kcal: z.number().optional(),
     foto: z.string().optional(),
+    // Only for example photos by others: shown as a credit line under the photo.
+    foto_maker: z.string().optional(),
+    foto_licentie: z.string().optional(),
+    foto_bron: z.string().url().optional(),
     // Where the recipe comes from (book, website, person) and who sent it in.
     bron: z.string().optional(),
     ingestuurd_door: z.string().optional(),

@@ -3,6 +3,10 @@ titel: "Gevulde speculaas"
 categorie: "Overig"
 personen: 10
 oven: "175°C Hete lucht"
+foto: "/fotos/gevulde-speculaas.jpg"
+foto_maker: "Franklin Heijnen"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:P2100888_(15665121749).jpg"
 ingredienten:
   - "250 gram bloem"
   - "1 theelepel bakppoeder"

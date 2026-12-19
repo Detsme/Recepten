@@ -5,6 +5,10 @@ keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 10
 oven: "180°C Hete lucht"
+foto: "/fotos/joodse-appeltaart.jpg"
+foto_maker: "karen H. nickname.{ pooh}"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Jewish_apple_cake.jpg"
 ingredienten:
   - "12 goudrenetten"
   - "2 citroenen"

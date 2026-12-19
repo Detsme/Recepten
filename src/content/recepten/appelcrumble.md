@@ -8,6 +8,10 @@ seizoen:
   - "Winter"
 personen: 6
 oven: "180°C Hete lucht"
+foto: "/fotos/appelcrumble.jpg"
+foto_maker: "Jonathan Harker"
+foto_licentie: "CC BY 4.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:British_apple_crumble_05.jpg"
 ingredienten:
   - "200 gram zelfrijzend bakmeel"
   - "100 gram basterdsuiker"

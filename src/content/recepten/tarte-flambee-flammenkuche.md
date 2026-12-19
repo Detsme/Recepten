@@ -5,6 +5,10 @@ keuken: "Frans"
 zwaarte: "Gemiddeld"
 personen: 6
 oven: "200°C Hete lucht"
+foto: "/fotos/tarte-flambee-flammenkuche.jpg"
+foto_maker: "Lulu Durand"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Tarte_flamb%C3%A9e_alsacienne_514471722.jpg"
 ingredienten:
   - "1 pak Broodmix"
   - "500 gram kwark"

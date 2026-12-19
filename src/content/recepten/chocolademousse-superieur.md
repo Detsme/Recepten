@@ -4,6 +4,10 @@ categorie: "Nagerecht"
 keuken: "Frans"
 zwaarte: "Stevig"
 personen: 6
+foto: "/fotos/chocolademousse-superieur.jpg"
+foto_maker: "Crystl"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Chocolate_mousse_using_silken_tofu_and_soymilk_flickr_user_crystl.jpg"
 ingredienten:
   - "4 eieren"
   - "400 gram chocola"

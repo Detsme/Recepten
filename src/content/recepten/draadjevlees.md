@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 4
+foto: "/fotos/draadjevlees.jpg"
+foto_maker: "avlxyz"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Carbonnade_flamande_accompagn%C3%A9e_de_stoemp.jpg"
 ingredienten:
   - "500 gram sucadelapjes"
   - "6 kleine sjalotjes ( gehalveerd )"

@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
 personen: 8
 oven: "170°C Hete lucht"
+foto: "/fotos/frangipanetaart-met-peren-en-pistachenootjes.jpg"
+foto_maker: "Tim Sackton from Somerville, MA"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Almond_pear_torte_(8218960345).jpg"
 ingredienten:
   - "1 pakje bladerdeeg"
   - "150 gram amandelpoeder"

@@ -2,6 +2,10 @@
 titel: "Kip in het pannetje"
 categorie: "Bijgerecht"
 personen: 4
+foto: "/fotos/kip-in-het-pannetje.jpg"
+foto_maker: "Michael J. Bennett"
+foto_licentie: "CC BY-SA 3.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Roasted_Chicken,_Butterflied,_on_Potatoes,_Baking_Pan_01.jpg"
 ingredienten:
   - "4 flinke, gekruide, kippenpoten"
   - "800 gram krieltjes"

@@ -4,6 +4,10 @@ categorie: "Gebak"
 zwaarte: "Stevig"
 personen: 10
 oven: "180°C Hete lucht"
+foto: "/fotos/chocoladetaart.jpg"
+foto_maker: "JIP"
+foto_licentie: "CC BY-SA 4.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Slice_of_chocolate_cake_at_the_office.jpg"
 ingredienten:
   - "200 gram zelfrijzende bloem"
   - "200 gram kristalsuiker"

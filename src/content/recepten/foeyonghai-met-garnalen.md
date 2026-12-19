@@ -3,6 +3,10 @@ titel: "Foeyonghai met garnalen"
 categorie: "Overig"
 personen: 4
 kcal: 575
+foto: "/fotos/foeyonghai-met-garnalen.jpg"
+foto_maker: "RIchie Adiyat from Djakarta, Endonesa"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Nasi_Fuyong_Hai.jpg"
 ingredienten:
   - "1 prei"
   - "1 rode paprika"

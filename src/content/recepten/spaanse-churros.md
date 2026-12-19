@@ -2,6 +2,10 @@
 titel: "Spaanse churros"
 categorie: "Overig"
 personen: 8
+foto: "/fotos/spaanse-churros.jpg"
+foto_maker: "Krista"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Churros_Madrid.jpg"
 ingredienten:
   - "500 milliliter warm water"
   - "500 gram bloem"

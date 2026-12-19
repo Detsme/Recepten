@@ -4,6 +4,10 @@ categorie: "Gebak"
 keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 10
+foto: "/fotos/dudok-appeltaart.jpg"
+foto_maker: "Shisma"
+foto_licentie: "CC BY 4.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Slice_of_apple_pie_2.jpg"
 ingredienten:
   - "300 gram bloem"
   - "250 gram boter"

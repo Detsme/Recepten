@@ -9,7 +9,8 @@ import { catInfo, catSlug } from '../lib/categorie';
 const recepten = (await getCollection('recepten')).sort((a, b) =>
   a.data.titel.localeCompare(b.data.titel, 'nl'),
 );
-const metFoto = recepten.filter((r) => r.data.foto);
+// "Uit eigen keuken": alleen eigen foto's, geen voorbeeldfoto's van anderen (die hebben een foto_bron).
+const eigenFoto = recepten.filter((r) => r.data.foto && !r.data.foto_bron);
 
 // Per category: recipes with a photo first, then the rest.
 const secties = categorieen
@@ -50,7 +51,7 @@ const secties = categorieen
     <section class="wrap sectie">
       <h2 class="lijnkop">Uitgelicht uit eigen keuken</h2>
       <div class="grid">
-        {metFoto.slice(0, 6).map((r) => <RecipeCard recept={r} />)}
+        {eigenFoto.slice(0, 6).map((r) => <RecipeCard recept={r} />)}
       </div>
       <div class="meer">
         <a href="/recepten/" class="knop donker">Bekijk alle {recepten.length} recepten</a>

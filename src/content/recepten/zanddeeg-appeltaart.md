@@ -5,6 +5,10 @@ keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 6
 oven: "175°C Hete lucht"
+foto: "/fotos/zanddeeg-appeltaart.jpg"
+foto_maker: "Dan Parsons"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Apple_pie.jpg"
 ingredienten:
   - "4 niet al te kleine appels in hele kleine stukjes"
   - "2 eetlepels kaneel"

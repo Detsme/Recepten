@@ -2,6 +2,10 @@
 titel: "American pancakes met appel, rozijn en honing"
 categorie: "Bijgerecht"
 personen: 4
+foto: "/fotos/american-pancakes-met-appel-rozijn-en-honing.jpg"
+foto_maker: "Takeaway"
+foto_licentie: "CC BY-SA 4.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:2015_01_Appelpannenkoek.jpg"
 ingredienten:
   - "1 friszoete appel"
   - "3 eieren"

@@ -4,6 +4,10 @@ categorie: "Nagerecht"
 keuken: "Italiaans"
 zwaarte: "Gemiddeld"
 personen: 6
+foto: "/fotos/tiramisu-zonder-slagroom.jpg"
+foto_maker: "Sharon Chen from Austin, United States"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Classic_Italian_Tiramisu-3_(29989504485).jpg"
 ingredienten:
   - "125 milliliter sterke koffie (of zakjes espresso oploskoffie)"
   - "4 eierdooiers"

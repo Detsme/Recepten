@@ -5,6 +5,10 @@ keuken: "Duits"
 zwaarte: "Gemiddeld"
 personen: 12
 oven: "200°C Hete lucht"
+foto: "/fotos/duitse-kwarktaart-met-deegbodem.jpg"
+foto_maker: "MyName (Claus Ableiter)"
+foto_licentie: "CC BY-SA 3.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:K%C3%A4sekuchen.JPG"
 ingredienten:
   - "300 gram Zelfrijzend bakmeel"
   - "120 gram suiker ( bodem )"

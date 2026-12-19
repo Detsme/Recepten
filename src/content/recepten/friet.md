@@ -2,6 +2,10 @@
 titel: "Friet"
 categorie: "Overig"
 personen: 6
+foto: "/fotos/friet.jpg"
+foto_maker: "Tony Webster from Minneapolis, Minnesota, United States"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Truffle_oil_french_fries_(33024792848).jpg"
 ingredienten:
   - "1 kilogram bintjes"
   - "1 theelepel zout"

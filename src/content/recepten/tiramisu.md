@@ -4,6 +4,10 @@ categorie: "Nagerecht"
 keuken: "Italiaans"
 zwaarte: "Stevig"
 personen: 6
+foto: "/fotos/tiramisu.jpg"
+foto_maker: "Javier Lastras"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Dessert_Tiramisu.jpg"
 ingredienten:
   - "125 milliliter sterke koffie (eventueel met zakjes espresso oplos"
   - "4 eidooiers"

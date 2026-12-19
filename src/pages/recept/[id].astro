@@ -58,6 +58,12 @@ const regels: Regel[] = d.ingredienten.map((tekst) => {
   return weg ? { ...r, weg } : r;
 });
 const extraRegels = varianten.map((v) => v.erbij.map(ontleed));
+// "CC BY-SA 4.0" -> link to the licence text
+const licentieUrl = (l: string) => {
+  const m = l.match(/^CC (BY(?:-SA)?) (\d\.\d)/);
+  if (m) return `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/`;
+  return l === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : undefined;
+};
 const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].includes(cat);
 ---
 
@@ -84,7 +90,21 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
           <button type="button" id="print" class="knop">🖨️ Printen</button>
         </div>
       </div>
-      {d.foto && <img class="foto" src={d.foto} alt={d.titel} />}
+      {
+        d.foto && (
+          <figure class="foto-blok">
+            <img class="foto" src={d.foto} alt={d.titel} />
+            {d.foto_bron && (
+              <figcaption>
+                Voorbeeldfoto: <a href={d.foto_bron} rel="noopener">{d.foto_maker ?? 'bron'}</a>
+                {d.foto_licentie && (
+                  <>, {licentieUrl(d.foto_licentie) ? <a href={licentieUrl(d.foto_licentie)} rel="license noopener">{d.foto_licentie}</a> : d.foto_licentie}</>
+                )}
+              </figcaption>
+            )}
+          </figure>
+        )
+      }
     </header>
 
     <div class="inhoud">
@@ -462,7 +482,19 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     font-weight: 400;
     margin: 10px 0 18px;
   }
+  .foto-blok {
+    margin: 0;
+  }
+  .foto-blok figcaption {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #6f6f6b;
+  }
+  .foto-blok a {
+    color: inherit;
+  }
   .foto {
+    display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
@@ -848,9 +880,8 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     .inhoud {
       grid-template-columns: 1fr;
     }
-    .foto {
+    .foto-blok {
       order: -1;
-      rotate: none;
     }
     .ingredienten {
       position: static;

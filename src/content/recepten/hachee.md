@@ -9,6 +9,10 @@ seizoen:
 personen: 4
 oven: "150°C Hete lucht"
 kcal: 585
+foto: "/fotos/hachee.jpg"
+foto_maker: "Flanamsterdam"
+foto_licentie: "CC0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Hachee_met_rode_kool_en_aardappelpuree.jpg"
 ingredienten:
   - "600 gram sukadelapppen"
   - "70 gram boter"

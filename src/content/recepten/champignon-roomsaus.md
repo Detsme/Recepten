@@ -4,6 +4,10 @@ categorie: "Bijgerecht"
 keuken: "Frans"
 zwaarte: "Stevig"
 personen: 6
+foto: "/fotos/champignon-roomsaus.jpg"
+foto_maker: "transcendancing"
+foto_licentie: "CC BY-SA 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Eye_fillet_steak_with_my_special_creamy_mushroom_sauce_-_herb_and_brandy_variation._Served_with_roasted_carrots_and_steamed_broccoli._-mycookingadventures_(50103299831).jpg"
 ingredienten:
   - "250 gram champignons"
   - "1 ui heel fijn gesneden"

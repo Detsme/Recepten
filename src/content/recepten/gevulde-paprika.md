@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Hollands"
 zwaarte: "Gemiddeld"
 personen: 4
+foto: "/fotos/gevulde-paprika.jpg"
+foto_maker: "Mark Bonica"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Quinoa_stuffed_peppers.jpg"
 ingredienten:
   - "4 grote paprika's"
   - "1 prei ( fijn gesneden )"

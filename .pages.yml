@@ -34,6 +34,16 @@ content:
       - name: foto
         label: Foto
         type: image
+        description: "Eigen foto geplaatst? Maak dan de drie velden 'Voorbeeldfoto' hieronder leeg."
+      - name: foto_maker
+        label: "Voorbeeldfoto: maker"
+        type: string
+      - name: foto_licentie
+        label: "Voorbeeldfoto: licentie"
+        type: string
+      - name: foto_bron
+        label: "Voorbeeldfoto: bronpagina"
+        type: string
       - name: oven
         label: Oventemperatuur
         type: string
