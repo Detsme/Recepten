@@ -31,4 +31,4 @@ benodigdheden:
 ---
 ## Tip
 
-server met vanille of kaneelijs met slagroom. Je kunt vel soorten fruit gebruiken zoals ananas, peren, banaan, Mango, etc etc. Je kunt ook eerst vanillavla of baukje banketbakkersroom en dan pas de kruimels doen.
+server met vanille of kaneelijs met slagroom. Je kunt veel soorten fruit gebruiken zoals ananas, peren, banaan, Mango, etc etc. Je kunt ook eerst vanillevla of baukje banketbakkersroom en dan pas de kruimels doen.
