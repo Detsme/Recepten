@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 const MAX_VRAGEN_PER_UUR = 5;
 const MAX_INZENDINGEN_PER_UUR = 5;
+const MAX_FOTO_BYTES = 2 * 1024 * 1024; // the form itself sends about 0.3 MB
 const MAX_LOGIN_FOUTEN = 8; // per 15 minutes per address
 
 function config(): array
@@ -164,6 +165,55 @@ function lijst(string $s): array
     return array_values(array_filter(array_map('trim', explode("\n", $s)), fn($x) => $x !== ''));
 }
 
+/**
+ * Tidies a recipe as people paste it: puts lines under the right field, marks headings with ':',
+ * and takes out the number of persons, oven temperature and tips. Fixed rules, no outside service.
+ * Careful on purpose: when in doubt a line stays as it is. Running it twice changes nothing.
+ */
+function opschonen(array $d): array
+{
+    $vak = ['ingredienten' => [], 'bereiding' => [], 'tips' => []];
+    foreach (['ingredienten', 'bereiding'] as $start) {
+        $nu = $start;
+        foreach (lijst($d[$start] ?? '') as $r) {
+            $r = trim(preg_replace('/^[\-–—*•·▪◦□▢☐✓]+\s+/u', '', $r) ?? $r);
+            $kaal = mb_strtolower(trim($r, " \t:.#*"));
+            // A heading for the next part of the recipe.
+            if (preg_match('/^(de )?ingredi[eë]nten(lijst)?$/u', $kaal)) { $nu = 'ingredienten'; continue; }
+            if (preg_match('/^((de )?bereiding(swijze)?|werkwijze|zo maak je het|aan de slag)$/u', $kaal)) { $nu = 'bereiding'; continue; }
+            if (preg_match('/^(tips?|opmerking(en)?)$/u', $kaal)) { $nu = 'tips'; continue; }
+            // "Voor 4 personen", perhaps followed by something like the size of the dish.
+            if (mb_strlen($r) <= 80 && preg_match('/^(?:ingredi[eë]nten\s+)?(?:voor\s+)?(\d{1,2})\s+(?:personen|pers\.?)(?:\s*[,;:(.\-–]\s*(.*))?$/iu', $r, $m)) {
+                if (empty($d['personen'])) $d['personen'] = (int) $m[1];
+                elseif ((int) $d['personen'] !== (int) $m[1]) $vak['tips'][] = $r;
+                $rest = trim($m[2] ?? '', " ).");
+                if ($rest !== '') $vak['tips'][] = mb_strtoupper(mb_substr($rest, 0, 1)) . mb_substr($rest, 1) . '.';
+                continue;
+            }
+            if (preg_match('/^tips?\s*[:\-–]\s*(.+)$/iu', $r, $m)) { $vak['tips'][] = $m[1]; continue; }
+            if ($nu === 'bereiding') {
+                $r = preg_replace('/^(stap\s+\d{1,2}\s*[:.)\-–]?|\d{1,2}\s*[.)])\s+(?=\D)/iu', '', $r) ?? $r;
+                if (empty($d['oven']) && preg_match('/oven/iu', $r) && preg_match('/(\d{2,3})\s*(?:°\s*C?|º\s*C?|graden)/iu', $r, $m) && $m[1] >= 50 && $m[1] <= 300) {
+                    $d['oven'] = $m[1] . '°C' . (preg_match('/hete\s?lucht/iu', $r) ? ' Hete lucht' : '');
+                }
+            }
+            $vak[$nu][] = $r;
+        }
+    }
+    // Headings between the ingredients: only words that are clearly a part of a dish.
+    $laatste = count($vak['ingredienten']) - 1;
+    foreach ($vak['ingredienten'] as $n => $r) {
+        if ($n === $laatste || str_ends_with($r, ':') || preg_match('/[\d½¼¾,(]/u', $r) || count(explode(' ', $r)) > 5) continue;
+        if (preg_match('/^voor (de|het) |^((de|het) )?(deeg|saus|bodem|beslag|garnituur)$|(vulling|crumble|kruimellaag|taartbodem|deegbodem|topping|marinade|garnering|glazuur|dressing)$/iu', $r)) {
+            $vak['ingredienten'][$n] = $r . ':';
+        }
+    }
+    $d['ingredienten'] = implode("\n", $vak['ingredienten']);
+    $d['bereiding'] = implode("\n", $vak['bereiding']);
+    $d['tips'] = trim(($d['tips'] ?? '') . "\n\n" . implode("\n\n", $vak['tips']));
+    return $d;
+}
+
 function json_uit($data, int $code = 200): void
 {
     http_response_code($code);
@@ -173,11 +223,36 @@ function json_uit($data, int $code = 200): void
     exit;
 }
 
-function json_in(): array
+function json_in(int $max = 64 * 1024): array
 {
-    $raw = file_get_contents('php://input', false, null, 0, 64 * 1024);
+    $raw = file_get_contents('php://input', false, null, 0, $max);
     $d = json_decode((string) $raw, true);
     return is_array($d) ? $d : [];
+}
+
+/** Photo with a submission; stays outside the website until an editor places it. */
+function foto_pad(int $id): string
+{
+    $map = data_dir() . '/fotos';
+    if (!is_dir($map)) mkdir($map, 0700, true);
+    return "$map/$id.jpg";
+}
+
+/** Data URL from the form → clean JPEG bytes, or '' if it is not a usable photo. */
+function foto_controle($v): string
+{
+    if (!is_string($v) || !preg_match('~^data:image/jpeg;base64,~', $v)) return '';
+    $ruw = base64_decode(substr($v, 23), true);
+    if ($ruw === false || strlen($ruw) > MAX_FOTO_BYTES) return '';
+    $info = @getimagesizefromstring($ruw);
+    if (!$info || $info[2] !== IMAGETYPE_JPEG || max($info[0], $info[1]) > 2000 || min($info[0], $info[1]) < 100) return '';
+    // Redraw it, so nothing but the picture itself is kept.
+    if (!function_exists('imagecreatefromstring')) return '';
+    $beeld = @imagecreatefromstring($ruw);
+    if (!$beeld) return '';
+    ob_start();
+    imagejpeg($beeld, null, 85);
+    return (string) ob_get_clean();
 }
 
 function site_url(): string
@@ -234,8 +309,10 @@ function markdown_recept(array $d, string $naam): string
     $md .= 'titel: ' . y($d['titel']) . "\n";
     $md .= 'categorie: ' . y($d['categorie']) . "\n";
     if ((int) ($d['personen'] ?? 0) > 0) $md .= 'personen: ' . (int) $d['personen'] . "\n";
+    if (($d['oven'] ?? '') !== '') $md .= 'oven: ' . y($d['oven']) . "\n";
     if (($d['bron'] ?? '') !== '') $md .= 'bron: ' . y($d['bron']) . "\n";
     if ($naam !== '') $md .= 'ingestuurd_door: ' . y($naam) . "\n";
+    if (($d['foto'] ?? '') !== '') $md .= 'foto: ' . y($d['foto']) . "\n";
     $md .= y_lijst('ingredienten', lijst($d['ingredienten'] ?? ''));
     $md .= y_lijst('bereiding', lijst($d['bereiding'] ?? ''));
     $md .= "---\n";
@@ -285,14 +362,14 @@ function github(string $methode, string $pad, ?array $body = null): array
 }
 
 /** Adds a new file to the repository; the site rebuilds itself. Returns the path used. */
-function publiceer(string $map, string $naam, string $inhoud, string $bericht): string
+function publiceer(string $map, string $naam, string $inhoud, string $bericht, string $ext = 'md'): string
 {
     if (!config()['github_token']) {
         throw new RuntimeException('Publiceren is nog niet ingesteld (GitHub-token ontbreekt).');
     }
     // Never overwrite: pick a free file name.
     for ($i = 1; $i <= 20; $i++) {
-        $pad = "$map/$naam" . ($i > 1 ? "-$i" : '') . '.md';
+        $pad = "$map/$naam" . ($i > 1 ? "-$i" : '') . ".$ext";
         [$code] = github('GET', $pad);
         if ($code === 404) break;
         if ($code !== 200) throw new RuntimeException("GitHub gaf foutcode $code bij het controleren.");

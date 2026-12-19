@@ -53,8 +53,44 @@ jobs:
           ], true) . ";\n");'
           php -l dist/api/_config.php
 
+      # The connection to the web hosting sometimes fails; then try again (it continues where it stopped).
       - name: Upload naar de webhosting
+        id: upload1
         if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_DIR || './' }}
+
+      - name: Even wachten
+        if: steps.upload1.outcome == 'failure'
+        run: sleep 30
+
+      - name: Upload, tweede poging
+        id: upload2
+        if: steps.upload1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_DIR || './' }}
+
+      - name: Even wachten
+        if: steps.upload2.outcome == 'failure'
+        run: sleep 90
+
+      - name: Upload, derde poging
+        id: upload3
+        if: steps.upload2.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}

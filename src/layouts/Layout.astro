@@ -66,7 +66,7 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
             }
             <li><a href="/technieken/" class:list={{ actief: actief === 'technieken' }}>Technieken</a></li>
             <li><a href="/koelkast/" class:list={{ actief: actief === 'koelkast' }}>Koelkast</a></li>
-            <li><a href="/vragen/" class:list={{ actief: actief === 'vragen' }}>Vraag het Steven</a></li>
+            <li class="menu-vraag"><a href="/vragen/" class:list={{ actief: actief === 'vragen' }}>Vraag het Steven</a></li>
           </ul>
           <button type="button" class="knop roze verras">🎲 Verras me</button>
         </div>
@@ -235,6 +235,24 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
   }
   .verras {
     flex-shrink: 0;
+  }
+  /* Vanaf tablet past het menu altijd helemaal in beeld: liever een tweede regel dan afkappen. */
+  @media (min-width: 761px) {
+    .menu ul {
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      overflow-x: visible;
+    }
+    .menu a {
+      display: block;
+      font-size: 0.88rem;
+    }
+  }
+  /* Hier staat "Vraag het Steven" al bovenaan (.vraag-link). */
+  @media (min-width: 1101px) {
+    .menu-vraag {
+      display: none;
+    }
   }
 
   .zoekband {

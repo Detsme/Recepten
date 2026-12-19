@@ -73,7 +73,7 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=1">
+<link rel="stylesheet" href="/beheer/beheer.css?v=2">
 <script src="/beheer/beheer.js?v=1" defer></script>
 <title><?= h($titel) ?> · Detsme beheer</title>
 </head>
@@ -272,11 +272,23 @@ if ($p === 'inzending') {
     $i = $q->fetch() ?: naar('?p=inzendingen', 'Die inzending bestaat niet meer.');
     $d = json_decode($i['data'], true) ?: [];
     $variant = $i['soort'] === 'variant';
+    $fotobestand = foto_pad($id);
+    if (isset($_GET['foto'])) {
+        if (!is_file($fotobestand)) {
+            http_response_code(404);
+            exit;
+        }
+        header('Content-Type: image/jpeg');
+        header('X-Content-Type-Options: nosniff');
+        readfile($fotobestand);
+        exit;
+    }
 
     if ($post) {
         $actie = $_POST['actie'] ?? '';
         if ($actie === 'verwijderen') {
             db()->prepare('DELETE FROM inzendingen WHERE id = ?')->execute([$id]);
+            if (is_file($fotobestand)) unlink($fotobestand);
             naar('?p=inzendingen', 'De inzending is verwijderd.');
         }
         // Save the edited fields first, whatever the action.
@@ -293,6 +305,7 @@ if ($p === 'inzending') {
             ];
         } else {
             $cat = (string) ($_POST['categorie'] ?? '');
+            $origineel = $d['origineel'] ?? null;
             $d = [
                 'titel' => $f('titel', 120),
                 'categorie' => in_array($cat, categorieen(), true) ? $cat : 'Overig',
@@ -301,9 +314,17 @@ if ($p === 'inzending') {
                 'ingredienten' => $f('ingredienten', 5000, true),
                 'bereiding' => $f('bereiding', 10000, true),
                 'tips' => $f('tips', 3000, true),
+                'oven' => $f('oven', 40),
             ];
+            if ($actie === 'opschonen') {
+                $origineel ??= ['ingredienten' => $d['ingredienten'], 'bereiding' => $d['bereiding'], 'tips' => $d['tips']];
+                $d = opschonen($d);
+            }
+            if ($origineel) $d['origineel'] = $origineel;
         }
         db()->prepare('UPDATE inzendingen SET data = ?, naam = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $naam, $id]);
+
+        if (!empty($_POST['foto_weg']) && is_file($fotobestand)) unlink($fotobestand);
 
         if ($actie === 'afwijzen') {
             db()->prepare("UPDATE inzendingen SET status = 'afgewezen', verwerkt = ? WHERE id = ?")->execute([nu(), $id]);
@@ -318,15 +339,21 @@ if ($p === 'inzending') {
                         "Variant geplaatst: {$d['variantnaam']} (" . recepten()[$d['recept']]['titel'] . ')');
                 } else {
                     if ($d['titel'] === '' || $d['ingredienten'] === '' || $d['bereiding'] === '') throw new RuntimeException('Naam, ingrediënten en bereiding zijn nodig.');
+                    if (is_file($fotobestand)) {
+                        // [skip ci]: the recipe follows right after and rebuilds the site.
+                        $fotopad = publiceer('public/fotos', slug($d['titel']), (string) file_get_contents($fotobestand), "Foto bij ingestuurd recept: {$d['titel']} [skip ci]", 'jpg');
+                        $d['foto'] = substr($fotopad, strlen('public'));
+                    }
                     $pad = publiceer('src/content/recepten', slug($d['titel']), markdown_recept($d, $naam), "Ingestuurd recept geplaatst: {$d['titel']}");
                 }
                 db()->prepare("UPDATE inzendingen SET status = 'geplaatst', verwerkt = ?, bestand = ? WHERE id = ?")->execute([nu(), $pad, $id]);
+                if (is_file($fotobestand)) unlink($fotobestand);
                 naar('?p=inzendingen', 'Geplaatst! Over een paar minuten staat het op de site.');
             } catch (Throwable $e) {
                 naar("?p=inzending&id=$id", $e->getMessage());
             }
         }
-        naar("?p=inzending&id=$id", 'Opgeslagen.');
+        naar("?p=inzending&id=$id", $actie === 'opschonen' ? 'Opgeschoond. Kijk het nog even na.' : 'Opgeslagen.');
     }
 
     $cats = categorieen();
@@ -362,18 +389,33 @@ if ($p === 'inzending') {
                 </label>
                 <label>Personen<input name="personen" type="number" min="0" max="99" inputmode="numeric" value="<?= (int) ($d['personen'] ?? 0) ?: '' ?>"></label>
             </div>
+            <?php if (is_file($fotobestand)): ?>
+                <figure class="inzendfoto">
+                    <img src="?p=inzending&amp;id=<?= $id ?>&amp;foto=1" alt="Foto bij deze inzending">
+                    <label class="vink"><input type="checkbox" name="foto_weg" value="1"> Deze foto niet gebruiken</label>
+                </figure>
+            <?php endif ?>
+            <label>Oven <small>bijv. 180°C Hete lucht</small><input name="oven" value="<?= h($d['oven'] ?? '') ?>"></label>
             <label>Bron<input name="bron" value="<?= h($d['bron'] ?? '') ?>"></label>
             <label>Ingrediënten <small>één per regel, hoeveelheid vooraan; regel eindigend op ':' wordt een kopje</small><textarea name="ingredienten" rows="8"><?= h($d['ingredienten'] ?? '') ?></textarea></label>
             <label>Bereiding <small>één stap per regel</small><textarea name="bereiding" rows="10"><?= h($d['bereiding'] ?? '') ?></textarea></label>
-            <label>Tips<textarea name="tips" rows="3"><?= h($d['tips'] ?? '') ?></textarea></label>
+            <label>Tips<textarea name="tips" rows="5"><?= h($d['tips'] ?? '') ?></textarea></label>
+            <?php if (!empty($d['origineel'])): ?>
+                <details>
+                    <summary>Zoals het is ingestuurd</summary>
+                    <p class="meta">Het recept is automatisch opgeschoond. Dit was de tekst:</p>
+                    <blockquote><?= nl2br(h(trim($d['origineel']['ingredienten'] . "\n\n" . $d['origineel']['bereiding'] . "\n\n" . $d['origineel']['tips']))) ?></blockquote>
+                </details>
+            <?php endif ?>
         <?php endif ?>
         <?php if ($i['status'] !== 'geplaatst'): ?>
-            <button class="knop" name="actie" value="plaatsen" data-zeker="Op de site zetten? Een foto en labels kun je daarna nog toevoegen in Pages CMS.">Op de site zetten</button>
+            <button class="knop" name="actie" value="plaatsen" data-zeker="Op de site zetten? Labels en een (andere) foto kun je daarna nog toevoegen in Pages CMS.">Op de site zetten</button>
         <?php else: ?>
             <p class="meta">Staat op de site als <code><?= h($i['bestand']) ?></code>. Verder aanpassen of een foto toevoegen kan in Pages CMS.</p>
         <?php endif ?>
         <div class="knoppen">
             <button class="knop licht" name="actie" value="opslaan">Opslaan</button>
+            <?php if (!$variant && $i['status'] !== 'geplaatst'): ?><button class="knop licht" name="actie" value="opschonen">✨ Opschonen</button><?php endif ?>
             <?php if ($i['status'] === 'nieuw'): ?><button class="knop licht" name="actie" value="afwijzen">Afwijzen</button><?php endif ?>
             <button class="knop rood" name="actie" value="verwijderen" data-zeker="Deze inzending definitief verwijderen?">Verwijderen</button>
         </div>

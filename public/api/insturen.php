@@ -5,7 +5,7 @@ require __DIR__ . '/_lib.php';
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_uit(['ok' => false], 405);
-    $in = json_in();
+    $in = json_in(MAX_FOTO_BYTES * 2);
     if (!empty($in['website']) || (int) ($in['bedenktijd'] ?? 0) < 8) json_uit(['ok' => true]);
 
     $soort = ($in['soort'] ?? '') === 'variant' ? 'variant' : 'recept';
@@ -27,6 +27,13 @@ try {
         ];
         $mist = $d['titel'] === '' || $d['bron'] === '' || $d['ingredienten'] === '' || $d['bereiding'] === '';
         $titel = $d['titel'];
+        if (!$mist) {
+            // Tidied for the editor, with the original text kept next to it.
+            $schoon = opschonen($d);
+            if ($schoon['ingredienten'] !== '' && $schoon['bereiding'] !== '') {
+                $d = $schoon + ['origineel' => ['ingredienten' => $d['ingredienten'], 'bereiding' => $d['bereiding'], 'tips' => $d['tips']]];
+            }
+        }
     } else {
         $recept = (string) ($in['recept'] ?? '');
         $d = [
@@ -44,12 +51,23 @@ try {
     if (mb_strlen($naam) < 2 || $mist) {
         json_uit(['ok' => false, 'fout' => 'Niet alle verplichte velden zijn ingevuld.'], 422);
     }
+    // Check the photo before counting the attempt, so a wrong file does not use one up.
+    $foto = '';
+    if ($soort === 'recept' && !empty($in['foto'])) {
+        $foto = foto_controle($in['foto']);
+        if ($foto === '') json_uit(['ok' => false, 'fout' => 'De foto kan niet worden gebruikt. Kies een andere, of stuur het recept zonder foto.'], 422);
+    }
     if (te_vaak('insturen', MAX_INZENDINGEN_PER_UUR, 3600)) {
         json_uit(['ok' => false, 'fout' => 'Je hebt net al een paar keer iets ingestuurd. Probeer het later nog eens.'], 429);
     }
 
+    db()->beginTransaction();
     db()->prepare('INSERT INTO inzendingen (soort, naam, email, data, ontvangen) VALUES (?, ?, ?, ?, ?)')
         ->execute([$soort, $naam, $email, json_encode($d, JSON_UNESCAPED_UNICODE), nu()]);
+    if ($foto !== '' && file_put_contents(foto_pad((int) db()->lastInsertId()), $foto) !== strlen($foto)) {
+        throw new RuntimeException('Foto opslaan mislukt.'); // nothing is stored; the visitor sees an error
+    }
+    db()->commit();
 
     meld(($soort === 'variant' ? 'Nieuwe variant' : 'Nieuw recept') . " ingestuurd: $titel", "Ingestuurd door $naam.");
     json_uit(['ok' => true]);

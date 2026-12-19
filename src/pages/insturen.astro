@@ -73,9 +73,10 @@ const recepten = (await getCollection('recepten'))
 
       <div class="rij">
         <label>
-          <span>Soort gerecht</span>
-          <select name="categorie">
-            {categorieen.map((c) => <option selected={c === 'Hoofdgerecht'}>{c}</option>)}
+          <span>Soort gerecht *</span>
+          <select name="categorie" required>
+            <option value="">Kies…</option>
+            {categorieen.map((c) => <option>{c}</option>)}
           </select>
         </label>
         <label>
@@ -99,8 +100,18 @@ const recepten = (await getCollection('recepten'))
       <label>
         <span>Bereiding *</span>
         <textarea name="bereiding" rows="8" required placeholder={'Meng de bloem met de melk.\nKlop de eieren erdoor.'}></textarea>
-        <small>Eén stap per regel.</small>
+        <small>Eén stap per regel. Plak je een recept? Kopjes, oventemperatuur en tips zetten we vanzelf op de goede plek.</small>
       </label>
+
+      <label>
+        <span>Foto van het gerecht</span>
+        <input type="file" id="foto" accept="image/jpeg,image/png,image/webp" aria-describedby="foto-uitleg" />
+        <small id="foto-uitleg">Niet verplicht. Alleen een foto die je zelf hebt gemaakt, dus niet van internet of uit een boek.</small>
+      </label>
+      <div class="foto-voorbeeld" id="foto-voorbeeld" hidden>
+        <img alt="Voorbeeld van je foto" />
+        <button type="button" class="knop" id="foto-weg">Foto weghalen</button>
+      </div>
       </div>
 
       <label>
@@ -150,6 +161,47 @@ const recepten = (await getCollection('recepten'))
   }
   wissel();
 
+  // Photo: shrink it in the browser. That keeps the upload small and drops the
+  // metadata (such as the GPS location) that phones store in a photo.
+  const fotoVeld = document.getElementById('foto') as HTMLInputElement;
+  const voorbeeld = document.getElementById('foto-voorbeeld')!;
+  let foto = '';
+  let fotoBezig: Promise<void> = Promise.resolve();
+
+  function toonFoto(dataUrl: string) {
+    foto = dataUrl;
+    voorbeeld.hidden = !dataUrl;
+    const img = voorbeeld.querySelector('img')!;
+    if (dataUrl) img.src = dataUrl;
+    else {
+      img.removeAttribute('src');
+      fotoVeld.value = '';
+    }
+  }
+  async function verklein(bestand: File): Promise<string> {
+    const beeld = await createImageBitmap(bestand);
+    const schaal = Math.min(1, 1200 / Math.max(beeld.width, beeld.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(beeld.width * schaal);
+    canvas.height = Math.round(beeld.height * schaal);
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(beeld, 0, 0, canvas.width, canvas.height);
+    beeld.close();
+    return canvas.toDataURL('image/jpeg', 0.82);
+  }
+  fotoVeld.addEventListener('change', () => {
+    const bestand = fotoVeld.files?.[0];
+    if (!bestand) return toonFoto('');
+    melding.hidden = true;
+    fotoBezig = verklein(bestand).then(toonFoto, () => {
+      toonFoto('');
+      meld('Deze foto kunnen we niet openen. Kies een andere foto (JPG of PNG).', 'fout');
+    });
+  });
+  document.getElementById('foto-weg')!.addEventListener('click', () => toonFoto(''));
+
   function meld(tekst: string, soort: 'fout' | 'ok') {
     melding.textContent = tekst;
     melding.className = `melding ${soort}`;
@@ -168,6 +220,8 @@ const recepten = (await getCollection('recepten'))
     knop.disabled = true;
     knop.textContent = 'Bezig met versturen…';
     try {
+      await fotoBezig;
+      if (foto && data.soort === 'recept') data.foto = foto;
       const res = await fetch('/api/insturen.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -176,6 +230,7 @@ const recepten = (await getCollection('recepten'))
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.fout || '');
       form.reset();
+      toonFoto('');
       wissel();
       meld('Dank je wel! We hebben het ontvangen en gaan het binnenkort naproeven. Na redactie verschijnt het op de site.', 'ok');
     } catch (err) {
@@ -283,6 +338,20 @@ const recepten = (await getCollection('recepten'))
   .alleen-recept[hidden],
   .alleen-variant[hidden] {
     display: none;
+  }
+  .foto-voorbeeld {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .foto-voorbeeld[hidden] {
+    display: none;
+  }
+  .foto-voorbeeld img {
+    width: 220px;
+    max-width: 100%;
+    border-radius: var(--radius);
   }
   .akkoord {
     display: flex;
