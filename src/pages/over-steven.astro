@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Wie ben ik? Steven" description="Maak kennis met Steven, de kok die op Detsme Recepten je kookvragen beantwoordt." actief="over-steven">
+  <section class="wrap over">
+    <h1 class="lijnkop">Wie ben ik?</h1>
+    <div class="over-rij">
+      <img src="/fotos/steven.jpg" width="581" height="602" alt="Steven in koksbuis, bezig met het opmaken van twee borden" />
+      <div>
+        <h2>Hoi, ik ben Steven</h2>
+        <p>Ik ben begonnen als leerling-kok bij Bellevue in Dordrecht.</p>
+        <p>Nu ben ik heel druk als vrijwillig kok bij verschillende instellingen.</p>
+        <p>Zit je in de keuken ergens mee? Stel je vraag, dan geef ik hier op de site antwoord.</p>
+        <p class="over-knop"><a class="knop groen" href="/vragen/">Stel je kookvraag</a></p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .over {
+    padding-top: 52px;
+    max-width: 980px;
+  }
+  .over-rij {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 44px;
+    align-items: center;
+  }
+  .over-rij img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius);
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.8rem;
+    line-height: 1.2;
+    color: var(--strong);
+    margin: 0 0 14px;
+  }
+  .over-rij p {
+    margin: 0 0 14px;
+  }
+  .over-knop {
+    margin-top: 24px !important;
+  }
+  @media (max-width: 760px) {
+    .over {
+      padding-top: 32px;
+    }
+    .over-rij {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+</style>
