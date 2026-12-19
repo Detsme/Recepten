@@ -21,7 +21,7 @@ ingredienten:
 bereiding:
   - "Klop de eidooiers met 40 gr suiker tot een dikke witte crème."
   - "Roer er 500 g mascarpone, 3 el advocaat en 2 el rum door."
-  - "Klop 3 eiwitten stijf en voeg tijdens het kloppen geleidelijk 10 g suiker toe en spatel dit door de dooiercrème."
+  - "Klop 4 eiwitten stijf en voeg tijdens het kloppen geleidelijk 10 g suiker toe en spatel dit door de dooiercrème."
   - "Giet de helft van de crème in een wijde schaal met platte bodem."
   - "Dompel de lange vingers (of de cake) heel even in de koffie en leg ze naast elkaar over de crème."
   - "Giet de rest van de crème erover."
