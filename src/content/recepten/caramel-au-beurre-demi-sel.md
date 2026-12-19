@@ -11,7 +11,7 @@ ingredienten:
   - "3 eetlepels water"
   - "1 eetlepel citroensap"
   - "20 centiliter room"
-  - "Roomboter"
+  - "200 gram roomboter"
 bereiding:
   - "In een pan met dikke bodem de suiker, water en citroen samenvoegen. Op hoog vuur zetten en niet roeren."
   - "Als de massa gaat kleuren, neem het vuur terug."
