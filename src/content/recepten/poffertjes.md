@@ -31,5 +31,5 @@ benodigdheden:
 ---
 ## Tip
 
-Vervang een deel van het water door oud bruin (bier)
-vervang de versie gist door een zakje droge gist
+Vervang een deel van het water door oud bruin (bier).
+Vervang de verse gist door een zakje droge gist.
