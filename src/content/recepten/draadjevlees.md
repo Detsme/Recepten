@@ -12,7 +12,7 @@ foto_maker: "avlxyz"
 foto_licentie: "CC BY-SA 2.0"
 foto_bron: "https://commons.wikimedia.org/wiki/File:Carbonnade_flamande_accompagn%C3%A9e_de_stoemp.jpg"
 ingredienten:
-  - "500 gram sucadelapjes"
+  - "500 gram sucadelapjes ( Riblappen)"
   - "6 kleine sjalotjes ( gehalveerd )"
   - "5 kruidnagels"
   - "3 laurierblaadjes"
@@ -27,6 +27,8 @@ bereiding:
   - "Sjalotjes, kruidnagel, laurier, tomaat, tutti frutti toevoegen."
   - "Koek boven op de sucadelapjes leggen ( zorgt voor een beter gebonden saus)"
   - "op het allerlaagste vuur lekker lang ( 2 1/2 tot 3 uur) laten sudderen"
+benodigdheden:
+  - "Gietijzeren braadpan ( Cruset )"
 ---
 ## Tip
 
