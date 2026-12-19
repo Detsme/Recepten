@@ -22,6 +22,7 @@ try {
             'personen' => max(0, min(99, (int) ($in['personen'] ?? 0))),
             'bron' => tekst($in['bron'] ?? '', 300),
             'ingredienten' => tekst($in['ingredienten'] ?? '', 5000, true),
+            'benodigdheden' => tekst($in['benodigdheden'] ?? '', 1000, true),
             'bereiding' => tekst($in['bereiding'] ?? '', 10000, true),
             'tips' => $tips,
         ];

@@ -98,6 +98,12 @@ const recepten = (await getCollection('recepten'))
       </label>
 
       <label>
+        <span>Gereedschap</span>
+        <textarea name="benodigdheden" rows="2" placeholder={'ovenschaal van 20 x 20 cm\nstaafmixer'}></textarea>
+        <small>Niet verplicht. Alleen wat bijzonder is, zoals een bakvorm met de maat. Eén per regel.</small>
+      </label>
+
+      <label>
         <span>Bereiding *</span>
         <textarea name="bereiding" rows="8" required placeholder={'Meng de bloem met de melk.\nKlop de eieren erdoor.'}></textarea>
         <small>Eén stap per regel. Plak je een recept? Kopjes, oventemperatuur en tips zetten we vanzelf op de goede plek.</small>

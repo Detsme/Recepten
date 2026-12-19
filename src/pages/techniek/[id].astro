@@ -33,7 +33,7 @@ const recepten = (await koppelingen()).receptenVan.get(techniek.id) ?? [];
       {
         d.benodigdheden.length > 0 && (
           <aside class="benodigd">
-            <h2>Benodigdheden</h2>
+            <h2>Gereedschap</h2>
             <ul>
               {d.benodigdheden.map((b) => (
                 <li>{b}</li>

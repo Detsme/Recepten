@@ -65,7 +65,7 @@ content:
         list: true
         description: "Eén ingrediënt per regel, hoeveelheid vooraan (bijv. '200 gram bloem'). Een regel die eindigt op ':' wordt een tussenkopje."
       - name: benodigdheden
-        label: Benodigdheden
+        label: Gereedschap
         type: string
         list: true
       - name: bereiding
@@ -171,7 +171,7 @@ content:
         label: Foto
         type: image
       - name: benodigdheden
-        label: Benodigdheden
+        label: Gereedschap
         type: string
         list: true
       - name: stappen

@@ -172,7 +172,7 @@ function lijst(string $s): array
  */
 function opschonen(array $d): array
 {
-    $vak = ['ingredienten' => [], 'bereiding' => [], 'tips' => []];
+    $vak = ['ingredienten' => [], 'benodigdheden' => lijst($d['benodigdheden'] ?? ''), 'bereiding' => [], 'tips' => []];
     foreach (['ingredienten', 'bereiding'] as $start) {
         $nu = $start;
         foreach (lijst($d[$start] ?? '') as $r) {
@@ -181,13 +181,15 @@ function opschonen(array $d): array
             // A heading for the next part of the recipe.
             if (preg_match('/^(de )?ingredi[eë]nten(lijst)?$/u', $kaal)) { $nu = 'ingredienten'; continue; }
             if (preg_match('/^((de )?bereiding(swijze)?|werkwijze|zo maak je het|aan de slag)$/u', $kaal)) { $nu = 'bereiding'; continue; }
+            if (preg_match('/^(gereedschap(pen)?|keukengerei|keukenspullen)$/u', $kaal)) { $nu = 'benodigdheden'; continue; }
             if (preg_match('/^(tips?|opmerking(en)?)$/u', $kaal)) { $nu = 'tips'; continue; }
             // "Voor 4 personen", perhaps followed by something like the size of the dish.
             if (mb_strlen($r) <= 80 && preg_match('/^(?:ingredi[eë]nten\s+)?(?:voor\s+)?(\d{1,2})\s+(?:personen|pers\.?)(?:\s*[,;:(.\-–]\s*(.*))?$/iu', $r, $m)) {
                 if (empty($d['personen'])) $d['personen'] = (int) $m[1];
                 elseif ((int) $d['personen'] !== (int) $m[1]) $vak['tips'][] = $r;
                 $rest = trim($m[2] ?? '', " ).");
-                if ($rest !== '') $vak['tips'][] = mb_strtoupper(mb_substr($rest, 0, 1)) . mb_substr($rest, 1) . '.';
+                if (preg_match('/(schaal|vorm|pan|blik|plaat)\b/iu', $rest)) $vak['benodigdheden'][] = $rest;
+                elseif ($rest !== '') $vak['tips'][] = mb_strtoupper(mb_substr($rest, 0, 1)) . mb_substr($rest, 1) . '.';
                 continue;
             }
             if (preg_match('/^tips?\s*[:\-–]\s*(.+)$/iu', $r, $m)) { $vak['tips'][] = $m[1]; continue; }
@@ -209,6 +211,7 @@ function opschonen(array $d): array
         }
     }
     $d['ingredienten'] = implode("\n", $vak['ingredienten']);
+    $d['benodigdheden'] = implode("\n", $vak['benodigdheden']);
     $d['bereiding'] = implode("\n", $vak['bereiding']);
     $d['tips'] = trim(($d['tips'] ?? '') . "\n\n" . implode("\n\n", $vak['tips']));
     return $d;
@@ -314,6 +317,7 @@ function markdown_recept(array $d, string $naam): string
     if ($naam !== '') $md .= 'ingestuurd_door: ' . y($naam) . "\n";
     if (($d['foto'] ?? '') !== '') $md .= 'foto: ' . y($d['foto']) . "\n";
     $md .= y_lijst('ingredienten', lijst($d['ingredienten'] ?? ''));
+    $md .= y_lijst('benodigdheden', lijst($d['benodigdheden'] ?? ''));
     $md .= y_lijst('bereiding', lijst($d['bereiding'] ?? ''));
     $md .= "---\n";
     if (trim($d['tips'] ?? '') !== '') $md .= "## Tip\n\n" . md_tekst(trim($d['tips'])) . "\n";
@@ -364,7 +368,7 @@ function github(string $methode, string $pad, ?array $body = null): array
 // ---- Editing a recipe that is already on the site ------------------------------------------
 
 const RECEPT_TEKST = ['titel', 'categorie', 'personen', 'oven', 'bron', 'ingestuurd_door'];
-const RECEPT_LIJST = ['ingredienten', 'bereiding'];
+const RECEPT_LIJST = ['ingredienten', 'benodigdheden', 'bereiding'];
 
 /** One YAML value on a single line → text, or null if it is a form we do not handle. */
 function y_lees(string $s): ?string

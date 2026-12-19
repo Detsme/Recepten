@@ -314,6 +314,7 @@ if ($p === 'inzending') {
                 'personen' => max(0, min(99, (int) ($_POST['personen'] ?? 0))),
                 'bron' => $f('bron', 300),
                 'ingredienten' => $f('ingredienten', 5000, true),
+                'benodigdheden' => $f('benodigdheden', 1000, true),
                 'bereiding' => $f('bereiding', 10000, true),
                 'tips' => $f('tips', 3000, true),
                 'oven' => $f('oven', 40),
@@ -400,6 +401,7 @@ if ($p === 'inzending') {
             <label>Oven <small>bijv. 180°C Hete lucht</small><input name="oven" value="<?= h($d['oven'] ?? '') ?>"></label>
             <label>Bron<input name="bron" value="<?= h($d['bron'] ?? '') ?>"></label>
             <label>Ingrediënten <small>één per regel, hoeveelheid vooraan; regel eindigend op ':' wordt een kopje</small><textarea name="ingredienten" rows="8"><?= h($d['ingredienten'] ?? '') ?></textarea></label>
+            <label>Gereedschap <small>één per regel, bijv. springvorm 26 cm</small><textarea name="benodigdheden" rows="3"><?= h($d['benodigdheden'] ?? '') ?></textarea></label>
             <label>Bereiding <small>één stap per regel</small><textarea name="bereiding" rows="10"><?= h($d['bereiding'] ?? '') ?></textarea></label>
             <label>Tips<textarea name="tips" rows="5"><?= h($d['tips'] ?? '') ?></textarea></label>
             <?php if (!empty($d['origineel'])): ?>
@@ -509,6 +511,7 @@ if ($p === 'recept') {
         <label>Ingestuurd door<input name="ingestuurd_door" value="<?= h($d['ingestuurd_door']) ?>"></label>
         <label>Bron<input name="bron" value="<?= h($d['bron']) ?>"></label>
         <label>Ingrediënten <small>één per regel, hoeveelheid vooraan; regel eindigend op ':' wordt een kopje</small><textarea name="ingredienten" rows="12"><?= h($d['ingredienten']) ?></textarea></label>
+        <label>Gereedschap <small>één per regel, bijv. springvorm 26 cm</small><textarea name="benodigdheden" rows="3"><?= h($d['benodigdheden']) ?></textarea></label>
         <label>Bereiding <small>één stap per regel</small><textarea name="bereiding" rows="14"><?= h($d['bereiding']) ?></textarea></label>
         <label>Tekst eronder, zoals tips <small>een regel met ## ervoor is een kopje</small><textarea name="tekst" rows="6"><?= h($d['tekst']) ?></textarea></label>
         <button class="knop" data-zeker="Deze wijzigingen op de site zetten?">Wijzigingen op de site zetten</button>
