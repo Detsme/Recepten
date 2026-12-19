@@ -4,7 +4,7 @@ categorie: "Nagerecht"
 personen: 4
 oven: "180°C"
 bron: "Eigen twist"
-ingestuurd_door: "piet pleaise"
+ingestuurd_door: "Heleen v Det"
 ingredienten:
   - "Appelvulling:"
   - "3 flinke appels (gewoon de appels die je in huis hebt)"
