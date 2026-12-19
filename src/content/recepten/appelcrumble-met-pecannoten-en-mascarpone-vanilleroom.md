@@ -9,6 +9,9 @@ seizoen:
 personen: 6
 oven: "200°C"
 foto: "/fotos/appelcrumble-met-pecannoten-en-mascarpone-vanilleroom.jpg"
+foto_maker: "jeffreyw"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:01_Mmm..._Apple_Crisp_with_Whipped_Cream.jpg"
 ingredienten:
   - "750 g moesappels"
   - "250 g handappels (bijv. Cox)"
