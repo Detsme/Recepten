@@ -73,8 +73,8 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=3">
-<script src="/beheer/beheer.js?v=1" defer></script>
+<link rel="stylesheet" href="/beheer/beheer.css?v=4">
+<script src="/beheer/beheer.js?v=2" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
 <body>
@@ -90,10 +90,11 @@ function kop(string $titel, ?array $wie): void
 
 function tabs(string $p, int $open, int $nieuw): void
 {
-    $a = fn($naam) => $p === $naam || ($naam === 'vragen' && in_array($p, ['', 'vraag'], true)) || ($naam === 'inzendingen' && $p === 'inzending') ? ' class="aan"' : '';
+    $a = fn($naam) => $p === $naam || ($naam === 'vragen' && in_array($p, ['', 'vraag'], true)) || ($naam === 'inzendingen' && $p === 'inzending') || ($naam === 'recepten' && $p === 'recept') ? ' class="aan"' : '';
     echo '<nav class="tabs">';
     echo '<a href="?p=vragen"' . $a('vragen') . '>💬 Vragen' . ($open ? " <b>$open</b>" : '') . '</a>';
     echo '<a href="?p=inzendingen"' . $a('inzendingen') . '>📥 Inzendingen' . ($nieuw ? " <b>$nieuw</b>" : '') . '</a>';
+    echo '<a href="?p=recepten"' . $a('recepten') . '>📖 Recepten</a>';
     echo '<a href="?p=account"' . $a('account') . '>👤 Account</a>';
     echo '</nav>';
 }
@@ -412,7 +413,7 @@ if ($p === 'inzending') {
         <?php if ($i['status'] !== 'geplaatst'): ?>
             <button class="knop" name="actie" value="plaatsen" data-zeker="Op de site zetten? Labels en een (andere) foto kun je daarna nog toevoegen in Pages CMS.">Op de site zetten</button>
         <?php else: ?>
-            <p class="meta">Staat op de site als <code><?= h($i['bestand']) ?></code>. Verder aanpassen of een foto toevoegen kan in Pages CMS.</p>
+            <p class="meta">Staat op de site als <code><?= h($i['bestand']) ?></code>. <a href="?p=recepten">Aanpassen</a> kan onder Recepten; een foto toevoegen kan in Pages CMS.</p>
         <?php endif ?>
         <div class="knoppen">
             <button class="knop licht" name="actie" value="opslaan">Opslaan</button>
@@ -446,6 +447,87 @@ if ($p === 'inzendingen') {
             <li><a href="?p=inzending&amp;id=<?= (int) $i['id'] ?>">
                 <span class="meta"><span class="label"><?= $i['soort'] === 'variant' ? 'variant' : 'recept' ?></span> <?= h($i['naam']) ?> · <?= datum($i['ontvangen']) ?></span>
                 <span class="tekst"><?= h($titel) ?></span>
+            </a></li>
+        <?php endforeach ?>
+    </ul>
+    <?php voet();
+    exit;
+}
+
+// ---- Recipes on the site ------------------------------------------------------------------
+if ($p === 'recept') {
+    $id = (string) ($_GET['id'] ?? '');
+    if (!isset(recepten()[$id])) naar('?p=recepten', 'Dat recept bestaat niet (meer).');
+    $pad = "src/content/recepten/$id.md";
+    $fout = '';
+    $d = null;
+    $versie = '';
+    if ($post) {
+        // Keep what was typed, also when saving fails.
+        $d = [];
+        foreach (RECEPT_TEKST as $v) $d[$v] = $f($v, 300);
+        foreach (RECEPT_LIJST as $v) $d[$v] = implode("\n", lijst($f($v, 10000, true)));
+        $d['personen'] = (int) $d['personen'] > 0 ? (string) min(99, (int) $d['personen']) : '';
+        $d['tekst'] = $f('tekst', 10000, true);
+        $versie = (string) ($_POST['versie'] ?? '');
+        try {
+            if ($d['titel'] === '') throw new RuntimeException('Het recept heeft een naam nodig.');
+            if (!in_array($d['categorie'], categorieen(), true)) throw new RuntimeException('Kies een categorie.');
+            if ($d['ingredienten'] === '' && $d['bereiding'] === '') throw new RuntimeException('Het recept is leeg. Vul de ingrediënten en bereiding in.');
+            [$md, $nuVersie] = github_lees($pad);
+            if ($nuVersie !== $versie) throw new RuntimeException('Dit recept is intussen ergens anders aangepast. Kopieer je wijziging en open het recept opnieuw.');
+            $uit = recept_wijzig($md, $d);
+            if (recept_lees($md) == $d) naar('?p=recepten', 'Er was niets gewijzigd.');
+            github_vervang($pad, $uit, $versie, "Recept aangepast: {$d['titel']}");
+            naar('?p=recepten', "\"{$d['titel']}\" is aangepast. Over een paar minuten staat het op de site.");
+        } catch (Throwable $e) {
+            $fout = $e->getMessage();
+        }
+    } else {
+        try {
+            [$md, $versie] = github_lees($pad);
+            $d = recept_lees($md);
+        } catch (Throwable $e) {
+            naar('?p=recepten', $e->getMessage());
+        }
+    }
+    kop('Recept aanpassen', $wie); ?>
+    <?php if ($fout): ?><p class="melding fout"><?= h($fout) ?></p><?php endif ?>
+    <p class="meta"><a href="/recept/<?= h($id) ?>/" target="_blank">Bekijk het recept op de site</a></p>
+    <form method="post" class="kaart">
+        <?= csrf() ?><input type="hidden" name="versie" value="<?= h($versie) ?>">
+        <label>Naam van het gerecht<input name="titel" required value="<?= h($d['titel']) ?>"></label>
+        <div class="rij">
+            <label>Categorie
+                <select name="categorie">
+                    <?php foreach (categorieen() as $c): ?><option <?= $c === $d['categorie'] ? 'selected' : '' ?>><?= h($c) ?></option><?php endforeach ?>
+                </select>
+            </label>
+            <label>Personen<input name="personen" type="number" min="0" max="99" inputmode="numeric" value="<?= h($d['personen']) ?>"></label>
+        </div>
+        <label>Oven <small>bijv. 180°C Hete lucht</small><input name="oven" value="<?= h($d['oven']) ?>"></label>
+        <label>Ingestuurd door<input name="ingestuurd_door" value="<?= h($d['ingestuurd_door']) ?>"></label>
+        <label>Bron<input name="bron" value="<?= h($d['bron']) ?>"></label>
+        <label>Ingrediënten <small>één per regel, hoeveelheid vooraan; regel eindigend op ':' wordt een kopje</small><textarea name="ingredienten" rows="12"><?= h($d['ingredienten']) ?></textarea></label>
+        <label>Bereiding <small>één stap per regel</small><textarea name="bereiding" rows="14"><?= h($d['bereiding']) ?></textarea></label>
+        <label>Tekst eronder, zoals tips <small>een regel met ## ervoor is een kopje</small><textarea name="tekst" rows="6"><?= h($d['tekst']) ?></textarea></label>
+        <button class="knop" data-zeker="Deze wijzigingen op de site zetten?">Wijzigingen op de site zetten</button>
+    </form>
+    <p class="meta">De foto en de labels veranderen niet mee.</p>
+    <?php voet();
+    exit;
+}
+
+if ($p === 'recepten') {
+    $lijst = recepten();
+    uasort($lijst, fn($a, $b) => strcasecmp($a['titel'], $b['titel']));
+    kop('Recepten', $wie); ?>
+    <p><input type="search" data-filter=".lijst li" placeholder="Zoek een recept…" aria-label="Zoek een recept"></p>
+    <ul class="lijst">
+        <?php foreach ($lijst as $rid => $r): ?>
+            <li><a href="?p=recept&amp;id=<?= h(rawurlencode((string) $rid)) ?>">
+                <span class="meta"><?= h($r['categorie'] ?? '') ?></span>
+                <span class="tekst"><?= h($r['titel']) ?></span>
             </a></li>
         <?php endforeach ?>
     </ul>

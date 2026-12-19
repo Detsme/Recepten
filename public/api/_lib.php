@@ -361,6 +361,109 @@ function github(string $methode, string $pad, ?array $body = null): array
     return [$code, json_decode((string) $uit, true) ?: []];
 }
 
+// ---- Editing a recipe that is already on the site ------------------------------------------
+
+const RECEPT_TEKST = ['titel', 'categorie', 'personen', 'oven', 'bron', 'ingestuurd_door'];
+const RECEPT_LIJST = ['ingredienten', 'bereiding'];
+
+/** One YAML value on a single line → text, or null if it is a form we do not handle. */
+function y_lees(string $s): ?string
+{
+    $s = trim($s);
+    if ($s === '') return '';
+    if ($s[0] === '"') {
+        $v = json_decode($s);
+        return is_string($v) ? $v : null;
+    }
+    if ($s[0] === "'") return preg_match("/^'((?:[^']|'')*)'$/u", $s, $m) ? str_replace("''", "'", $m[1]) : null;
+    if (strpbrk($s[0], '[{|>&*!%@`#') !== false || str_contains($s, ' #') || str_contains($s, ': ')) return null;
+    return $s;
+}
+
+/** Splits a recipe file into [blocks per field, text below]. Unknown fields stay untouched. */
+function recept_delen(string $md): array
+{
+    if (!preg_match('/^---\n(.*?\n)---(?:\n(.*))?$/s', str_replace("\r\n", "\n", $md), $m)) {
+        throw new RuntimeException('Dit recept heeft een onverwachte opmaak. Pas het aan in Pages CMS.');
+    }
+    $blokken = [];
+    $veld = '';
+    foreach (explode("\n", rtrim($m[1], "\n")) as $regel) {
+        if (preg_match('/^([a-z_]+):/', $regel, $k)) $veld = $k[1];
+        $blokken[$veld] = ($blokken[$veld] ?? '') . $regel . "\n";
+    }
+    return [$blokken, $m[2] ?? ''];
+}
+
+/** Recipe file → the fields of the edit form. */
+function recept_lees(string $md): array
+{
+    [$blokken, $tekst] = recept_delen($md);
+    $d = ['tekst' => trim($tekst)];
+    $raar = fn($v) => new RuntimeException("Het veld '$v' heeft een opmaak die hier niet kan. Pas dit recept aan in Pages CMS.");
+    foreach (RECEPT_TEKST as $v) {
+        $regels = explode("\n", rtrim($blokken[$v] ?? "$v:", "\n"));
+        $w = count($regels) === 1 ? y_lees(substr($regels[0], strlen($v) + 1)) : null;
+        if ($w === null) throw $raar($v);
+        $d[$v] = $w;
+    }
+    foreach (RECEPT_LIJST as $v) {
+        $regels = explode("\n", rtrim($blokken[$v] ?? "$v:", "\n"));
+        $kop = trim(substr(array_shift($regels), strlen($v) + 1));
+        if ($kop !== '' && $kop !== '[]') throw $raar($v);
+        $items = [];
+        foreach ($regels as $r) {
+            $w = preg_match('/^\s*- (.*)$/', $r, $m) ? y_lees($m[1]) : null;
+            if ($w === null) throw $raar($v);
+            $items[] = $w;
+        }
+        $d[$v] = implode("\n", $items);
+    }
+    return $d;
+}
+
+/** Writes only the changed fields into the file; photo, labels and everything else stay as they were. */
+function recept_wijzig(string $md, array $nieuw): string
+{
+    $oud = recept_lees($md);
+    [$blokken, $tekst] = recept_delen($md);
+    foreach ([...RECEPT_TEKST, ...RECEPT_LIJST] as $v) {
+        if ($nieuw[$v] === $oud[$v]) continue;
+        if ($nieuw[$v] === '') {
+            unset($blokken[$v]);
+        } elseif (in_array($v, RECEPT_LIJST, true)) {
+            $blokken[$v] = y_lijst($v, lijst($nieuw[$v]));
+        } else {
+            $blokken[$v] = "$v: " . ($v === 'personen' ? (int) $nieuw[$v] : y($nieuw[$v])) . "\n";
+        }
+    }
+    if ($nieuw['tekst'] !== $oud['tekst']) $tekst = $nieuw['tekst'] === '' ? '' : $nieuw['tekst'] . "\n";
+    $uit = "---\n" . implode('', $blokken) . "---\n" . $tekst;
+    return str_contains($md, "\r\n") ? str_replace("\n", "\r\n", $uit) : $uit;
+}
+
+/** Current file in the repository: [contents, version]. */
+function github_lees(string $pad): array
+{
+    if (!config()['github_token']) throw new RuntimeException('Publiceren is nog niet ingesteld (GitHub-token ontbreekt).');
+    [$code, $res] = github('GET', $pad);
+    if ($code !== 200) throw new RuntimeException($code === 404 ? 'Dit recept staat niet (meer) op GitHub.' : "GitHub gaf foutcode $code.");
+    return [(string) base64_decode($res['content'] ?? ''), (string) ($res['sha'] ?? '')];
+}
+
+/** Replaces a file, only if nobody changed it since $versie. */
+function github_vervang(string $pad, string $inhoud, string $versie, string $bericht): void
+{
+    [$code, $res] = github('PUT', $pad, [
+        'message' => $bericht,
+        'content' => base64_encode($inhoud),
+        'sha' => $versie,
+        'branch' => config()['github_branch'],
+    ]);
+    if ($code === 409) throw new RuntimeException('Iemand anders heeft dit recept net aangepast. Open het opnieuw.');
+    if ($code !== 200) throw new RuntimeException('Opslaan mislukt: ' . ($res['message'] ?? "foutcode $code"));
+}
+
 /** Adds a new file to the repository; the site rebuilds itself. Returns the path used. */
 function publiceer(string $map, string $naam, string $inhoud, string $bericht, string $ext = 'md'): string
 {

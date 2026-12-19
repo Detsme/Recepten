@@ -296,3 +296,23 @@ code {
   height: 20px;
   margin: 0;
 }
+.melding.fout {
+  background: #fbe9e7;
+  color: var(--rood);
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 480px) {
+  .tabs a {
+    flex: 1 1 auto;
+    padding: 12px 2px;
+    font-size: 0.78rem;
+  }
+  .tabs b {
+    min-width: 17px;
+    padding: 0 4px;
+    font-size: 0.7rem;
+    line-height: 17px;
+  }
+}
