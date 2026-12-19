@@ -21,10 +21,8 @@ permissions:
   contents: read
 
 jobs:
-  publiceren:
+  bouwen:
     runs-on: ubuntu-latest
-    env:
-      FTP_SERVER: ${{ secrets.FTP_SERVER }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,82 +34,66 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      # Server settings for the PHP part; secrets never live in the repository.
-      - name: Serverinstellingen schrijven
-        env:
-          SETUPCODE: ${{ secrets.BEHEER_SETUPCODE }}
-          GH_TOKEN_BEHEER: ${{ secrets.BEHEER_GITHUB_TOKEN }}
-          MELDING_EMAIL: ${{ vars.MELDING_EMAIL }}
-          REPO: ${{ github.repository }}
-        run: |
-          php -r 'file_put_contents("dist/api/_config.php", "<?php\nreturn " . var_export([
-            "setupcode" => getenv("SETUPCODE") ?: "",
-            "github_token" => getenv("GH_TOKEN_BEHEER") ?: "",
-            "github_repo" => getenv("REPO"),
-            "github_branch" => "main",
-            "melding_email" => getenv("MELDING_EMAIL") ?: "",
-          ], true) . ";\n");'
-          php -l dist/api/_config.php
-
-      # Shows as a notice whether the web hosting accepts connections from this GitHub machine.
-      - name: Verbinding met de webhosting meten
-        if: env.FTP_SERVER != ''
-        continue-on-error: true
-        run: |
-          uit="land $(curl -s -m 5 https://ipinfo.io/country || echo onbekend)"
-          for p in 21 22 443; do
-            m=$( { timeout 8 bash -c "exec 3<>/dev/tcp/141.138.169.254/$p" && echo open; } 2>&1 | tail -1 | sed 's/.*: //' )
-            uit="$uit | poort $p: ${m:-geen antwoord}"
-          done
-          echo "::notice title=Verbinding::$uit"
-
-      # The connection to the web hosting sometimes fails; then try again (it continues where it stopped).
-      - name: Upload naar de webhosting
-        id: upload1
-        if: env.FTP_SERVER != ''
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      # No secrets in here: files of a public repository can be downloaded by others.
+      - uses: actions/upload-artifact@v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./dist/
-          server-dir: ${{ vars.FTP_DIR || './' }}
+          name: site
+          path: dist
+          include-hidden-files: true # .htaccess
+          if-no-files-found: error
+          retention-days: 3
 
-      - name: Even wachten
-        if: steps.upload1.outcome == 'failure'
-        run: sleep 30
+  # The firewall of the web hosting refuses some GitHub machines completely. Trying again from the
+  # same machine is useless, so every attempt is a new job: a new machine with another address.
+  poging1:
+    needs: bouwen
+    uses: ./.github/workflows/uploaden.yml
+    with:
+      poging: 1
+      laatste: false
+    secrets: inherit
 
-      - name: Upload, tweede poging
-        id: upload2
-        if: steps.upload1.outcome == 'failure'
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./dist/
-          server-dir: ${{ vars.FTP_DIR || './' }}
+  poging2:
+    needs: poging1
+    if: needs.poging1.outputs.gelukt != 'ja'
+    uses: ./.github/workflows/uploaden.yml
+    with:
+      poging: 2
+      laatste: false
+    secrets: inherit
 
-      - name: Even wachten
-        if: steps.upload2.outcome == 'failure'
-        run: sleep 90
+  poging3:
+    needs: poging2
+    if: needs.poging2.outputs.gelukt != 'ja'
+    uses: ./.github/workflows/uploaden.yml
+    with:
+      poging: 3
+      laatste: false
+    secrets: inherit
 
-      - name: Upload, derde poging
-        id: upload3
-        if: steps.upload2.outcome == 'failure'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./dist/
-          server-dir: ${{ vars.FTP_DIR || './' }}
+  poging4:
+    needs: poging3
+    if: needs.poging3.outputs.gelukt != 'ja'
+    uses: ./.github/workflows/uploaden.yml
+    with:
+      poging: 4
+      laatste: false
+    secrets: inherit
 
-      - name: FTP nog niet ingesteld
-        if: env.FTP_SERVER == ''
-        run: echo "::warning::De site is gebouwd maar niet geüpload. Zet FTP_SERVER, FTP_USERNAME en FTP_PASSWORD in de repository-secrets."
+  poging5:
+    needs: poging4
+    if: needs.poging4.outputs.gelukt != 'ja'
+    uses: ./.github/workflows/uploaden.yml
+    with:
+      poging: 5
+      laatste: false
+    secrets: inherit
+
+  poging6:
+    needs: poging5
+    if: needs.poging5.outputs.gelukt != 'ja'
+    uses: ./.github/workflows/uploaden.yml
+    with:
+      poging: 6
+      laatste: true
+    secrets: inherit

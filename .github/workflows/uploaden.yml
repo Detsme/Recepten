@@ -1,0 +1,93 @@
+# One attempt to upload the built site, on its own GitHub machine. Called by publiceren.yml.
+name: Uploaden
+
+on:
+  workflow_call:
+    inputs:
+      poging:
+        type: number
+        required: true
+      laatste:
+        type: boolean
+        required: true
+    outputs:
+      gelukt:
+        value: ${{ jobs.uploaden.outputs.gelukt }}
+
+permissions:
+  contents: read
+
+jobs:
+  uploaden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      gelukt: ${{ steps.uitkomst.outputs.gelukt }}
+    steps:
+      - name: Is de webhosting bereikbaar vanaf deze machine?
+        id: meting
+        env:
+          SERVER: ${{ secrets.FTP_SERVER }}
+          POGING: ${{ inputs.poging }}
+          # Put [proef-storing] in a commit message to practise: attempts 1 and 2 then act as refused.
+          PROEF: ${{ contains(github.event.head_commit.message, '[proef-storing]') && inputs.poging < 3 }}
+        run: |
+          if [ -z "$SERVER" ]; then
+            echo "::error::FTP_SERVER, FTP_USERNAME en FTP_PASSWORD ontbreken in de repository-secrets."
+            exit 1
+          fi
+          m=$( { timeout 10 bash -c 'exec 3<>"/dev/tcp/$SERVER/21" && echo open'; } 2>&1 | tail -1 | sed 's/.*: //' )
+          [ "$PROEF" = true ] && m="geweigerd (proef)"
+          echo "::notice title=Poging $POGING::FTP ${m:-geen antwoord}"
+          if [ "$m" = open ]; then echo "open=ja" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/download-artifact@v4
+        if: steps.meting.outputs.open == 'ja'
+        with:
+          name: site
+          path: dist
+
+      # Server settings for the PHP part; secrets never live in the repository.
+      - name: Serverinstellingen schrijven
+        if: steps.meting.outputs.open == 'ja'
+        env:
+          SETUPCODE: ${{ secrets.BEHEER_SETUPCODE }}
+          GH_TOKEN_BEHEER: ${{ secrets.BEHEER_GITHUB_TOKEN }}
+          MELDING_EMAIL: ${{ vars.MELDING_EMAIL }}
+          REPO: ${{ github.repository }}
+        run: |
+          test -f dist/.htaccess && test -f dist/api/.htaccess && test -f dist/beheer/.htaccess
+          php -r 'file_put_contents("dist/api/_config.php", "<?php\nreturn " . var_export([
+            "setupcode" => getenv("SETUPCODE") ?: "",
+            "github_token" => getenv("GH_TOKEN_BEHEER") ?: "",
+            "github_repo" => getenv("REPO"),
+            "github_branch" => "main",
+            "melding_email" => getenv("MELDING_EMAIL") ?: "",
+          ], true) . ";\n");'
+          php -l dist/api/_config.php
+
+      - name: Upload naar de webhosting
+        id: upload
+        if: steps.meting.outputs.open == 'ja'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_DIR || './' }}
+
+      - name: Uitkomst
+        id: uitkomst
+        env:
+          UPLOAD: ${{ steps.upload.outcome }}
+          LAATSTE: ${{ inputs.laatste }}
+        run: |
+          if [ "$UPLOAD" = success ]; then
+            echo "gelukt=ja" >> "$GITHUB_OUTPUT"
+          elif [ "$LAATSTE" = true ]; then
+            echo "::error::De site is gebouwd, maar uploaden lukte zes keer niet. Klik op Re-run failed jobs."
+            exit 1
+          fi
