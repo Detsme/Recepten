@@ -27,6 +27,11 @@ bereiding:
   - "Frituur in gedeelten, zodat er niet teveel tegelijk in de pan zitten."
   - "Haal de churros uit de olie en laat uitlekken op keukenpapier."
   - "Leg ze op een serveerschaal en bestrooi met suiker."
+benodigdheden:
+  - "steelpan"
+  - "houten lepel"
+  - "churropomp of spuitzak met grove kartelmond"
+  - "wok of diepe koekenpan"
 ---
 ## Tip
 

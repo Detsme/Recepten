@@ -34,4 +34,6 @@ bereiding:
   - "Strijk dit mengsel over het vlees, zodat de ribbetjes goed zijn bedekt."
   - "Laat de ribbetjes in het midden van de oven in 35-45 minuten carameliseren."
   - "Verdeel de ribbetjes met de maïskolfjes over de borden, schenk de achtergebleven saus eromheen."
+benodigdheden:
+  - "braadslede"
 ---

@@ -22,8 +22,6 @@ ingredienten:
   - "125 gram zure room"
   - "300 gram gezeefde poedersuiker"
 bereiding:
-  - "Materiaal"
-  - "2 ronde cakevormen van 20 cm diameter"
   - "Verwarm de oven voor op 180 °C"
   - "Meng de zelfrijzende bloem, kristalsuiker, vanille-essence, zure room, boerenboter, eieren en cacaopoeder goed ondereen met een mixer"
   - "Verdeel het mengsel in de 2 ronde cakevormen"
@@ -38,6 +36,11 @@ bereiding:
   - "Smeer met een paletmes het laatste deel van de chocoladefrosting rond de cake uit"
   - "Presentatie"
   - "Versier de cake met bvb suiker bloemetjes en laat gedurende minstens 30 minuten op een koele plek opstijven"
+benodigdheden:
+  - "2 ronde cakevormen van 20 cm"
+  - "mixer"
+  - "zeef"
+  - "paletmes"
 ---
 ## Tip
 

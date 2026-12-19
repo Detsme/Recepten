@@ -30,6 +30,7 @@ ingredienten:
   - "1 tl vanille-essence"
 benodigdheden:
   - "Ronde ovenschaal van 24 cm doorsnee en 5 cm hoog"
+  - "foodprocessor (kan ook zonder)"
 bereiding:
   - "Verwarm de oven voor op 200 °C."
   - "Snijd de appels in vieren en verwijder de klokhuizen. De appels kunnen worden geschild, maar de schil kan ook blijven zitten voor extra smaak. Snijd de kwarten in beide gevallen in dikke plakken en schep ze in een kom door elkaar met de suiker, de kaneel, het kruidnagelpoeder, de nootmuskaat en de rozijnen."

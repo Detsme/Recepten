@@ -36,6 +36,8 @@ bereiding:
   - "Laat de hachee 3 uur zachtjes stoven."
   - "Serveer met gekookte aardappels."
   - "Doe extra 2 EL bruine suiker bij de hachee"
+benodigdheden:
+  - "pan met deksel"
 ---
 ## Tip
 

@@ -34,6 +34,9 @@ bereiding:
   - "Rasp de schil van de tweede citroen erover heen en strooi de rietsuiker en de kaneel over de taart."
   - "Verwarm de oven voor op 180 graden."
   - "Bak de taart vijftig minuten in de oven en klaar is de Joodse appeltaart."
+benodigdheden:
+  - "bakvorm"
+  - "rasp"
 ---
 ## Tip
 

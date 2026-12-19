@@ -25,4 +25,6 @@ bereiding:
   - "Laat het, op laag vuur, stoven."
   - "Voeg de rest van de kruiden, honing, koflook, laurier en tijm toe."
   - "Doe de deksel op de pan en laat onder regelmatig roeren de compote helemaal gaar koken en laat zo nodig inkoken tot bijna alle vocht is verdampt"
+benodigdheden:
+  - "pan met dikke bodem en deksel"
 ---

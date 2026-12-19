@@ -38,6 +38,11 @@ bereiding:
   - "*Zeef de bloem, bakpoeder en zout door elkaar en voeg dit ook toe bij het beslag."
   - "Zorg dat het helemaal gemengd is en stop dan met roeren."
   - "Doe het beslag in een spuitzakje en spuit het in de ringen met het deeg onderin."
+benodigdheden:
+  - "ringen van 8 cm"
+  - "bakplaat met bakpapier"
+  - "spuitzak"
+  - "zeef"
 ---
 ## Tip
 

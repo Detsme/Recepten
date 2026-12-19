@@ -20,4 +20,6 @@ bereiding:
   - "uii, paprika, tomaatjes etc toevoegen"
   - "wrap oprollen en in folie in de koelkast leggen tot gebruik"
   - "net voor gebruik uit folie en in stukjes serveren"
+benodigdheden:
+  - "folie"
 ---

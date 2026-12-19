@@ -20,6 +20,8 @@ bereiding:
   - "Laat chocola smelten ( au bain marie of magnotron)"
   - "Meng eerst de choco lauw met de eiermassa en daarna met de room"
   - "Room alleen met spatel \"invouwen\" ( voorzichtig mengen)"
+benodigdheden:
+  - "spatel"
 ---
 ## Tip
 

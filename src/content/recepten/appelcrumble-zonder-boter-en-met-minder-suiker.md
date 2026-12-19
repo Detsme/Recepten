@@ -24,11 +24,11 @@ bereiding:
   - "Strooi de kruimels over de appels."
   - "Bak de crumble 30 tot 35 minuten in het midden van de oven, tot de bovenkant goudbruin is en de appels zacht zijn."
   - "Laat de crumble even afkoelen en serveer hem lauwwarm."
+benodigdheden:
+  - "ovenschaal van 20 x 20 cm"
 ---
 ## Tip
 
 Een lichte variant op de klassieke appelcrumble. Geen boter, zo weinig mogelijk olie en geen suiker in de vulling: de appels en de kaneel doen het werk. Dit recept maak ik eigenlijk altijd op gevoel. Proef het deeg en pas het aan naar je eigen smaak.
-
-Ovenschaal van 20 x 20 cm.
 
 Zoete appels zoals Elstar of Jonagold maken suiker in de vulling helemaal overbodig.

@@ -32,4 +32,7 @@ bereiding:
   - "Leg de tweede deeglap erop en druk het wat aan."
   - "Bestrijk ook deze deeglap met losgeklopt ei en druk de amandelen in het deeg."
   - "Bak de speculaas in 40 minuten bruin en gaar."
+benodigdheden:
+  - "bakvorm van 20 x 20 cm"
+  - "zeef"
 ---

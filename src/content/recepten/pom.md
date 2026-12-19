@@ -34,6 +34,8 @@ bereiding:
   - "Bedek het vlees met de rest van de tayer en giet de rest van de jus er overheen."
   - "Leg een paar klontjes boter op de pom en bak die in 1½ uur in een voorverwarmde oven op 160 - 180 ºC."
   - "Als de pom gaar is, krijgt het een donkerbruine korst en is goudgeel van binnen."
+benodigdheden:
+  - "vuurvaste schaal"
 ---
 ## Tip
 

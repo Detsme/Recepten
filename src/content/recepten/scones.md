@@ -26,4 +26,7 @@ bereiding:
   - "6. Zet de scones op een siliconenmat."
   - "Schuif de scones de oven in en bak ze in ongeveer 10 minuten af."
   - "7. Laat afkoelen en serveer met Clothed cream en jam."
+benodigdheden:
+  - "uitsteekvorm van 5 cm"
+  - "siliconenmat"
 ---

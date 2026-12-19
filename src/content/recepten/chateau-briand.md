@@ -18,6 +18,8 @@ bereiding:
   - "Vlees minstens 20 minuten buiten de koeling laten rusten."
   - "Met peper en zout op smaak brengen en in een pan met ruim roomboter en olijfolie aanbraden."
   - "10 minuten in de oven laten nagaren op 200 graden. ( kerntemperatuur 65 graden )"
+benodigdheden:
+  - "vleesthermometer"
 ---
 ## Tip
 

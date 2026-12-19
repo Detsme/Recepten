@@ -15,4 +15,6 @@ bereiding:
   - "Demi glace toevoegen (runderfond)"
   - "zeven"
   - "Monteren mbv roomboter. Let op niet meer koken."
+benodigdheden:
+  - "zeef"
 ---

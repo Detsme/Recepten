@@ -20,4 +20,6 @@ bereiding:
   - "Even doorbakken en daarna de kristalsuiker erbij."
   - "Oud bruin over de witlof gieten, bruine suiker over de witlof en met deksel op de pan langzaam laten sudderen."
   - "Aan het einde van de bereiding de witlof even omdraaien zodat beide zijden bruin worden en deksel van de pan zodat de saus kan inkoken."
+benodigdheden:
+  - "pan met deksel"
 ---

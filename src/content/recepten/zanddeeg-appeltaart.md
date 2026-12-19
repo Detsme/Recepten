@@ -32,6 +32,8 @@ bereiding:
   - "Doe deeg in een vorm ( langwerpig) en zorg voor goed opstaande randen.Strijk hierover ( een gedeelte van) de room en leg daarop de appel/noten vulling."
   - "bak in de over."
   - "Maak de jam in een pannetje warm en strijk de direct over de taart als deze uit de oven komt."
+benodigdheden:
+  - "langwerpige bakvorm"
 ---
 ## Tip
 

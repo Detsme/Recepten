@@ -35,6 +35,9 @@ bereiding:
   - "Leg op het deeg"
   - "Daarna rest deeg toevoegen ( peren nog net iets zichtbaar)"
   - "Bestrooi met pistachenoten ."
+benodigdheden:
+  - "taartvorm van 22 cm"
+  - "keukenmachine"
 ---
 ## Tip
 

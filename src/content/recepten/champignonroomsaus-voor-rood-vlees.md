@@ -22,4 +22,6 @@ bereiding:
   - "In een andere pan met een deel van het braadvocht van de chateau briand resterende ui champignons aanbraden."
   - "Giet een deel van het braadvocht af en bak de ui en champignons in de pan waarin de chateau briand is gebakken."
   - "Saus zeven en gebraden ui en champignons toevoegen."
+benodigdheden:
+  - "zeef"
 ---

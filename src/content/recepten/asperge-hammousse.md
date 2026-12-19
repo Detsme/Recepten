@@ -17,8 +17,6 @@ ingredienten:
   - "1 scheutje witte wijn"
   - "2 plakken achterham"
 bereiding:
-  - "Hulpmiddelen"
-  - "4 ramequins, keukenmachine."
   - "Voorbereiding"
   - "Kook de asperges."
   - "Week de gelatine."
@@ -35,4 +33,7 @@ bereiding:
   - "Serveertips"
   - "Stort de mousse op het midden van elk van de 4 borden"
   - "Garneer de bovenkant met een of 2 blaadjes rucola en 2 kopjes asperges en maak af met wat ham."
+benodigdheden:
+  - "4 ramequins"
+  - "keukenmachine"
 ---

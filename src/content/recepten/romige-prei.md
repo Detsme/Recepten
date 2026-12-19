@@ -30,6 +30,8 @@ bereiding:
   - "Leg de zalm in een ovenvaste schaal"
   - "leg daar het preimengsel overheen (ook het vocht)"
   - "bestrooi met de geraspte kaas"
+benodigdheden:
+  - "ovenvaste schaal"
 ---
 ## Tip
 

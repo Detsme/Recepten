@@ -20,6 +20,8 @@ bereiding:
   - "Hierdoor wordt de caramel zacht."
   - "Doe de room en de boter door het mengsel en roer dit door elkaar."
   - "Bewaar tot gebruik"
+benodigdheden:
+  - "pan met dikke bodem"
 ---
 ## Tip
 

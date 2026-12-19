@@ -28,6 +28,8 @@ bereiding:
   - "De tarte moet nu in de oven."
   - "De taart moet zo'n 10 tot 15 minuten in de oven."
   - "Als de spekjes lekker krokant zijn geworden, is ie klaar."
+benodigdheden:
+  - "bakplaat"
 ---
 ## Tip
 

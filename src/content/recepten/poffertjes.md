@@ -26,6 +26,8 @@ bereiding:
   - "Laat het beslag, afgedekt met een vochtige theedoek, een half uur rijzen op een warme plaats (bij de verwarming, in de zon of in een oven die op 50 oC staat)."
   - "fornuis 2 puntjes op oranje"
   - "pit achteraan"
+benodigdheden:
+  - "poffertjespan"
 ---
 ## Tip
 

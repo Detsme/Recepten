@@ -15,6 +15,9 @@ bereiding:
   - "Met mixer eiwitten stijfkloppen en suiker langzaam toevoegen."
   - "Champie in klein straaltje toevoegen."
   - "Blijven mixen en epel voor lepel ijs toevoegen."
+benodigdheden:
+  - "mixer"
+  - "hoge glazen"
 ---
 ## Tip
 

@@ -22,6 +22,10 @@ bereiding:
   - "Verhoog voor afbakken de temperatuur naar 180 graden"
   - "Bak de friet in kleine porties tot ze knapperig en goudbruin zijn, hooguit 3 a 4 minuten"
   - "Laat ze uitlekken in de zeef"
+benodigdheden:
+  - "frituurpan"
+  - "grote zeef"
+  - "frietsnijder (handig, niet nodig)"
 ---
 ## Tip
 

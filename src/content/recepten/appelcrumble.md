@@ -26,6 +26,8 @@ bereiding:
   - "Strooi de kruimels daarover en druk iets aan."
   - "Set de schaal in het midden van de oven gedurende 30 minuten."
   - "Bak tot de crumble lichtbruin is en krokant."
+benodigdheden:
+  - "ovenschaal"
 ---
 ## Tip
 

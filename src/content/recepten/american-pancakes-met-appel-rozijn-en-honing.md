@@ -25,6 +25,10 @@ bereiding:
   - "Bak de pannenkoekjes in 5 min. bruin en gaar. Keer halverwege."
   - "Besprenkel ze met 1 el honing en serveer direct."
   - "Bak zo nog 3 porties."
+benodigdheden:
+  - "mixer"
+  - "garde"
+  - "zeef"
 ---
 ## Tip
 

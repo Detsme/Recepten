@@ -25,6 +25,8 @@ bereiding:
   - "Op elk bord 3 rolletjes rangschikken en bovenkant iets uitbuigen tot roosvorm"
   - "Op elk bord 2 eetlepels sinaasappelroomsaus scheppen"
   - "Garneren met overgebleven dille"
+benodigdheden:
+  - "kaasschaaf"
 ---
 ## Tip
 

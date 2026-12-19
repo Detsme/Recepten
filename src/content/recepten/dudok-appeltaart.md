@@ -28,6 +28,9 @@ bereiding:
   - "Doe dit over in de vorm en druk het goed aan."
   - "Kneed bloem,bruine suiker en vanillesuiker snel tot een kruimelig deeg en verdeel het gelijkmatig over de appeltaart."
   - "Bak de taart op een rooster in het midden van de oven in ongeveer 50 minuten gaar. Zorg dat de kruimels mooi gekleurd zijn."
+benodigdheden:
+  - "bakvorm"
+  - "koekenpan"
 ---
 ## Tip
 
