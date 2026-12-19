@@ -16,7 +16,7 @@ ingredienten:
   - "500 gram margarine"
   - "500 gram basterdsuiker"
   - "325 gram bloem"
-  - "175 gram bakpoeder"
+  - "17.5 gram bakpoeder"
   - "5 gram zout"
   - "300 gram amandelspijs afgeslapt"
   - "10 eetlepels jam"
