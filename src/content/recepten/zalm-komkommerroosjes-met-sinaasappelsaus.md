@@ -6,6 +6,9 @@ zwaarte: "Licht"
 personen: 2
 kcal: 285
 foto: "/fotos/zalm-komkommerroosjes-met-sinaasappelsaus.jpg"
+foto_maker: "Jasper from Union City"
+foto_licentie: "CC BY 2.0"
+foto_bron: "https://commons.wikimedia.org/wiki/File:Smoked_salmon_with_sour_cream_on_cucumber.jpg"
 ingredienten:
   - "62.5 gram creme fraiche"
   - "1.5 theelepel sinaasappelmarmelade"
