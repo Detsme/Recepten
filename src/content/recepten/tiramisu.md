@@ -12,6 +12,7 @@ ingredienten:
   - "125 milliliter sterke koffie (eventueel met zakjes oplosespresso)"
   - "4 eidooiers"
   - "40 gram suiker"
+  - "500 gram mascarpone"
   - "3 eetlepels advocaat"
   - "2 eetlepels rum"
   - "4 eiwitten"
