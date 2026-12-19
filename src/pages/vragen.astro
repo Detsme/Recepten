@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import StevenKaart from '../components/StevenKaart.astro';
 import Vragen from '../components/Vragen.astro';
 ---
 
@@ -11,6 +12,7 @@ import Vragen from '../components/Vragen.astro';
       room kunt gebruiken? Stel je vraag hieronder. Steven geeft hier op de site antwoord. Heb je een
       vraag over één recept, stel hem dan onderaan dat recept.
     </p>
+    <StevenKaart knop="geen" />
     <Vragen alles kop="Gestelde vragen" />
   </section>
 </Layout>
@@ -23,7 +25,7 @@ import Vragen from '../components/Vragen.astro';
   .intro {
     text-align: center;
     color: #5f5f5c;
-    margin: -10px auto 12px;
+    margin: -10px auto 28px;
     max-width: 640px;
   }
 </style>

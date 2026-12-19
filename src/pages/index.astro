@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import RecipeCard from '../components/RecipeCard.astro';
+import StevenKaart from '../components/StevenKaart.astro';
 import { categorieen } from '../content.config';
 import { catInfo, catSlug } from '../lib/categorie';
 
@@ -40,6 +41,10 @@ const secties = categorieen
         verrassen met een willekeurig recept. Zo is er altijd een antwoord op de vraag: wat eten we
         vandaag?
       </p>
+    </section>
+
+    <section class="wrap sectie">
+      <StevenKaart />
     </section>
 
     <section class="wrap sectie">

@@ -1,0 +1,86 @@
+---
+// Introduces Steven with his photo; used on the home page and above the questions.
+interface Props {
+  knop?: 'vraag' | 'geen';
+}
+const { knop = 'vraag' } = Astro.props;
+---
+
+<div class="steven">
+  <img src="/fotos/steven.jpg" width="581" height="602" alt="Steven in koksbuis, bezig met het opmaken van twee borden" />
+  <div class="tekst">
+    <p class="boven">Onze kok</p>
+    <h2>Maak kennis met Steven</h2>
+    <p>
+      Begonnen als leerling-kok bij Bellevue in Dordrecht, en nu heel druk als vrijwillig kok bij
+      verschillende instellingen. Hier op de site beantwoordt Steven je kookvragen.
+    </p>
+    <p class="knoppen">
+      {knop === 'vraag' && <a class="knop groen" href="/vragen/">Vraag het Steven</a>}
+      <a class="knop" href="/over-steven/">Meer over Steven</a>
+    </p>
+  </div>
+</div>
+
+<style>
+  .steven {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    background: var(--accent-soft);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .steven img {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    max-height: 440px;
+    object-fit: cover;
+    object-position: 50% 15%;
+    display: block;
+  }
+  .tekst {
+    align-self: center;
+    padding: 36px 44px;
+  }
+  .tekst p {
+    margin: 0 0 22px;
+    font-size: 1.08rem;
+  }
+  .tekst .boven {
+    margin: 0 0 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #47702d;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+    line-height: 1.15;
+    color: var(--strong);
+    margin: 0 0 14px;
+  }
+  .tekst .knoppen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+  }
+  @media (max-width: 760px) {
+    .steven {
+      grid-template-columns: 1fr;
+    }
+    .steven img {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      aspect-ratio: 1 / 1;
+    }
+    .tekst {
+      padding: 24px 22px 28px;
+    }
+  }
+</style>
