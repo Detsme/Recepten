@@ -374,7 +374,7 @@ function github(string $methode, string $pad, ?array $body = null): array
 
 // ---- Editing a recipe that is already on the site ------------------------------------------
 
-const RECEPT_TEKST = ['titel', 'categorie', 'personen', 'oven', 'bron', 'ingestuurd_door'];
+const RECEPT_TEKST = ['titel', 'categorie', 'personen', 'oven', 'bron', 'ingestuurd_door', 'tip_steven'];
 const RECEPT_LIJST = ['ingredienten', 'benodigdheden', 'bereiding'];
 
 /** One YAML value on a single line → text, or null if it is a form we do not handle. */

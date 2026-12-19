@@ -196,6 +196,18 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
       </aside>
 
       <section class="bereiding">
+        {
+          d.tip_steven && (
+            <aside class="tip-steven">
+              <img src="/fotos/steven-klein.jpg" width="176" height="176" alt="" />
+              <div>
+                <h2>Tip van Steven</h2>
+                <p>{d.tip_steven}</p>
+                <a href="/over-steven/">Wie is Steven?</a>
+              </div>
+            </aside>
+          )
+        }
         <h2>Bereiding</h2>
         <ol class="stappen">
           {
@@ -646,6 +658,49 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     margin: 0;
   }
 
+  .tip-steven {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    background: var(--accent-soft);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 30px;
+  }
+  .tip-steven img {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tip-steven h2 {
+    font-size: 1.15rem;
+    margin: 0 0 4px;
+  }
+  .tip-steven p {
+    margin: 0 0 4px;
+  }
+  .tip-steven a {
+    font-size: 0.85rem;
+    color: var(--accent-dark);
+  }
+  @media (max-width: 480px) {
+    .tip-steven {
+      align-items: flex-start;
+      padding: 16px;
+      gap: 14px;
+    }
+    .tip-steven img {
+      width: 60px;
+      height: 60px;
+    }
+  }
+  @media print {
+    .tip-steven img,
+    .tip-steven a {
+      display: none;
+    }
+  }
   .stappen {
     list-style: none;
     counter-reset: stap;

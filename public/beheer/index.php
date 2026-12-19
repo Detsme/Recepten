@@ -544,7 +544,7 @@ if ($p === 'recept') {
     if ($post) {
         // Keep what was typed, also when saving fails.
         $d = [];
-        foreach (RECEPT_TEKST as $v) $d[$v] = $f($v, 300);
+        foreach (RECEPT_TEKST as $v) $d[$v] = $f($v, $v === 'tip_steven' ? 600 : 300);
         foreach (RECEPT_LIJST as $v) $d[$v] = implode("\n", lijst($f($v, 10000, true)));
         $d['personen'] = (int) $d['personen'] > 0 ? (string) min(99, (int) $d['personen']) : '';
         $d['tekst'] = $f('tekst', 10000, true);
@@ -575,6 +575,7 @@ if ($p === 'recept') {
     <p class="meta"><a href="/recept/<?= h($id) ?>/" target="_blank">Bekijk het recept op de site</a></p>
     <form method="post" class="kaart">
         <?= csrf() ?><input type="hidden" name="versie" value="<?= h($versie) ?>">
+        <label>Tip van Steven <small>één praktische tip, in een paar zinnen; leeg laten mag</small><textarea name="tip_steven" rows="3" maxlength="600" placeholder="Bijv. Snijd het vlees pas aan als het tien minuten heeft gerust."><?= h($d['tip_steven']) ?></textarea></label>
         <label>Naam van het gerecht<input name="titel" required value="<?= h($d['titel']) ?>"></label>
         <div class="rij">
             <label>Categorie
@@ -606,7 +607,7 @@ if ($p === 'recepten') {
     <ul class="lijst">
         <?php foreach ($lijst as $rid => $r): ?>
             <li><a href="?p=recept&amp;id=<?= h(rawurlencode((string) $rid)) ?>">
-                <span class="meta"><?= h($r['categorie'] ?? '') ?></span>
+                <span class="meta"><?= h($r['categorie'] ?? '') ?><?= empty($r['tip']) ? '' : ' · <span class="label groen">met tip</span>' ?></span>
                 <span class="tekst"><?= h($r['titel']) ?></span>
             </a></li>
         <?php endforeach ?>

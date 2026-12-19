@@ -41,6 +41,7 @@ const recepten = defineCollection({
     // Where the recipe comes from (book, website, person) and who sent it in.
     bron: z.string().optional(),
     ingestuurd_door: z.string().optional(),
+    tip_steven: z.string().optional(),
     ingredienten: z.array(z.string()).default([]),
     benodigdheden: z.array(z.string()).default([]),
     bereiding: z.array(z.string()).default([]),

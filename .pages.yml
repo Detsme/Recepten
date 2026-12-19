@@ -59,6 +59,10 @@ content:
         label: Ingestuurd door
         type: string
         description: "Naam van de bezoeker die het recept heeft ingestuurd."
+      - name: tip_steven
+        label: Tip van Steven
+        type: string
+        description: "Eén praktische tip van Steven bij dit recept."
       - name: ingredienten
         label: Ingrediënten
         type: string
