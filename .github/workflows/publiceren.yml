@@ -53,6 +53,18 @@ jobs:
           ], true) . ";\n");'
           php -l dist/api/_config.php
 
+      # Shows as a notice whether the web hosting accepts connections from this GitHub machine.
+      - name: Verbinding met de webhosting meten
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        run: |
+          uit="land $(curl -s -m 5 https://ipinfo.io/country || echo onbekend)"
+          for p in 21 22 443; do
+            m=$( { timeout 8 bash -c "exec 3<>/dev/tcp/141.138.169.254/$p" && echo open; } 2>&1 | tail -1 | sed 's/.*: //' )
+            uit="$uit | poort $p: ${m:-geen antwoord}"
+          done
+          echo "::notice title=Verbinding::$uit"
+
       # The connection to the web hosting sometimes fails; then try again (it continues where it stopped).
       - name: Upload naar de webhosting
         id: upload1

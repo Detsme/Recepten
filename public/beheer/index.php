@@ -73,33 +73,34 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=2">
+<link rel="stylesheet" href="/beheer/beheer.css?v=3">
 <script src="/beheer/beheer.js?v=1" defer></script>
-<title><?= h($titel) ?> · Detsme beheer</title>
+<title><?= h($titel) ?> · Recepten beheer</title>
 </head>
 <body>
-<header class="kop"><a href="/beheer/" class="merk">Detsme beheer</a><?php if ($wie): ?><span class="wie"><?= h($wie['weergave']) ?></span><?php endif ?></header>
+<div class="boven">
+<header class="kop"><a href="/beheer/" class="merk">Recepten beheer</a><?php if ($wie): ?><span class="wie"><?= h($wie['weergave']) ?></span><?php endif ?></header>
+<?php if ($wie) tabs($p, $open, $nieuw); ?>
+</div>
 <main>
 <?php if ($melding): ?><p class="melding"><?= h($melding) ?></p><?php endif ?>
 <h1><?= h($titel) ?></h1>
 <?php
-    $GLOBALS['__nav'] = $wie ? [$p, $open, $nieuw] : null;
+}
+
+function tabs(string $p, int $open, int $nieuw): void
+{
+    $a = fn($naam) => $p === $naam || ($naam === 'vragen' && in_array($p, ['', 'vraag'], true)) || ($naam === 'inzendingen' && $p === 'inzending') ? ' class="aan"' : '';
+    echo '<nav class="tabs">';
+    echo '<a href="?p=vragen"' . $a('vragen') . '>💬 Vragen' . ($open ? " <b>$open</b>" : '') . '</a>';
+    echo '<a href="?p=inzendingen"' . $a('inzendingen') . '>📥 Inzendingen' . ($nieuw ? " <b>$nieuw</b>" : '') . '</a>';
+    echo '<a href="?p=account"' . $a('account') . '>👤 Account</a>';
+    echo '</nav>';
 }
 
 function voet(): void
 {
-    $nav = $GLOBALS['__nav'] ?? null;
-    echo '</main>';
-    if ($nav) {
-        [$p, $open, $nieuw] = $nav;
-        $a = fn($naam) => $p === $naam || ($naam === 'vragen' && $p === 'vraag') || ($naam === 'inzendingen' && $p === 'inzending') ? ' class="aan"' : '';
-        echo '<nav class="tabs">';
-        echo '<a href="?p=vragen"' . $a('vragen') . '>💬 Vragen' . ($open ? " <b>$open</b>" : '') . '</a>';
-        echo '<a href="?p=inzendingen"' . $a('inzendingen') . '>📥 Inzendingen' . ($nieuw ? " <b>$nieuw</b>" : '') . '</a>';
-        echo '<a href="?p=account"' . $a('account') . '>👤 Account</a>';
-        echo '</nav>';
-    }
-    echo '</body></html>';
+    echo '</main></body></html>';
 }
 
 // ---- Input checks ------------------------------------------------------------------------

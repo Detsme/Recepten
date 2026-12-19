@@ -1,6 +1,6 @@
 {
-  "name": "Detsme beheer",
-  "short_name": "Detsme",
+  "name": "Recepten beheer",
+  "short_name": "Recepten beheer",
   "start_url": "/beheer/",
   "scope": "/beheer/",
   "display": "standalone",
