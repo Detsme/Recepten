@@ -147,8 +147,8 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=5">
-<script src="/beheer/beheer.js?v=3" defer></script>
+<link rel="stylesheet" href="/beheer/beheer.css?v=6">
+<script src="/beheer/beheer.js?v=4" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
 <body>
@@ -166,10 +166,11 @@ function tabs(string $p, int $open, int $nieuw): void
 {
     $a = fn($naam) => $p === $naam || ($naam === 'vragen' && in_array($p, ['', 'vraag'], true)) || ($naam === 'inzendingen' && $p === 'inzending') || ($naam === 'recepten' && $p === 'recept') ? ' class="aan"' : '';
     echo '<nav class="tabs">';
-    echo '<a href="?p=vragen"' . $a('vragen') . '>💬 Vragen' . ($open ? " <b>$open</b>" : '') . '</a>';
-    echo '<a href="?p=inzendingen"' . $a('inzendingen') . '>📥 Inzendingen' . ($nieuw ? " <b>$nieuw</b>" : '') . '</a>';
-    echo '<a href="?p=recepten"' . $a('recepten') . '>📖 Recepten</a>';
-    echo '<a href="?p=account"' . $a('account') . '>👤 Account</a>';
+    echo '<a href="?p=vragen"' . $a('vragen') . '><span>💬</span> Vragen' . ($open ? " <b>$open</b>" : '') . '</a>';
+    echo '<a href="?p=inzendingen"' . $a('inzendingen') . '><span>📥</span> Inzendingen' . ($nieuw ? " <b>$nieuw</b>" : '') . '</a>';
+    echo '<a href="?p=recepten"' . $a('recepten') . '><span>📖</span> Recepten</a>';
+    echo '<a href="?p=cijfers"' . $a('cijfers') . '><span>📊</span> Cijfers</a>';
+    echo '<a href="?p=account"' . $a('account') . '><span>👤</span> Account</a>';
     echo '</nav>';
 }
 
@@ -617,6 +618,11 @@ if ($p === 'recepten') {
 }
 
 // ---- Account ------------------------------------------------------------------------------
+if ($p === 'cijfers') {
+    require __DIR__ . '/_cijfers.php';
+    exit;
+}
+
 if ($p === 'account') {
     if ($post) {
         $actie = $_POST['actie'] ?? '';

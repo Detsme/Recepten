@@ -101,9 +101,30 @@ function db(): PDO
             sleutel TEXT NOT NULL,
             moment INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS telling (           -- visitor totals, nothing about the visitor
+            dag TEXT NOT NULL,                         -- date in the Netherlands
+            pad TEXT NOT NULL,
+            weergaven INTEGER NOT NULL DEFAULT 0,
+            bezoeken INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (dag, pad)
+        );
         CREATE INDEX IF NOT EXISTS pogingen_idx ON pogingen (soort, sleutel, moment);
         SQL);
     return $pdo;
+}
+
+/** Date in the Netherlands, $terug days ago. */
+function dag(int $terug = 0): string
+{
+    return (new DateTime("-$terug days", new DateTimeZone('Europe/Amsterdam')))->format('Y-m-d');
+}
+
+function tel_bezoek(string $pad, bool $start): void
+{
+    $dag = dag();
+    db()->prepare('INSERT OR IGNORE INTO telling (dag, pad) VALUES (?, ?)')->execute([$dag, $pad]);
+    db()->prepare('UPDATE telling SET weergaven = weergaven + 1, bezoeken = bezoeken + ? WHERE dag = ? AND pad = ?')
+        ->execute([(int) $start, $dag, $pad]);
 }
 
 function nu(): string

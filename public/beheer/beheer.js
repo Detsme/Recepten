@@ -1,3 +1,24 @@
+// Our own visits to the site are not counted: whoever is logged in here marks this browser.
+if (document.querySelector('.tabs')) {
+  try {
+    localStorage.setItem('niet-tellen', '1');
+  } catch {}
+}
+
+// Chart: point at or tap a bar to read the numbers of that day.
+document.querySelectorAll('.grafiek').forEach((grafiek) => {
+  const uitleg = grafiek.querySelector('.uitlezing');
+  const lees = (e) => {
+    const staaf = e.target.closest('[data-tip]');
+    if (!staaf) return;
+    grafiek.querySelector('.staaf.aan')?.classList.remove('aan');
+    staaf.classList.add('aan');
+    uitleg.textContent = staaf.dataset.tip;
+  };
+  grafiek.addEventListener('pointerover', lees);
+  grafiek.addEventListener('click', lees);
+});
+
 // Ask before destructive actions (buttons with data-zeker="question").
 document.addEventListener('click', (e) => {
   const knop = e.target.closest('[data-zeker]');

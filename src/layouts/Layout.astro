@@ -108,6 +108,7 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
 
 <script>
   import { initFavorieten } from '../scripts/favorieten';
+  import { initTellen } from '../scripts/tellen';
 
   // Surprise me: random recipe from all recipes
   const ids = (document.body.dataset.recepten ?? '').split(',').filter(Boolean);
@@ -119,6 +120,7 @@ const nav = categorieen.map((c) => ({ c, href: `/categorie/${catSlug(c)}/`, labe
   );
 
   initFavorieten();
+  initTellen();
 </script>
 
 <style>
