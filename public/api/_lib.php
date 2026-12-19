@@ -89,6 +89,13 @@ function db(): PDO
             weergave TEXT NOT NULL,
             hash TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS apparaten (         -- devices that stay logged in
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            gebruiker INTEGER NOT NULL,
+            sleutel TEXT NOT NULL UNIQUE,              -- hash of the secret in the cookie
+            omschrijving TEXT NOT NULL,
+            verloopt INTEGER NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS pogingen (
             soort TEXT NOT NULL,
             sleutel TEXT NOT NULL,

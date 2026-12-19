@@ -4,20 +4,26 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/api/_lib.php';
 
-// ---- Session: stay logged in on your own phone for 30 days ---------------------------------
+// ---- Session -------------------------------------------------------------------------------
+// Ends when the browser closes or after 12 idle hours, unless the device is trusted (see below).
+const SESSIE_RUST = 12 * 3600;
+const APPARAAT_DUUR = 30 * 86400;
+const APPARAAT_COOKIE = 'detsme_apparaat';
 $sessies = data_dir() . '/sessies';
 if (!is_dir($sessies)) mkdir($sessies, 0700, true);
 ini_set('session.save_path', $sessies);
 ini_set('session.gc_maxlifetime', (string) (30 * 86400));
 ini_set('session.use_strict_mode', '1');
 session_name('detsme_beheer');
-session_set_cookie_params([
-    'lifetime' => 30 * 86400,
+// Lax, not Strict: with Strict a link from an e-mail or other site arrives without the cookie and
+// then overwrites the login. Every change is a POST with a csrf code, so Lax is safe here.
+$cookie = [
     'path' => '/beheer/',
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
     'httponly' => true,
-    'samesite' => 'Strict',
-]);
+    'samesite' => 'Lax',
+];
+session_set_cookie_params(['lifetime' => 0] + $cookie);
 session_start();
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
@@ -37,12 +43,80 @@ function naar(string $url, string $melding = ''): void
     header('Location: ' . $url, true, 303);
     exit;
 }
+/** Changes with the password, so a new password ends the sessions on other devices. */
+function wachtwoordmerk(string $hash): string
+{
+    return hash('sha256', 'sessie' . $hash);
+}
+function inloggen(array $g, ?int $apparaat = null): void
+{
+    session_regenerate_id(true);
+    $_SESSION['gebruiker'] = (int) $g['id'];
+    $_SESSION['merk'] = wachtwoordmerk($g['hash']);
+    $_SESSION['apparaat'] = $apparaat;
+    $_SESSION['laatst'] = time();
+}
+function apparaat_cookie(string $waarde, int $verloopt): void
+{
+    setcookie(APPARAAT_COOKIE, $waarde, ['expires' => $verloopt] + $GLOBALS['cookie']);
+}
+function apparaatnaam(): string
+{
+    $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    $zoek = function (array $namen) use ($ua): string {
+        foreach ($namen as $deel => $naam) if (str_contains($ua, $deel)) return $naam;
+        return '';
+    };
+    $toestel = $zoek(['iPhone' => 'iPhone', 'iPad' => 'iPad', 'Android' => 'Android', 'Windows' => 'Windows-computer', 'Macintosh' => 'Mac', 'Linux' => 'Linux-computer']) ?: 'Onbekend apparaat';
+    $browser = $zoek(['Edg' => 'Edge', 'Firefox' => 'Firefox', 'FxiOS' => 'Firefox', 'CriOS' => 'Chrome', 'Chrome' => 'Chrome', 'Safari' => 'Safari']);
+    return $toestel . ($browser ? ", $browser" : '');
+}
+/** Trust this device: a random secret in a cookie, only its hash in the database. */
+function vertrouw_apparaat(int $gebruiker): int
+{
+    $geheim = bin2hex(random_bytes(32));
+    $verloopt = time() + APPARAAT_DUUR;
+    db()->prepare('DELETE FROM apparaten WHERE verloopt < ?')->execute([time()]);
+    db()->prepare('INSERT INTO apparaten (gebruiker, sleutel, omschrijving, verloopt) VALUES (?, ?, ?, ?)')
+        ->execute([$gebruiker, hash('sha256', $geheim), apparaatnaam(), $verloopt]);
+    $id = (int) db()->lastInsertId();
+    apparaat_cookie($geheim, $verloopt);
+    return $id;
+}
 function gebruiker(): ?array
 {
-    if (empty($_SESSION['gebruiker'])) return null;
-    $q = db()->prepare('SELECT id, naam, weergave FROM gebruikers WHERE id = ?');
-    $q->execute([$_SESSION['gebruiker']]);
-    return $q->fetch() ?: null;
+    if (!empty($_SESSION['gebruiker'])) {
+        $q = db()->prepare('SELECT id, naam, weergave, hash FROM gebruikers WHERE id = ?');
+        $q->execute([$_SESSION['gebruiker']]);
+        $g = $q->fetch();
+        $apparaat = $_SESSION['apparaat'] ?? null;
+        if ($apparaat) {
+            $q = db()->prepare('SELECT 1 FROM apparaten WHERE id = ? AND verloopt >= ?');
+            $q->execute([$apparaat, time()]);
+            $geldig = (bool) $q->fetchColumn();
+        } else {
+            $geldig = time() - ($_SESSION['laatst'] ?? time()) <= SESSIE_RUST;
+        }
+        if ($g && $geldig && hash_equals($_SESSION['merk'] ?? wachtwoordmerk($g['hash']), wachtwoordmerk($g['hash']))) {
+            $_SESSION['merk'] = wachtwoordmerk($g['hash']);
+            $_SESSION['laatst'] = time();
+            unset($g['hash']);
+            return $g;
+        }
+        unset($_SESSION['gebruiker'], $_SESSION['apparaat'], $_SESSION['merk']);
+    }
+    $geheim = (string) ($_COOKIE[APPARAAT_COOKIE] ?? '');
+    if ($geheim === '') return null;
+    $q = db()->prepare('SELECT g.id, g.naam, g.weergave, g.hash, a.id AS apparaat FROM apparaten a JOIN gebruikers g ON g.id = a.gebruiker WHERE a.sleutel = ? AND a.verloopt >= ?');
+    $q->execute([hash('sha256', $geheim), time()]);
+    $g = $q->fetch();
+    if (!$g) {
+        apparaat_cookie('', 1);
+        return null;
+    }
+    inloggen($g, (int) $g['apparaat']);
+    unset($g['hash'], $g['apparaat']);
+    return $g;
 }
 function datum(?string $s): string
 {
@@ -73,8 +147,8 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=4">
-<script src="/beheer/beheer.js?v=2" defer></script>
+<link rel="stylesheet" href="/beheer/beheer.css?v=5">
+<script src="/beheer/beheer.js?v=3" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
 <body>
@@ -127,8 +201,8 @@ if (!$heeftGebruikers) {
             db()->prepare('INSERT INTO gebruikers (naam, weergave, hash) VALUES (?, ?, ?)')->execute([
                 mb_strtolower($f('naam', 40)), $f('weergave', 40) ?: $f('naam', 40), password_hash((string) $_POST['wachtwoord'], PASSWORD_DEFAULT),
             ]);
-            session_regenerate_id(true);
-            $_SESSION['gebruiker'] = (int) db()->lastInsertId();
+            $g = db()->query('SELECT * FROM gebruikers')->fetch();
+            inloggen($g);
             naar('/beheer/', 'Je account is aangemaakt. Welkom!');
         }
     }
@@ -153,6 +227,8 @@ if (!$heeftGebruikers) {
 // ---- Log in / out -------------------------------------------------------------------------
 $wie = gebruiker();
 if ($p === 'uit' && $post) {
+    if (!empty($_SESSION['apparaat'])) db()->prepare('DELETE FROM apparaten WHERE id = ?')->execute([$_SESSION['apparaat']]);
+    apparaat_cookie('', 1);
     $_SESSION = [];
     session_destroy();
     naar('/beheer/');
@@ -166,8 +242,7 @@ if (!$wie) {
         if (te_vaak('login', MAX_LOGIN_FOUTEN, 900, false)) {
             $fout = 'Te vaak een verkeerd wachtwoord. Wacht een kwartier.';
         } elseif ($g && password_verify((string) ($_POST['wachtwoord'] ?? ''), $g['hash'])) {
-            session_regenerate_id(true);
-            $_SESSION['gebruiker'] = (int) $g['id'];
+            inloggen($g, empty($_POST['vertrouw']) ? null : vertrouw_apparaat((int) $g['id']));
             naar('/beheer/');
         } else {
             te_vaak('login', MAX_LOGIN_FOUTEN, 900);
@@ -181,6 +256,8 @@ if (!$wie) {
         <?= csrf() ?>
         <label>Gebruikersnaam<input name="naam" required autocomplete="username" autocapitalize="none" autofocus></label>
         <label>Wachtwoord<input name="wachtwoord" type="password" required autocomplete="current-password"></label>
+        <label class="vink"><input type="checkbox" name="vertrouw" value="1"> Vertrouw dit apparaat een maand</label>
+        <p class="meta">Alleen aanvinken op je eigen telefoon of computer.</p>
         <button class="knop">Inloggen</button>
     </form>
     <?php voet();
@@ -548,8 +625,19 @@ if ($p === 'account') {
             $nieuw = (string) ($_POST['nieuw'] ?? '');
             if (!password_verify((string) ($_POST['huidig'] ?? ''), (string) $q->fetchColumn())) naar('?p=account', 'Je huidige wachtwoord klopt niet.');
             if (mb_strlen($nieuw) < 10) naar('?p=account', 'Kies een wachtwoord van minstens 10 tekens.');
-            db()->prepare('UPDATE gebruikers SET hash = ? WHERE id = ?')->execute([password_hash($nieuw, PASSWORD_DEFAULT), $wie['id']]);
-            naar('?p=account', 'Je wachtwoord is gewijzigd.');
+            db()->prepare('UPDATE gebruikers SET hash = ? WHERE id = ?')->execute([$hash = password_hash($nieuw, PASSWORD_DEFAULT), $wie['id']]);
+            // Only this device stays logged in.
+            db()->prepare('DELETE FROM apparaten WHERE gebruiker = ? AND id <> ?')->execute([$wie['id'], $_SESSION['apparaat'] ?? 0]);
+            $_SESSION['merk'] = wachtwoordmerk($hash);
+            naar('?p=account', 'Je wachtwoord is gewijzigd. Op andere apparaten moet je opnieuw inloggen.');
+        }
+        if ($actie === 'vertrouw' && empty($_SESSION['apparaat'])) {
+            $_SESSION['apparaat'] = vertrouw_apparaat((int) $wie['id']);
+            naar('?p=account', 'Je blijft op dit apparaat een maand ingelogd.');
+        }
+        if ($actie === 'vergeet') {
+            db()->prepare('DELETE FROM apparaten WHERE id = ? AND gebruiker = ?')->execute([(int) ($_POST['id'] ?? 0), $wie['id']]);
+            naar('?p=account', 'Dat apparaat moet opnieuw inloggen.');
         }
         if ($actie === 'weergave') {
             db()->prepare('UPDATE gebruikers SET weergave = ? WHERE id = ?')->execute([$f('weergave', 40) ?: $wie['weergave'], $wie['id']]);
@@ -571,6 +659,7 @@ if ($p === 'account') {
             $id = (int) ($_POST['id'] ?? 0);
             if ($id === (int) $wie['id']) naar('?p=account', 'Je kunt jezelf niet verwijderen.');
             db()->prepare('DELETE FROM gebruikers WHERE id = ?')->execute([$id]);
+            db()->prepare('DELETE FROM apparaten WHERE gebruiker = ?')->execute([$id]);
             naar('?p=account', 'Het account is verwijderd.');
         }
     }
@@ -589,6 +678,27 @@ if ($p === 'account') {
         <label>Nieuw wachtwoord (minstens 10 tekens)<input name="nieuw" type="password" required minlength="10" autocomplete="new-password"></label>
         <button class="knop licht">Wijzigen</button>
     </form>
+    <div class="kaart">
+        <h2>Vertrouwde apparaten</h2>
+        <?php
+        $q = db()->prepare('SELECT id, omschrijving, verloopt FROM apparaten WHERE gebruiker = ? AND verloopt >= ? ORDER BY verloopt DESC');
+        $q->execute([$wie['id'], time()]);
+        $apparaten = $q->fetchAll();
+        $dit = (int) ($_SESSION['apparaat'] ?? 0); ?>
+        <?php if ($apparaten): ?>
+            <ul class="gebruikers">
+                <?php foreach ($apparaten as $a): ?>
+                    <li><span><?= h($a['omschrijving']) ?><?= (int) $a['id'] === $dit ? ' <b>(dit apparaat)</b>' : '' ?> <small>tot <?= date('j-n-Y', (int) $a['verloopt']) ?></small></span>
+                        <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="vergeet"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="link" data-zeker="Dit apparaat niet meer vertrouwen?">intrekken</button></form>
+                    </li>
+                <?php endforeach ?>
+            </ul>
+        <?php endif ?>
+        <?php if (!$dit): ?>
+            <p class="meta">Dit apparaat wordt nog niet vertrouwd; je moet dus steeds opnieuw inloggen.</p>
+            <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="vertrouw"><button class="knop licht">Vertrouw dit apparaat een maand</button></form>
+        <?php endif ?>
+    </div>
     <div class="kaart">
         <h2>Wie kan inloggen</h2>
         <ul class="gebruikers">

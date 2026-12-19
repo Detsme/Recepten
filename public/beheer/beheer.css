@@ -316,3 +316,32 @@ code {
     line-height: 17px;
   }
 }
+.wachtwoord {
+  position: relative;
+  display: block;
+}
+.wachtwoord input {
+  padding-right: 52px;
+}
+.oog {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--grijs);
+  cursor: pointer;
+}
+.oog.aan {
+  color: var(--groen);
+}
+.oog.aan .streep {
+  display: none;
+}
+/* Edge has its own eye; one is enough. */
+input::-ms-reveal {
+  display: none;
+}
