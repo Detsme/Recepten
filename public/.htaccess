@@ -10,6 +10,7 @@ RewriteRule ^ https://www.detsme.nl%{REQUEST_URI} [L,R=301]
 # Oude receptenlinks doorsturen naar de nieuwe site
 RedirectMatch 301 ^/gerecht/.*$ /
 RedirectMatch 301 ^/index2\.htm$ /
+RedirectMatch 301 ^/recept/caramel-au-buerre-demi-sel/?$ /recept/caramel-au-beurre-demi-sel/
 
 ErrorDocument 404 /404.html
 Options -Indexes
