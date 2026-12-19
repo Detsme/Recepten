@@ -36,10 +36,15 @@ jobs:
             echo "::error::FTP_SERVER, FTP_USERNAME en FTP_PASSWORD ontbreken in de repository-secrets."
             exit 1
           fi
-          m=$( { timeout 10 bash -c 'exec 3<>"/dev/tcp/$SERVER/21" && echo open'; } 2>&1 | tail -1 | sed 's/.*: //' )
+          # The site itself runs on the same server.
+          m=$( { timeout 10 bash -c 'exec 3<>/dev/tcp/www.detsme.nl/21 && echo open'; } 2>&1 | tail -1 | sed 's/.*: //' )
           [ "$PROEF" = true ] && m="geweigerd (proef)"
           echo "::notice title=Poging $POGING::FTP ${m:-geen antwoord}"
-          if [ "$m" = open ]; then echo "open=ja" >> "$GITHUB_OUTPUT"; fi
+          # Only skip when this machine is really refused; in doubt just try to upload.
+          case "$m" in
+            ''|*refused*|*geweigerd*|*unreachable*|*"timed out"*) ;;
+            *) echo "open=ja" >> "$GITHUB_OUTPUT" ;;
+          esac
 
       - uses: actions/download-artifact@v4
         if: steps.meting.outputs.open == 'ja'
