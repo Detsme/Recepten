@@ -23,4 +23,4 @@ scan:
 ---
 ## Tip
 
-Zorg bij het kloppen van eiwitten voor een vetvrije beslagkom. Eventueel met een klein beetje azijn schoonmaken. Serveren in hoge glazen eventueel met een suikerrandje (glas ondersteboven in een klein laagje water en daarna in een laagje suiker dopen.) LET OP MET EIWIT BIJ OUDEREN EN KINDEREN.
+Zorg bij het kloppen van eiwitten voor een vetvrije beslagkom. Eventueel met een klein beetje azijn schoonmaken. Serveren in hoge glazen eventueel met een suikerrandje (glas ondersteboven in een klein laagje water en daarna in een laagje suiker dopen.) LET OP MET VERS EIWIT BIJ OUDEREN EN KINDEREN. Als je dit gerecht daarvoor klaarmaakt dan kan je beter gepasteuriseerd eiwit kopen ( Albert Heijn)
