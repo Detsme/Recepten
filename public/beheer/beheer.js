@@ -59,3 +59,107 @@ document.querySelectorAll('input[type=password]').forEach((veld) => {
   vak.append(veld, oog);
   veld.form?.addEventListener('submit', () => zet(false));
 });
+
+// Scanning: every photo is made smaller and sent at once; a failed one stays in the queue.
+const scanvak = document.querySelector('.scanknoppen');
+if (scanvak) {
+  const stand = document.getElementById('scanstand');
+  const opnieuw = document.getElementById('opnieuw');
+  const rij = []; // { bestand, groep }; photos of one new recipe share their groep
+  let bezig = false;
+
+  const meld = (tekst, fout) => {
+    stand.textContent = tekst;
+    stand.hidden = !tekst;
+    stand.classList.toggle('fout', !!fout);
+  };
+  const stuur = async (velden) => {
+    const data = new FormData();
+    data.append('csrf', scanvak.dataset.csrf);
+    for (const [naam, waarde] of Object.entries(velden)) data.append(naam, waarde);
+    let antwoord;
+    try {
+      antwoord = await fetch('?p=scannen', { method: 'POST', body: data });
+    } catch {
+      throw new Error('Geen verbinding. De foto is nog niet bewaard.');
+    }
+    // A login page instead of an answer means that the session has ended.
+    if (antwoord.redirected || !(antwoord.headers.get('Content-Type') ?? '').includes('json')) {
+      throw new Error('De foto is niet bewaard. Ververs deze pagina, log zo nodig opnieuw in en maak de foto nog een keer.');
+    }
+    const uit = await antwoord.json();
+    if (!uit.ok) throw Object.assign(new Error(uit.fout), { overslaan: antwoord.status < 500 });
+    return uit;
+  };
+  // Large enough to read small print, about 1 MB.
+  const verklein = async (bestand) => {
+    let beeld;
+    try {
+      beeld = await createImageBitmap(bestand);
+    } catch {
+      throw Object.assign(new Error('Deze foto kan niet worden geopend. Kies een andere.'), { overslaan: true });
+    }
+    const schaal = Math.min(1, 2200 / Math.max(beeld.width, beeld.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(beeld.width * schaal);
+    canvas.height = Math.round(beeld.height * schaal);
+    canvas.getContext('2d').drawImage(beeld, 0, 0, canvas.width, canvas.height);
+    beeld.close();
+    for (const kwaliteit of [0.82, 0.65, 0.45]) {
+      const klein = await new Promise((klaar) => canvas.toBlob(klaar, 'image/jpeg', kwaliteit));
+      // Many servers accept files up to 2 MB.
+      if (klein && klein.size < 1.8e6) return klein;
+    }
+    throw Object.assign(new Error('Deze foto is te groot.'), { overslaan: true });
+  };
+  const ververs = async () => {
+    const html = await (await fetch('?p=scannen')).text();
+    const nieuw = new DOMParser().parseFromString(html, 'text/html').getElementById('scans');
+    if (nieuw) document.getElementById('scans').replaceWith(nieuw);
+  };
+  const verwerk = async () => {
+    if (bezig) return;
+    bezig = true;
+    opnieuw.hidden = true;
+    let fout = '';
+    while (rij.length) {
+      meld(rij.length === 1 ? 'Foto bewaren…' : `Foto's bewaren, nog ${rij.length}…`);
+      const { bestand, groep } = rij[0];
+      try {
+        const uit = await stuur({ actie: 'foto', scan: groep.scan, foto: await verklein(bestand) });
+        groep.scan = uit.scan;
+        rij.shift();
+      } catch (e) {
+        fout = e.message;
+        if (!e.overslaan) break;
+        rij.shift();
+      }
+    }
+    await ververs().catch(() => {});
+    bezig = false;
+    opnieuw.hidden = !rij.length;
+    meld(fout || 'Bewaard ✓', !!fout);
+  };
+  document.addEventListener('change', (e) => {
+    const veld = e.target;
+    if (veld.dataset.scan !== undefined) {
+      const groep = { scan: veld.dataset.scan };
+      for (const bestand of veld.files) rij.push({ bestand, groep });
+      veld.value = '';
+      if (rij.length) verwerk();
+    } else if (veld.dataset.notitie) {
+      stuur({ actie: 'notitie', scan: veld.dataset.notitie, notitie: veld.value }).then(
+        () => meld('Notitie bewaard ✓'),
+        () => meld('De notitie is niet bewaard. Probeer het nog eens.', true),
+      );
+    }
+  });
+  opnieuw.addEventListener('click', verwerk);
+  // The list changes when the scans have been downloaded.
+  document.addEventListener('submit', (e) => {
+    if (e.target.querySelector('[name=actie][value=ophalen]')) setTimeout(() => ververs().catch(() => {}), 4000);
+  });
+  addEventListener('beforeunload', (e) => {
+    if (rij.length) e.preventDefault();
+  });
+}

@@ -147,13 +147,13 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=6">
-<script src="/beheer/beheer.js?v=4" defer></script>
+<link rel="stylesheet" href="/beheer/beheer.css?v=7">
+<script src="/beheer/beheer.js?v=5" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
 <body>
 <div class="boven">
-<header class="kop"><a href="/beheer/" class="merk">Recepten beheer</a><?php if ($wie): ?><span class="wie"><?= h($wie['weergave']) ?></span><?php endif ?></header>
+<header class="kop"><a href="/beheer/" class="merk">Recepten beheer</a><?php if ($wie): ?><a href="?p=account" class="wie">👤 <?= h($wie['weergave']) ?></a><?php endif ?></header>
 <?php if ($wie) tabs($p, $open, $nieuw); ?>
 </div>
 <main>
@@ -169,8 +169,8 @@ function tabs(string $p, int $open, int $nieuw): void
     echo '<a href="?p=vragen"' . $a('vragen') . '><span>💬</span> Vragen' . ($open ? " <b>$open</b>" : '') . '</a>';
     echo '<a href="?p=inzendingen"' . $a('inzendingen') . '><span>📥</span> Inzendingen' . ($nieuw ? " <b>$nieuw</b>" : '') . '</a>';
     echo '<a href="?p=recepten"' . $a('recepten') . '><span>📖</span> Recepten</a>';
+    echo '<a href="?p=scannen"' . $a('scannen') . '><span>📷</span> Scannen</a>';
     echo '<a href="?p=cijfers"' . $a('cijfers') . '><span>📊</span> Cijfers</a>';
-    echo '<a href="?p=account"' . $a('account') . '><span>👤</span> Account</a>';
     echo '</nav>';
 }
 
@@ -614,6 +614,11 @@ if ($p === 'recepten') {
         <?php endforeach ?>
     </ul>
     <?php voet();
+    exit;
+}
+
+if ($p === 'scannen') {
+    require __DIR__ . '/_scannen.php';
     exit;
 }
 

@@ -101,6 +101,14 @@ function db(): PDO
             sleutel TEXT NOT NULL,
             moment INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS scans (             -- photos of recipe pages, files in data_dir/scans
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            door TEXT NOT NULL,
+            notitie TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'nieuw',      -- nieuw | opgehaald
+            gemaakt TEXT NOT NULL,
+            opgehaald TEXT
+        );
         CREATE TABLE IF NOT EXISTS telling (           -- visitor totals, nothing about the visitor
             dag TEXT NOT NULL,                         -- date in the Netherlands
             pad TEXT NOT NULL,
