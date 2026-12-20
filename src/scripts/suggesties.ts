@@ -1,4 +1,5 @@
 // Suggestions under the search bar while typing. Without them (slow connection) Enter still works.
+import { pad, t } from './taal';
 import { norm, zoek } from './zoeken';
 
 interface Recept {
@@ -17,7 +18,7 @@ export function initSuggesties() {
 
   let lijst: Promise<Recept[]> | null = null;
   const laad = () =>
-    (lijst ??= fetch('/zoeken.json')
+    (lijst ??= fetch(pad('/zoeken.json'))
       .then(async (r) => {
         if (!r.ok) throw new Error(String(r.status));
         return ((await r.json()) as Omit<Recept, 'titel'>[]).map((x) => ({ ...x, titel: norm(x.naam) }));
@@ -42,21 +43,21 @@ export function initSuggesties() {
     const { gevonden, ongeveer } = zoek(vraag, recepten);
     const links = gevonden.slice(0, 6).map((r) => {
       const a = document.createElement('a');
-      a.href = `/recept/${r.id}/`;
+      a.href = pad(`/recept/${r.id}/`);
       const soort = document.createElement('small');
       soort.textContent = r.soort;
       a.append(r.naam, soort);
       return a;
     });
     const delen: HTMLElement[] = [];
-    if (!gevonden.length) delen.push(regel(`Niks gevonden met “${vraag}”. Probeer een ander woord.`));
-    else if (ongeveer) delen.push(regel(`Niks gevonden met “${vraag}”. Bedoel je misschien:`));
+    if (!gevonden.length) delen.push(regel(t('Niks gevonden met “{0}”. Probeer een ander woord.', vraag)));
+    else if (ongeveer) delen.push(regel(t('Niks gevonden met “{0}”. Bedoel je misschien:', vraag)));
     delen.push(...links);
     if (gevonden.length > links.length) {
       const alle = document.createElement('a');
-      alle.href = `/?q=${encodeURIComponent(vraag)}`;
+      alle.href = pad(`/?q=${encodeURIComponent(vraag)}`);
       alle.className = 'alle';
-      alle.textContent = `Alle ${gevonden.length} resultaten`;
+      alle.textContent = t('Alle {0} resultaten', gevonden.length);
       delen.push(alle);
     }
     vak.replaceChildren(...delen);

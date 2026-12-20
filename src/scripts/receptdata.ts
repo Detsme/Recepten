@@ -1,3 +1,5 @@
+import { engels, t } from './taal.ts';
+
 export interface Variant {
   naam: string;
   erbij: string[];
@@ -46,7 +48,7 @@ export function valtWeg(regel: string, weglaten: string[]): boolean {
 export function metVariant(ingredienten: string[], v?: Variant): string[] {
   if (!v) return ingredienten;
   const basis = ingredienten.filter((r) => isKop(r) || !valtWeg(r, v.weglaten));
-  return v.erbij.length ? [...basis, `Voor de variant ${v.naam.toLowerCase()}:`, ...v.erbij] : basis;
+  return v.erbij.length ? [...basis, t('Voor de variant {0}:', v.naam.toLowerCase()), ...v.erbij] : basis;
 }
 
 export function leesRecepten(): Recept[] {
@@ -58,7 +60,7 @@ export function leesRecepten(): Recept[] {
 export const isKop = (regel: string) => /:\s*$/.test(regel);
 
 // "1,5 kg bloem" → quantity 1.5 (+ optional range end) and the rest.
-const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
+const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot|to)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
 export const getal = (s: string) => {
   if (s.includes('/')) {
     const [a, b] = s.split('/').map(Number);
@@ -83,7 +85,8 @@ export function mooi(n: number): string {
   }
   if (rest < 0.04) return String(heel);
   if (rest > 0.96) return String(heel + 1);
-  return (Math.round(n * 10) / 10).toString().replace('.', ',');
+  const kort = (Math.round(n * 10) / 10).toString();
+  return engels ? kort : kort.replace('.', ',');
 }
 
 /** Scale the leading quantity of an ingredient line by factor f. */
@@ -94,5 +97,5 @@ export function schaalRegel(regel: string, f: number): string {
   const a = mooi(getal(m[1]) * f);
   const q = m[2] ? `${a}-${mooi(getal(m[2]) * f)}` : a;
   // "15 g verse gist (of 7 g gedroogde gist)": the alternative grows along.
-  return q + regel.slice(m[0].length).replace(/(\(of )(\d+(?:[.,]\d+)?)(?=\s)/, (_, of: string, n: string) => of + mooi(getal(n) * f));
+  return q + regel.slice(m[0].length).replace(/(\((?:of|or) )(\d+(?:[.,]\d+)?)(?=\s)/, (_, of: string, n: string) => of + mooi(getal(n) * f));
 }

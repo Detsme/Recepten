@@ -103,11 +103,13 @@ $q = db()->prepare('SELECT pad, SUM(weergaven) AS w FROM telling WHERE dag >= ? 
 $q->execute([dag(DAGEN - 1)]);
 $recepten = $andere = [];
 foreach ($q->fetchAll() as $r) {
-    if (preg_match('~^/recept/([^/]+)/$~', $r['pad'], $m)) {
+    $engels = preg_match('~^/en/~', $r['pad']) ? ' (Engels)' : '';
+    $kort = $engels ? substr($r['pad'], 3) : $r['pad'];
+    if (preg_match('~^/recept/([^/]+)/$~', $kort, $m)) {
         // A recipe that has been removed since keeps its address as name.
-        $recepten[] = [recepten()[$m[1]]['titel'] ?? $m[1], $r['pad'], (int) $r['w']];
+        $recepten[] = [(recepten()[$m[1]]['titel'] ?? $m[1]) . $engels, $r['pad'], (int) $r['w']];
     } else {
-        $andere[] = [$r['pad'] === '/' ? 'Voorpagina' : ucfirst(str_replace(['/', '-'], [' › ', ' '], trim($r['pad'], '/'))), $r['pad'], (int) $r['w']];
+        $andere[] = [($kort === '/' ? 'Voorpagina' : ucfirst(str_replace(['/', '-'], [' › ', ' '], trim($kort, '/')))) . $engels, $r['pad'], (int) $r['w']];
     }
 }
 $lijst = function (array $rijen): void {

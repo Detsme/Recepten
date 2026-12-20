@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { catInfo } from '../lib/categorie';
+import { vertaler } from '../lib/taal';
 import { zoektekst } from '../lib/zoektekst';
 import { norm } from '../scripts/zoeken';
 
@@ -8,12 +9,13 @@ interface Props {
   recept: CollectionEntry<'recepten'>;
 }
 const { recept } = Astro.props;
-const d = recept.data;
+const { en, t, pad, leesRecept } = vertaler(Astro.url);
+const d = leesRecept(recept);
 
 ---
 
-<article class="card" data-id={recept.id} data-cat={d.categorie} data-titel={norm(d.titel)} data-zoek={zoektekst(recept)}>
-  <a href={`/recept/${recept.id}/`} class="card-link">
+<article class="card" data-id={recept.id} data-cat={d.categorie} data-titel={norm(d.titel)} data-zoek={zoektekst(recept, en)}>
+  <a href={pad(`/recept/${recept.id}/`)} class="card-link">
     <div class="thumb">
       {
         d.foto ? (
@@ -28,12 +30,12 @@ const d = recept.data;
     <div class="body">
       <h3>{d.titel}</h3>
       <p class="meta">
-        <span class="pill" data-cat={d.categorie}>{d.categorie}</span>
+        <span class="pill" data-cat={d.categorie}>{t(d.categorie)}</span>
         {
           d.personen && (
             <span>
               <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M16 5.5a3 3 0 0 1 0 5.6M17.5 14c1.8.5 2.9 2.2 3.2 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
-              {d.personen} pers.
+              {t('{0} pers.', d.personen)}
             </span>
           )
         }
@@ -48,7 +50,7 @@ const d = recept.data;
       </p>
     </div>
   </a>
-  <button type="button" class="hart" data-fav={recept.id} aria-pressed="false" aria-label="Bewaar als favoriet">
+  <button type="button" class="hart" data-fav={recept.id} aria-pressed="false" aria-label={t('Bewaar als favoriet')}>
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg>
   </button>
 </article>

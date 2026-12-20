@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import StevenKaart from '../../components/StevenKaart.astro';
+import Vragen from '../../components/Vragen.astro';
+import { taalPaden, vertaler } from '../../lib/taal';
+
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { t } = vertaler(Astro.url);
+---
+
+<Layout title={t('Vraag het Steven')} description={t('Stel je kookvraag aan Steven; hij geeft hier op de site antwoord.')} actief="vragen">
+  <section class="wrap vragen-pagina">
+    <h1 class="lijnkop">{t('Vraag het Steven')}</h1>
+    <p class="intro">
+      {t('Vraag je je af waarom je saus schift, of je deeg een nacht kan rusten of wat je in plaats van room kunt gebruiken? Stel je vraag hieronder. Steven geeft hier op de site antwoord. Heb je een vraag over één recept, stel hem dan onderaan dat recept.')}
+    </p>
+    <StevenKaart knop="geen" />
+    <Vragen alles kop={t('Gestelde vragen')} />
+  </section>
+</Layout>
+
+<style>
+  .vragen-pagina {
+    padding-top: 52px;
+    max-width: 820px;
+  }
+  .intro {
+    text-align: center;
+    color: #5f5f5c;
+    margin: -10px auto 28px;
+    max-width: 640px;
+  }
+</style>

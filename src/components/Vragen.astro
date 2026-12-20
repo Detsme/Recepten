@@ -1,6 +1,8 @@
 ---
 // Questions to Steven. Asking needs only a name; a question shows up here once it is answered.
 // Data comes from /api/vragen.php (PHP on the server), so it is always current.
+import { vertaler } from '../lib/taal';
+
 interface Props {
   /** Recipe id and title; leave out for general cooking questions. */
   recept?: { id: string; titel: string };
@@ -8,37 +10,38 @@ interface Props {
   alles?: boolean;
   kop?: string;
 }
-const { recept, alles = false, kop = 'Vragen over dit recept' } = Astro.props;
+const { t, pad } = vertaler(Astro.url);
+const { recept, alles = false, kop = t('Vragen over dit recept') } = Astro.props;
 ---
 
 <section class="vragen" data-recept={recept?.id ?? ''} data-alles={alles ? '1' : ''}>
   <h2>{kop}</h2>
   <ul class="vraag-lijst" aria-live="polite"></ul>
   <p class="vraag-leeg" hidden>
-    {recept ? 'Nog geen vragen over dit recept. Stel gerust de eerste!' : 'Nog geen beantwoorde vragen.'}
+    {t(recept ? 'Nog geen vragen over dit recept. Stel gerust de eerste!' : 'Nog geen beantwoorde vragen.')}
   </p>
 
   <form class="vraag-form" novalidate>
-    <h3>{recept ? 'Vraag het Steven' : 'Stel je kookvraag aan Steven'}</h3>
+    <h3>{t(recept ? 'Vraag het Steven' : 'Stel je kookvraag aan Steven')}</h3>
     <p class="uitleg">
-      Steven beantwoordt je vraag hier op de site. Je hoeft geen e-mailadres of telefoonnummer op te
-      geven; kijk over een paar dagen gewoon even terug. <a href="/over-steven/">Wie is Steven?</a>
+      {t('Steven beantwoordt je vraag hier op de site. Je hoeft geen e-mailadres of telefoonnummer op te geven; kijk over een paar dagen gewoon even terug.')}{' '}
+      <a href={pad('/over-steven/')}>{t('Wie is Steven?')}</a>
     </p>
     <label>
-      <span>Je voornaam *</span>
+      <span>{t('Je voornaam *')}</span>
       <input name="naam" required maxlength="60" autocomplete="given-name" />
     </label>
     <label>
-      <span>Je vraag *</span>
+      <span>{t('Je vraag *')}</span>
       <textarea name="vraag" required minlength="10" maxlength="1500" rows="4"
-        placeholder={recept ? `Bijv. kan ik ${recept.titel.toLowerCase()} een dag van tevoren maken?` : 'Bijv. hoe lang moet een ei koken voor een zacht eitje?'}
+        placeholder={recept ? t('Bijv. kan ik {0} een dag van tevoren maken?', recept.titel.toLowerCase()) : t('Bijv. hoe lang moet een ei koken voor een zacht eitje?')}
       ></textarea>
     </label>
     <!-- Spam trap: hidden from people, bots fill it in -->
     <input name="website" class="val" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <p class="privacy">Je voornaam en je vraag worden met het antwoord op de site getoond.</p>
+    <p class="privacy">{t('Je voornaam en je vraag worden met het antwoord op de site getoond.')}</p>
     <p class="melding" role="status" hidden></p>
-    <button type="submit" class="knop groen">Vraag versturen</button>
+    <button type="submit" class="knop groen">{t('Vraag versturen')}</button>
   </form>
 </section>
 

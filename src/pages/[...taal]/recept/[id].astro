@@ -1,34 +1,40 @@
 ---
 import { getCollection, render } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import { catInfo, catSlug } from '../../lib/categorie';
-import { koppelingen } from '../../lib/technieken';
-import { variantenPerRecept } from '../../lib/varianten';
-import { combinaties } from '../../lib/combineren';
-import { valtWeg } from '../../scripts/receptdata';
-import { zetOm } from '../../scripts/maten';
-import Vragen from '../../components/Vragen.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { catInfo, catSlug } from '../../../lib/categorie';
+import { koppelingen } from '../../../lib/technieken';
+import { inTalen, vertaler } from '../../../lib/taal';
+import { variantenPerRecept } from '../../../lib/varianten';
+import { combinaties } from '../../../lib/combineren';
+import { valtWeg } from '../../../scripts/receptdata';
+import { zetOm } from '../../../scripts/maten';
+import Vragen from '../../../components/Vragen.astro';
 
 export async function getStaticPaths() {
   const recepten = await getCollection('recepten');
-  return recepten.map((recept) => ({ params: { id: recept.id }, props: { recept } }));
+  return inTalen(recepten.map((recept) => ({ params: { id: recept.id }, props: { recept } })));
 }
 
 const { recept } = Astro.props;
-const d = recept.data;
+const { en, t, lees, leesAlle, leesHtml, leesRecept, onvertaald, pad } = vertaler(Astro.url);
+const d = leesRecept(recept);
 const { Content } = await render(recept);
 const heeftBody = recept.body?.trim().length;
 const technieken = (await koppelingen()).techniekenVan.get(recept.id) ?? [];
 const varianten = await Promise.all(
   ((await variantenPerRecept()).get(recept.id) ?? []).map(async (v) => ({
     ...v.data,
+    naam: lees(v.data.naam),
+    erbij: leesAlle(v.data.erbij),
+    stappen: leesAlle(v.data.stappen),
+    html: leesHtml(v.rendered?.html),
     Uitleg: v.body?.trim() ? (await render(v)).Content : null,
   })),
 );
 const menu = await combinaties(recept);
 
 // Split "1,5 kg bloem" into a scalable quantity and the rest.
-const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
+const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot|to)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
 const toNum = (s: string) => {
   if (s.includes('/')) {
     const [a, b] = s.split('/').map(Number);
@@ -52,8 +58,8 @@ const ontleed = (tekst: string): Regel => {
   };
 };
 // Mark each line with the variations (indices) that leave it out.
-const regels: Regel[] = d.ingredienten.map((tekst) => {
-  const r = ontleed(tekst);
+const regels: Regel[] = recept.data.ingredienten.map((tekst, i) => {
+  const r = ontleed(d.ingredienten[i]);
   if ('kop' in r) return r;
   const weg = varianten.flatMap((v, i) => (valtWeg(tekst, v.weglaten) ? [i] : [])).join(' ');
   return weg ? { ...r, weg } : r;
@@ -70,27 +76,28 @@ const licentieUrl = (l: string) => {
 const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].includes(cat);
 ---
 
-<Layout title={d.titel} description={`${d.categorie}: ${d.titel}. Recept van Detsme.`} actief={d.categorie}>
+<Layout title={d.titel} description={t('{0}: {1}. Recept van Detsme.', t(d.categorie), d.titel)} actief={d.categorie}>
   <article class="recept wrap" data-personen={d.personen ?? ''} data-id={recept.id}>
-    <nav class="terug" aria-label="Kruimelpad"><a href="/">Home</a> › <a href={`/categorie/${catSlug(d.categorie)}/`}>{catInfo[d.categorie].meervoud}</a></nav>
+    <nav class="terug" aria-label={t('Kruimelpad')}><a href={pad('/')}>Home</a> › <a href={pad(`/categorie/${catSlug(d.categorie)}/`)}>{t(catInfo[d.categorie].meervoud)}</a></nav>
 
     <header class:list={['kop', { 'met-foto': d.foto }]}>
       <div class="kop-tekst">
-        <span class="pill" data-cat={d.categorie}>{d.categorie}</span>
+        <span class="pill" data-cat={d.categorie}>{t(d.categorie)}</span>
         <h1>{d.titel}</h1>
+        {onvertaald(recept) && <p class="nog-nl">{t('Dit recept is nog niet (helemaal) in het Engels vertaald. Wat nog niet vertaald is, staat er in het Nederlands.')}</p>}
         <ul class="feiten">
-          {d.personen && <li>👥 <strong>{d.personen}</strong> personen</li>}
+          {d.personen && <li>👥 <strong>{d.personen}</strong> {t('personen')}</li>}
           {d.oven && <li class="oven">🔥 Oven <strong>{d.oven}</strong></li>}
-          {d.kcal && <li>⚡ <strong>{d.kcal}</strong> kcal p.p.</li>}
-          {d.bereiding.length > 0 && <li>📝 <strong>{d.bereiding.length}</strong> stappen</li>}
+          {d.kcal && <li>⚡ <strong>{d.kcal}</strong> {t('kcal p.p.')}</li>}
+          {d.bereiding.length > 0 && <li>📝 <strong>{d.bereiding.length}</strong> {t('stappen')}</li>}
         </ul>
         <div class="acties">
           <button type="button" class="knop fav-knop" data-fav={recept.id} aria-pressed="false">
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
-            Bewaren
+            {t('Bewaren')}
           </button>
-          <button type="button" id="wakker" class="knop" hidden>☀️ Scherm aan houden</button>
-          <button type="button" id="print" class="knop">🖨️ Printen</button>
+          <button type="button" id="wakker" class="knop" hidden>{t('☀️ Scherm aan houden')}</button>
+          <button type="button" id="print" class="knop">{t('🖨️ Printen')}</button>
         </div>
       </div>
       {
@@ -99,7 +106,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
             <img class="foto" src={d.foto} alt={d.titel} />
             {d.foto_bron && (
               <figcaption>
-                Voorbeeldfoto: <a href={d.foto_bron} rel="noopener">{d.foto_maker ?? 'bron'}</a>
+                {t('Voorbeeldfoto:')} <a href={d.foto_bron} rel="noopener">{d.foto_maker ?? t('bron')}</a>
                 {d.foto_licentie && (
                   <>, {licentieUrl(d.foto_licentie) ? <a href={licentieUrl(d.foto_licentie)} rel="license noopener">{d.foto_licentie}</a> : d.foto_licentie}</>
                 )}
@@ -113,13 +120,13 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     <div class="inhoud">
       <aside class="ingredienten">
         <div class="aside-kop">
-          <h2>Ingrediënten</h2>
+          <h2>{t('Ingrediënten')}</h2>
           {
             d.personen && (
-              <div class="porties" aria-label="Aantal personen">
-                <button type="button" data-delta="-1" aria-label="Minder personen">−</button>
+              <div class="porties" aria-label={t('Aantal personen')}>
+                <button type="button" data-delta="-1" aria-label={t('Minder personen')}>−</button>
                 <output id="aantal">{d.personen}</output>
-                <button type="button" data-delta="1" aria-label="Meer personen">+</button>
+                <button type="button" data-delta="1" aria-label={t('Meer personen')}>+</button>
               </div>
             )
           }
@@ -127,21 +134,21 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
         {
           heeftMaten && (
             <div class="maten">
-              <div class="maten-keus" role="radiogroup" aria-label="Maten">
-                <button type="button" class="aan" data-maten="eu" role="radio" aria-checked="true">Gram</button>
-                <button type="button" data-maten="uk" role="radio" aria-checked="false" aria-label="Engels: pounds en ounces">Engels <small>lb</small></button>
-                <button type="button" data-maten="us" role="radio" aria-checked="false" aria-label="Amerikaans: cups en Fahrenheit">Amerikaans <small>cups</small></button>
+              <div class="maten-keus" role="radiogroup" aria-label={t('Maten')}>
+                <button type="button" class="aan" data-maten="eu" role="radio" aria-checked="true">{t('Gram')}</button>
+                <button type="button" data-maten="uk" role="radio" aria-checked="false" aria-label={t('Engels: pounds en ounces')}>{t('Engels')} <small>lb</small></button>
+                <button type="button" data-maten="us" role="radio" aria-checked="false" aria-label={t('Amerikaans: cups en Fahrenheit')}>{t('Amerikaans')} <small>cups</small></button>
               </div>
-              <p data-maten-uitleg="uk" hidden>Engelse maten, handig afgerond. 1 lb (pound) = 16 oz = 454 gram, 1 pint = 568 ml.</p>
-              <p data-maten-uitleg="us" hidden>Amerikaanse maten, handig afgerond. Strijk een cup glad af, zonder aan te drukken. 1 cup = 237 ml, el en tl zijn gewone lepels.</p>
+              <p data-maten-uitleg="uk" hidden>{t('Engelse maten, handig afgerond. 1 lb (pound) = 16 oz = 454 gram, 1 pint = 568 ml.')}</p>
+              <p data-maten-uitleg="us" hidden>{t('Amerikaanse maten, handig afgerond. Strijk een cup glad af, zonder aan te drukken. 1 cup = 237 ml, el en tl zijn gewone lepels.')}</p>
             </div>
           )
         }
         {
           varianten.length > 0 && (
-            <div class="varianten" role="radiogroup" aria-label="Variant">
+            <div class="varianten" role="radiogroup" aria-label={t('Variant')}>
               <button type="button" class="variant-knop aan" data-kies="" role="radio" aria-checked="true">
-                Origineel
+                {t('Origineel')}
               </button>
               {varianten.map((v, i) => (
                 <button type="button" class="variant-knop" data-kies={i} role="radio" aria-checked="false">
@@ -159,7 +166,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
                 ...extraRegels.flatMap((lijst, i) =>
                   lijst.length
                     ? [
-                        { r: { kop: `Voor de variant ${varianten[i].naam.toLowerCase()}` } as Regel, variant: i },
+                        { r: { kop: t('Voor de variant {0}', varianten[i].naam.toLowerCase()) } as Regel, variant: i },
                         ...lijst.map((r) => ({ r, variant: i })),
                       ]
                     : [],
@@ -194,13 +201,13 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
               )}
             </ul>
           ) : (
-            <p class="leeg">Geen vaste ingrediënten: gebruik wat er is!</p>
+            <p class="leeg">{t('Geen vaste ingrediënten: gebruik wat er is!')}</p>
           )
         }
         {
           d.benodigdheden.length > 0 && (
             <>
-              <h3>Gereedschap</h3>
+              <h3>{t('Gereedschap')}</h3>
               <ul class="benodigd">
                 {d.benodigdheden.map((b) => (
                   <li>{b}</li>
@@ -217,14 +224,14 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
             <aside class="tip-steven">
               <img src="/fotos/steven-klein.jpg" width="176" height="176" alt="" />
               <div>
-                <h2>Tip van Steven</h2>
+                <h2>{t('Tip van Steven')}</h2>
                 <p>{d.tip_steven}</p>
-                <a href="/over-steven/">Wie is Steven?</a>
+                <a href={pad('/over-steven/')}>{t('Wie is Steven?')}</a>
               </div>
             </aside>
           )
         }
-        <h2>Bereiding</h2>
+        <h2>{t('Bereiding')}</h2>
         <ol class="stappen">
           {
             d.bereiding.map((stap) => (
@@ -246,21 +253,21 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
         {
           varianten.map((v, i) => (
             <div class="variant-uitleg" data-variant={i} hidden>
-              <h3>Variant: {v.naam}</h3>
-              {v.Uitleg && <v.Uitleg />}
-              {v.ingestuurd_door && <p class="bron">Variant ingestuurd door {v.ingestuurd_door}</p>}
+              <h3>{t('Variant: {0}', v.naam)}</h3>
+              {v.Uitleg && (en ? <Fragment set:html={v.html} /> : <v.Uitleg />)}
+              {v.ingestuurd_door && <p class="bron">{t('Variant ingestuurd door {0}', v.ingestuurd_door)}</p>}
             </div>
           ))
         }
         <p class="variant-insturen">
-          <a href={`/insturen/?variant=${encodeURIComponent(recept.id)}`}>
-            ✏️ Maak jij dit recept op je eigen manier? Stuur je variant in
+          <a href={pad(`/insturen/?variant=${encodeURIComponent(recept.id)}`)}>
+            {t('✏️ Maak jij dit recept op je eigen manier? Stuur je variant in')}
           </a>
         </p>
         {
           heeftBody && (
             <div class="extra">
-              <Content />
+              {en ? <Fragment set:html={leesHtml(recept.rendered?.html)} /> : <Content />}
             </div>
           )
         }
@@ -269,7 +276,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
             <p class="bron">
               {d.bron && (
                 <>
-                  Bron:{' '}
+                  {t('Bron:')}{' '}
                   {/^https?:\/\//.test(d.bron) ? (
                     <a href={d.bron} rel="noopener nofollow">
                       {new URL(d.bron).hostname.replace(/^www\./, '')}
@@ -280,18 +287,18 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
                 </>
               )}
               {d.bron && d.ingestuurd_door && ' · '}
-              {d.ingestuurd_door && <>Ingestuurd door {d.ingestuurd_door}</>}
+              {d.ingestuurd_door && t('Ingestuurd door {0}', d.ingestuurd_door)}
             </p>
           )
         }
         {
           technieken.length > 0 && (
             <div class="technieken">
-              <h3>Technieken in dit recept</h3>
+              <h3>{t('Technieken in dit recept')}</h3>
               <ul>
-                {technieken.map((t) => (
+                {technieken.map((techniek) => (
                   <li>
-                    <a href={`/techniek/${t.id}/`}>🔪 {t.data.titel}</a>
+                    <a href={pad(`/techniek/${techniek.id}/`)}>🔪 {lees(techniek.data.titel)}</a>
                   </li>
                 ))}
               </ul>
@@ -304,36 +311,36 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     {
       menu.length > 0 && (
         <section class="menu-voorstel">
-          <h2>{isMenu(d.categorie) ? 'Maak er een menu van' : 'Past goed bij'}</h2>
+          <h2>{t(isMenu(d.categorie) ? 'Maak er een menu van' : 'Past goed bij')}</h2>
           <div class="gangen">
             {isMenu(d.categorie) && (
               <article class="gang deze">
-                <p class="gang-naam">{d.categorie}</p>
+                <p class="gang-naam">{t(d.categorie)}</p>
                 <div class="gang-thumb">{d.foto ? <img src={d.foto} alt="" loading="lazy" /> : <span aria-hidden="true">🍽️</span>}</div>
                 <h3>{d.titel}</h3>
               </article>
             )}
             {menu.map((g) => (
               <article class="gang" data-gang>
-                <p class="gang-naam">{g.naam}</p>
+                <p class="gang-naam">{t(g.naam)}</p>
                 {g.opties.map(({ r, handmatig }, i) => (
-                  <a href={`/recept/${r.id}/`} class="gang-optie" data-id={r.id} hidden={i > 0}>
+                  <a href={pad(`/recept/${r.id}/`)} class="gang-optie" data-id={r.id} hidden={i > 0}>
                     <div class="gang-thumb">
                       {r.data.foto ? <img src={r.data.foto} alt="" loading="lazy" /> : <span aria-hidden="true">🍽️</span>}
                     </div>
-                    <h3>{r.data.titel}</h3>
-                    {handmatig && <p class="tip">👍 Tip van de kok</p>}
+                    <h3>{lees(r.data.titel)}</h3>
+                    {handmatig && <p class="tip">{t('👍 Tip van de kok')}</p>}
                   </a>
                 ))}
                 {g.opties.length > 1 && (
-                  <button type="button" class="link-knop ander">🔄 Iets anders</button>
+                  <button type="button" class="link-knop ander">{t('🔄 Iets anders')}</button>
                 )}
               </article>
             ))}
           </div>
           {isMenu(d.categorie) && (
             <p class="menu-acties">
-              <button type="button" class="knop donker" id="menu-bewaren">🛒 Zet dit menu op mijn boodschappenlijst</button>
+              <button type="button" class="knop donker" id="menu-bewaren">{t('🛒 Zet dit menu op mijn boodschappenlijst')}</button>
             </p>
           )}
         </section>
@@ -345,9 +352,10 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
 </Layout>
 
 <script>
-  import { gekozenVarianten, kiesVariant, schaalRegel } from '../../scripts/receptdata';
-  import { gekozenMaten, hoeveelheid, kiesMaten, zetOm, type Stelsel } from '../../scripts/maten';
-  import { getFavorieten } from '../../scripts/favorieten';
+  import { gekozenVarianten, kiesVariant, schaalRegel } from '../../../scripts/receptdata';
+  import { gekozenMaten, hoeveelheid, kiesMaten, zetOm, type Stelsel } from '../../../scripts/maten';
+  import { getFavorieten } from '../../../scripts/favorieten';
+  import { pad, t } from '../../../scripts/taal';
 
   // --- Portions ---------------------------------------------------------
   const art = document.querySelector<HTMLElement>('.recept')!;
@@ -391,7 +399,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
   }
   // "3 eieren" → amount and the rest; measures further on in the line are converted as well.
   function splits(regel: string, stelsel: Stelsel): [string, string] {
-    const m = regel.match(/^[\d¼⅓½⅔¾][\d.,/¼⅓½⅔¾]*(?:(?:\s*(?:-|a|à|tot)\s*)[\d¼⅓½⅔¾][\d.,¼⅓½⅔¾]*)?(?=\s|$)/i);
+    const m = regel.match(/^[\d¼⅓½⅔¾][\d.,/¼⅓½⅔¾]*(?:(?:\s*(?:-|a|à|tot|to)\s*)[\d¼⅓½⅔¾][\d.,¼⅓½⅔¾]*)?(?=\s|$)/i);
     const a = m?.[0] ?? '';
     return [a, zetOm(regel.slice(a.length), stelsel)];
   }
@@ -435,11 +443,11 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
       try {
         lock = await navigator.wakeLock.request('screen');
         wakker.classList.add('aan');
-        wakker.textContent = '☀️ Scherm blijft aan';
+        wakker.textContent = t('☀️ Scherm blijft aan');
         lock.addEventListener('release', () => {
           lock = null;
           wakker.classList.remove('aan');
-          wakker.textContent = '☀️ Scherm aan houden';
+          wakker.textContent = t('☀️ Scherm aan houden');
         });
       } catch {
         /* not allowed, ignore */
@@ -490,8 +498,8 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     const nieuw = [...favs, ...ids.filter((id) => !favs.includes(id))];
     localStorage.setItem('detsme-favorieten', JSON.stringify(nieuw));
     document.dispatchEvent(new CustomEvent('favorieten', { detail: nieuw }));
-    bewaarMenu.textContent = '✓ Op je boodschappenlijst gezet';
-    setTimeout(() => (location.href = '/boodschappen/'), 700);
+    bewaarMenu.textContent = t('✓ Op je boodschappenlijst gezet');
+    setTimeout(() => (location.href = pad('/boodschappen/')), 700);
   });
 </script>
 
@@ -544,6 +552,11 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     object-fit: cover;
     border-radius: var(--radius);
     border-radius: var(--radius);
+  }
+  .nog-nl {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.92rem;
   }
   .feiten {
     list-style: none;

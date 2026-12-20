@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import Overzicht from '../../../components/Overzicht.astro';
+import { categorieen } from '../../../content.config';
+import { catInfo, catSlug } from '../../../lib/categorie';
+import { inTalen, vertaler } from '../../../lib/taal';
+
+export async function getStaticPaths() {
+  const recepten = await getCollection('recepten');
+  return inTalen(
+    categorieen
+      .map((c) => ({
+        params: { cat: catSlug(c) },
+        props: { c, recepten: recepten.filter((r) => r.data.categorie === c) },
+      }))
+      .filter((p) => p.props.recepten.length > 0),
+  );
+}
+const { t, opTitel } = vertaler(Astro.url);
+const { c } = Astro.props;
+const lijst = opTitel(Astro.props.recepten);
+---
+
+<Layout title={t(catInfo[c].meervoud)} actief={c}>
+  <Overzicht
+    titel={t(catInfo[c].meervoud)}
+    intro={t(lijst.length === 1 ? '1 recept uit eigen keuken.' : '{0} recepten uit eigen keuken.', lijst.length)}
+    recepten={lijst}
+  />
+</Layout>

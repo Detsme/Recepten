@@ -1,58 +1,64 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ReceptData from '../components/ReceptData.astro';
+import Layout from '../../layouts/Layout.astro';
+import ReceptData from '../../components/ReceptData.astro';
+import { taalPaden, vertaler } from '../../lib/taal';
+
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { t, pad } = vertaler(Astro.url);
 ---
 
-<Layout title="Boodschappenlijst" description="De boodschappen voor de recepten in je menu." actief="boodschappen">
+<Layout title={t('Boodschappenlijst')} description={t('De boodschappen voor de recepten in je menu.')} actief="boodschappen">
   <ReceptData />
   <section class="wrap boodschappen">
-    <h1 class="lijnkop">Boodschappenlijst</h1>
+    <h1 class="lijnkop">{t('Boodschappenlijst')}</h1>
     <p class="intro geen-print">
-      Alles voor de recepten in je menu (de recepten met een hartje). Vink aan wat je al in huis hebt:
-      dat komt niet op de lijst die je print of deelt.
+      {t('Alles voor de recepten in je menu (de recepten met een hartje). Vink aan wat je al in huis hebt: dat komt niet op de lijst die je print of deelt.')}
     </p>
 
     <div id="leeg" class="leeg" hidden>
-      <p>Je menu is nog leeg. Tik op het hartje bij een recept om het in je menu te zetten.</p>
+      <p>{t('Je menu is nog leeg. Tik op het hartje bij een recept om het in je menu te zetten.')}</p>
       <p>
-        <a href="/recepten/" class="knop">Alle recepten</a>
-        <a href="/koelkast/" class="knop">Wat ligt er in de koelkast?</a>
+        <a href={pad('/recepten/')} class="knop">{t('Alle recepten')}</a>
+        <a href={pad('/koelkast/')} class="knop">{t('Wat ligt er in de koelkast?')}</a>
       </p>
     </div>
 
     <div id="lijst-blok" hidden>
       <div class="acties geen-print">
         <button type="button" class="knop groen" id="app">💬 WhatsApp</button>
-        <button type="button" class="knop" id="deel" hidden>📤 Delen</button>
-        <button type="button" class="knop" id="kopieer">📋 Kopiëren</button>
-        <button type="button" class="knop" id="print">🖨️ Printen</button>
+        <button type="button" class="knop" id="deel" hidden>{t('📤 Delen')}</button>
+        <button type="button" class="knop" id="kopieer">{t('📋 Kopiëren')}</button>
+        <button type="button" class="knop" id="print">{t('🖨️ Printen')}</button>
       </div>
       <p class="melding geen-print" id="melding" role="status" hidden></p>
 
       <div id="recepten"></div>
 
       <section class="los">
-        <h2>Overige boodschappen</h2>
+        <h2>{t('Overige boodschappen')}</h2>
         <ul class="items" id="los-lijst"></ul>
         <form id="los-form" class="los-form geen-print" autocomplete="off">
-          <label for="los-input" class="sr">Zelf iets toevoegen</label>
-          <input id="los-input" placeholder="Zelf iets toevoegen, bijv. koffie" />
-          <button type="submit" class="knop">Toevoegen</button>
+          <label for="los-input" class="sr">{t('Zelf iets toevoegen')}</label>
+          <input id="los-input" placeholder={t('Zelf iets toevoegen, bijv. koffie')} />
+          <button type="submit" class="knop">{t('Toevoegen')}</button>
         </form>
       </section>
 
       <p class="geen-print wis">
-        <button type="button" class="link-knop" id="wis-vinkjes">Alle vinkjes wissen</button>
+        <button type="button" class="link-knop" id="wis-vinkjes">{t('Alle vinkjes wissen')}</button>
         ·
-        <button type="button" class="link-knop" id="wis-menu">Menu leegmaken</button>
+        <button type="button" class="link-knop" id="wis-menu">{t('Menu leegmaken')}</button>
       </p>
     </div>
   </section>
 </Layout>
 
 <script>
-  import { leesRecepten, isKop, schaalRegel, metVariant, gekozenVarianten } from '../scripts/receptdata';
-  import { getFavorieten } from '../scripts/favorieten';
+  import { leesRecepten, isKop, schaalRegel, metVariant, gekozenVarianten } from '../../scripts/receptdata';
+  import { getFavorieten } from '../../scripts/favorieten';
+  import { pad, t } from '../../scripts/taal';
 
   const alle = new Map(leesRecepten().map((r) => [r.id, r]));
   const lees = <T,>(k: string, d: T): T => {
@@ -109,25 +115,25 @@ import ReceptData from '../components/ReceptData.astro';
       .map(
         ({ r, p, variant, regels }) => `<section class="recept">
           <div class="recept-kop">
-            <h2><a href="/recept/${esc(r.id)}/">${esc(r.titel)}</a>${variant ? ` <small class="variant">· ${esc(variant)}</small>` : ''}</h2>
+            <h2><a href="${pad(`/recept/${esc(r.id)}/`)}">${esc(r.titel)}</a>${variant ? ` <small class="variant">· ${esc(variant)}</small>` : ''}</h2>
             ${
               r.personen
-                ? `<div class="porties"><button type="button" data-pers="${esc(r.id)}" data-d="-1" aria-label="Minder personen">−</button><output>${p}</output><button type="button" data-pers="${esc(r.id)}" data-d="1" aria-label="Meer personen">+</button><span>pers.</span></div>`
+                ? `<div class="porties"><button type="button" data-pers="${esc(r.id)}" data-d="-1" aria-label="${t('Minder personen')}">−</button><output>${p}</output><button type="button" data-pers="${esc(r.id)}" data-d="1" aria-label="${t('Meer personen')}">+</button><span>${t('pers.')}</span></div>`
                 : ''
             }
-            <button type="button" class="link-knop geen-print" data-uit="${esc(r.id)}">Uit menu</button>
+            <button type="button" class="link-knop geen-print" data-uit="${esc(r.id)}">${t('Uit menu')}</button>
           </div>
           ${
             regels.length
               ? `<ul class="items">${regels.map((g) => (g.kop ? `<li class="subkop">${esc(g.tekst)}</li>` : item(g.sleutel, g.tekst))).join('')}</ul>`
-              : '<p class="geen">Geen ingrediënten opgegeven.</p>'
+              : `<p class="geen">${t('Geen ingrediënten opgegeven.')}</p>`
           }
         </section>`,
       )
       .join('');
 
     document.getElementById('los-lijst')!.innerHTML = los
-      .map((t, i) => item(`los|${t}`, t, `<button type="button" class="weg geen-print" data-los="${i}" aria-label="Verwijder ${esc(t)}">×</button>`))
+      .map((x, i) => item(`los|${x}`, x, `<button type="button" class="weg geen-print" data-los="${i}" aria-label="${esc(t('Verwijder {0}', x))}">×</button>`))
       .join('');
   }
 
@@ -138,23 +144,23 @@ import ReceptData from '../components/ReceptData.astro';
     for (const { r, p, variant, regels } of menu()) {
       const open = regels.filter((g) => !g.kop && !vinkjes.includes(g.sleutel));
       if (!open.length) continue;
-      delen.push([b(r.titel + (variant ? `, ${variant}` : '') + (r.personen ? ` (${p} pers.)` : '')), ...open.map((g) => `- ${g.tekst}`)].join('\n'));
+      delen.push([b(r.titel + (variant ? `, ${variant}` : '') + (r.personen ? ` (${p} ${t('pers.')})` : '')), ...open.map((g) => `- ${g.tekst}`)].join('\n'));
     }
-    const losOpen = los.filter((t) => !vinkjes.includes(`los|${t}`));
-    if (losOpen.length) delen.push([b('Overig'), ...losOpen.map((t) => `- ${t}`)].join('\n'));
-    return delen.length ? `🛒 Boodschappenlijst\n\n${delen.join('\n\n')}` : '';
+    const losOpen = los.filter((x) => !vinkjes.includes(`los|${x}`));
+    if (losOpen.length) delen.push([b(t('Overig')), ...losOpen.map((x) => `- ${x}`)].join('\n'));
+    return delen.length ? `🛒 ${t('Boodschappenlijst')}\n\n${delen.join('\n\n')}` : '';
   }
 
-  function meld(t: string) {
+  function meld(bericht: string) {
     const el = document.getElementById('melding')!;
-    el.textContent = t;
+    el.textContent = bericht;
     el.hidden = false;
     setTimeout(() => (el.hidden = true), 3000);
   }
   function nietsTeDoen() {
-    const t = tekst(true);
-    if (!t) meld('Alles is afgevinkt: er hoeft niets gehaald te worden.');
-    return t;
+    const uit = tekst(true);
+    if (!uit) meld(t('Alles is afgevinkt: er hoeft niets gehaald te worden.'));
+    return uit;
   }
 
   // --- Events ------------------------------------------------------------------
@@ -195,9 +201,9 @@ import ReceptData from '../components/ReceptData.astro';
   document.getElementById('los-form')!.addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = document.getElementById('los-input') as HTMLInputElement;
-    const t = inp.value.trim();
-    if (t && !los.includes(t)) {
-      los.push(t);
+    const nieuw = inp.value.trim();
+    if (nieuw && !los.includes(nieuw)) {
+      los.push(nieuw);
       schrijf(K_LOS, los);
       toon();
     }
@@ -206,30 +212,30 @@ import ReceptData from '../components/ReceptData.astro';
   });
 
   document.getElementById('app')!.addEventListener('click', () => {
-    const t = nietsTeDoen();
-    if (t) location.href = `https://wa.me/?text=${encodeURIComponent(t)}`;
+    const lijst = nietsTeDoen();
+    if (lijst) location.href = `https://wa.me/?text=${encodeURIComponent(lijst)}`;
   });
   const deel = document.getElementById('deel')!;
   if ('share' in navigator) {
     deel.hidden = false;
     deel.addEventListener('click', async () => {
-      const t = nietsTeDoen();
-      if (!t) return;
+      const lijst = nietsTeDoen();
+      if (!lijst) return;
       try {
-        await navigator.share({ title: 'Boodschappenlijst', text: t });
+        await navigator.share({ title: t('Boodschappenlijst'), text: lijst });
       } catch {
         /* cancelled */
       }
     });
   }
   document.getElementById('kopieer')!.addEventListener('click', async () => {
-    const t = nietsTeDoen();
-    if (!t) return;
+    const lijst = nietsTeDoen();
+    if (!lijst) return;
     try {
-      await navigator.clipboard.writeText(t);
-      meld('Gekopieerd! Plak de lijst waar je maar wilt.');
+      await navigator.clipboard.writeText(lijst);
+      meld(t('Gekopieerd! Plak de lijst waar je maar wilt.'));
     } catch {
-      meld('Kopiëren lukte niet in deze browser.');
+      meld(t('Kopiëren lukte niet in deze browser.'));
     }
   });
   document.getElementById('print')!.addEventListener('click', () => window.print());
@@ -239,7 +245,7 @@ import ReceptData from '../components/ReceptData.astro';
     toon();
   });
   document.getElementById('wis-menu')!.addEventListener('click', () => {
-    if (!confirm('Alle recepten uit je menu halen?')) return;
+    if (!confirm(t('Alle recepten uit je menu halen?'))) return;
     localStorage.setItem('detsme-favorieten', '[]');
     document.dispatchEvent(new CustomEvent('favorieten'));
   });

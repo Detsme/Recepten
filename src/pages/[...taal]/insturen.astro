@@ -1,127 +1,130 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { categorieen } from '../content.config';
+import { categorieen } from '../../content.config';
+import { taalPaden, vertaler } from '../../lib/taal';
 
-const recepten = (await getCollection('recepten'))
-  .map((r) => ({ id: r.id, titel: r.data.titel }))
-  .sort((a, b) => a.titel.localeCompare(b.titel, 'nl'));
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { t, lees, opTitel } = vertaler(Astro.url);
+
+const recepten = opTitel(await getCollection('recepten')).map((r) => ({ id: r.id, titel: lees(r.data.titel) }));
 ---
 
-<Layout title="Recept insturen" description="Stuur je eigen lievelingsrecept in voor de Detsme receptensite." actief="insturen">
+<Layout title={t('Recept insturen')} description={t('Stuur je eigen lievelingsrecept in voor de Detsme receptensite.')} actief="insturen">
   <section class="wrap insturen">
-    <h1 class="lijnkop">Recept insturen</h1>
+    <h1 class="lijnkop">{t('Recept insturen')}</h1>
     <p class="intro">
-      Heb je een recept dat hier niet mag ontbreken, of maak je een van onze recepten op je eigen
-      manier? Stuur het in! We koken het na en zetten het, met jouw naam, op de site.
+      {t('Heb je een recept dat hier niet mag ontbreken, of maak je een van onze recepten op je eigen manier? Stuur het in! We koken het na en zetten het, met jouw naam, op de site.')}
     </p>
 
     <form id="insturen" novalidate>
       <fieldset class="soort">
-        <legend>Wat wil je insturen?</legend>
-        <label><input type="radio" name="soort" value="recept" checked /> <span>Een nieuw recept</span></label>
-        <label><input type="radio" name="soort" value="variant" /> <span>Een variant op een recept van de site</span></label>
+        <legend>{t('Wat wil je insturen?')}</legend>
+        <label><input type="radio" name="soort" value="recept" checked /> <span>{t('Een nieuw recept')}</span></label>
+        <label><input type="radio" name="soort" value="variant" /> <span>{t('Een variant op een recept van de site')}</span></label>
       </fieldset>
 
       <div class="rij">
         <label>
-          <span>Je naam *</span>
+          <span>{t('Je naam *')}</span>
           <input name="naam" required maxlength="80" autocomplete="name" />
-          <small>Deze naam zetten we bij het recept.</small>
+          <small>{t('Deze naam zetten we bij het recept.')}</small>
         </label>
         <label>
-          <span>Je e-mailadres</span>
+          <span>{t('Je e-mailadres')}</span>
           <input name="email" type="email" maxlength="120" autocomplete="email" />
-          <small>Niet verplicht. Alleen als we je iets willen vragen; we tonen het nooit.</small>
+          <small>{t('Niet verplicht. Alleen als we je iets willen vragen; we tonen het nooit.')}</small>
         </label>
       </div>
 
       <div class="alleen-variant" hidden>
         <label>
-          <span>Op welk recept is het een variant? *</span>
+          <span>{t('Op welk recept is het een variant? *')}</span>
           <select name="recept" data-verplicht>
-            <option value="">Kies een recept…</option>
+            <option value="">{t('Kies een recept…')}</option>
             {recepten.map((r) => <option value={r.id}>{r.titel}</option>)}
           </select>
         </label>
         <label>
-          <span>Naam van je variant *</span>
-          <input name="variantnaam" maxlength="80" data-verplicht placeholder="Bijv. 'Met rode wijn' of 'Vegetarisch'" />
+          <span>{t('Naam van je variant *')}</span>
+          <input name="variantnaam" maxlength="80" data-verplicht placeholder={t("Bijv. 'Met rode wijn' of 'Vegetarisch'")} />
         </label>
         <label>
-          <span>Wat gaat er extra in?</span>
-          <textarea name="erbij" rows="4" placeholder={'1 dl rode wijn\n2 takjes tijm'}></textarea>
-          <small>Eén ingrediënt per regel, met de hoeveelheid vooraan.</small>
+          <span>{t('Wat gaat er extra in?')}</span>
+          <textarea name="erbij" rows="4" placeholder={t('1 dl rode wijn\n2 takjes tijm')}></textarea>
+          <small>{t('Eén ingrediënt per regel, met de hoeveelheid vooraan.')}</small>
         </label>
         <label>
-          <span>Wat laat je weg?</span>
-          <textarea name="weglaten" rows="2" placeholder={'azijn'}></textarea>
-          <small>Eén ingrediënt per regel.</small>
+          <span>{t('Wat laat je weg?')}</span>
+          <textarea name="weglaten" rows="2" placeholder={t('azijn')}></textarea>
+          <small>{t('Eén ingrediënt per regel.')}</small>
         </label>
         <label>
-          <span>Wat doe je anders?</span>
-          <textarea name="stappen" rows="4" placeholder={'Blus het vlees af met de wijn voordat de bouillon erbij gaat.'}></textarea>
-          <small>Eén stap per regel.</small>
+          <span>{t('Wat doe je anders?')}</span>
+          <textarea name="stappen" rows="4" placeholder={t('Blus het vlees af met de wijn voordat de bouillon erbij gaat.')}></textarea>
+          <small>{t('Eén stap per regel.')}</small>
         </label>
       </div>
 
       <div class="alleen-recept">
       <label>
-        <span>Naam van het gerecht *</span>
+        <span>{t('Naam van het gerecht *')}</span>
         <input name="titel" required />
       </label>
 
       <div class="rij">
         <label>
-          <span>Soort gerecht *</span>
+          <span>{t('Soort gerecht *')}</span>
           <select name="categorie" required>
-            <option value="">Kies…</option>
-            {categorieen.map((c) => <option>{c}</option>)}
+            <option value="">{t('Kies…')}</option>
+            {categorieen.map((c) => <option value={c}>{t(c)}</option>)}
           </select>
         </label>
         <label>
-          <span>Aantal personen</span>
+          <span>{t('Aantal personen')}</span>
           <input name="personen" type="number" min="1" max="99" inputmode="numeric" />
         </label>
       </div>
 
       <label>
-        <span>Bron *</span>
-        <input name="bron" required placeholder="Bijv. 'Oma Jansen', 'Jamie Oliver – 5 ingrediënten, blz. 82' of een link" />
-        <small>Waar komt het recept vandaan? Van een boek, tijdschrift, website of van iemand? Zonder bron kunnen we het helaas niet plaatsen.</small>
+        <span>{t('Bron *')}</span>
+        <input name="bron" required placeholder={t("Bijv. 'Oma Jansen', 'Jamie Oliver – 5 ingrediënten, blz. 82' of een link")} />
+        <small>{t('Waar komt het recept vandaan? Van een boek, tijdschrift, website of van iemand? Zonder bron kunnen we het helaas niet plaatsen.')}</small>
       </label>
 
       <label>
-        <span>Ingrediënten *</span>
-        <textarea name="ingredienten" rows="8" required placeholder={'250 gram bloem\n500 ml melk\n2 eieren'}></textarea>
-        <small>Eén ingrediënt per regel, met de hoeveelheid vooraan.</small>
+        <span>{t('Ingrediënten *')}</span>
+        <textarea name="ingredienten" rows="8" required placeholder={t('250 gram bloem\n500 ml melk\n2 eieren')}></textarea>
+        <small>{t('Eén ingrediënt per regel, met de hoeveelheid vooraan.')}</small>
       </label>
 
       <label>
-        <span>Gereedschap</span>
-        <textarea name="benodigdheden" rows="2" placeholder={'ovenschaal van 20 x 20 cm\nstaafmixer'}></textarea>
-        <small>Niet verplicht. Alleen wat bijzonder is, zoals een bakvorm met de maat. Eén per regel.</small>
+        <span>{t('Gereedschap')}</span>
+        <textarea name="benodigdheden" rows="2" placeholder={t('ovenschaal van 20 x 20 cm\nstaafmixer')}></textarea>
+        <small>{t('Niet verplicht. Alleen wat bijzonder is, zoals een bakvorm met de maat. Eén per regel.')}</small>
       </label>
 
       <label>
-        <span>Bereiding *</span>
-        <textarea name="bereiding" rows="8" required placeholder={'Meng de bloem met de melk.\nKlop de eieren erdoor.'}></textarea>
-        <small>Eén stap per regel. Plak je een recept? Kopjes, oventemperatuur en tips zetten we vanzelf op de goede plek.</small>
+        <span>{t('Bereiding *')}</span>
+        <textarea name="bereiding" rows="8" required placeholder={t('Meng de bloem met de melk.\nKlop de eieren erdoor.')}></textarea>
+        <small>{t('Eén stap per regel. Plak je een recept? Kopjes, oventemperatuur en tips zetten we vanzelf op de goede plek.')}</small>
       </label>
 
       <label>
-        <span>Foto van het gerecht</span>
+        <span>{t('Foto van het gerecht')}</span>
         <input type="file" id="foto" accept="image/jpeg,image/png,image/webp" aria-describedby="foto-uitleg" />
-        <small id="foto-uitleg">Niet verplicht. Alleen een foto die je zelf hebt gemaakt, dus niet van internet of uit een boek.</small>
+        <small id="foto-uitleg">{t('Niet verplicht. Alleen een foto die je zelf hebt gemaakt, dus niet van internet of uit een boek.')}</small>
       </label>
       <div class="foto-voorbeeld" id="foto-voorbeeld" hidden>
-        <img alt="Voorbeeld van je foto" />
-        <button type="button" class="knop" id="foto-weg">Foto weghalen</button>
+        <img alt={t('Voorbeeld van je foto')} />
+        <button type="button" class="knop" id="foto-weg">{t('Foto weghalen')}</button>
       </div>
       </div>
 
       <label>
-        <span>Tips of opmerkingen</span>
+        <span>{t('Tips of opmerkingen')}</span>
         <textarea name="tips" rows="3"></textarea>
       </label>
 
@@ -130,16 +133,18 @@ const recepten = (await getCollection('recepten'))
 
       <label class="akkoord">
         <input type="checkbox" name="akkoord" required />
-        <span>Ik vind het goed dat dit met mijn naam (en bij een recept de bron) op detsme.nl wordt geplaatst. *</span>
+        <span>{t('Ik vind het goed dat dit met mijn naam (en bij een recept de bron) op detsme.nl wordt geplaatst. *')}</span>
       </label>
 
       <p class="melding" id="melding" role="status" hidden></p>
-      <button type="submit" class="knop groen">Recept insturen</button>
+      <button type="submit" class="knop groen">{t('Recept insturen')}</button>
     </form>
   </section>
 </Layout>
 
 <script>
+  import { t } from '../../scripts/taal';
+
   const form = document.getElementById('insturen') as HTMLFormElement;
   const melding = document.getElementById('melding')!;
   const knop = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
@@ -155,7 +160,7 @@ const recepten = (await getCollection('recepten'))
     variant.hidden = !isVariant;
     recept.querySelectorAll<HTMLInputElement>('[data-verplicht]').forEach((el) => (el.required = !isVariant));
     variant.querySelectorAll<HTMLInputElement>('[data-verplicht]').forEach((el) => (el.required = isVariant));
-    knop.textContent = isVariant ? 'Variant insturen' : 'Recept insturen';
+    knop.textContent = t(isVariant ? 'Variant insturen' : 'Recept insturen');
   }
   form.querySelectorAll('input[name=soort]').forEach((r) => r.addEventListener('change', wissel));
 
@@ -203,7 +208,7 @@ const recepten = (await getCollection('recepten'))
     melding.hidden = true;
     fotoBezig = verklein(bestand).then(toonFoto, () => {
       toonFoto('');
-      meld('Deze foto kunnen we niet openen. Kies een andere foto (JPG of PNG).', 'fout');
+      meld(t('Deze foto kunnen we niet openen. Kies een andere foto (JPG of PNG).'), 'fout');
     });
   });
   document.getElementById('foto-weg')!.addEventListener('click', () => toonFoto(''));
@@ -224,7 +229,7 @@ const recepten = (await getCollection('recepten'))
     delete data.akkoord;
     const tekst = knop.textContent;
     knop.disabled = true;
-    knop.textContent = 'Bezig met versturen…';
+    knop.textContent = t('Bezig met versturen…');
     try {
       await fotoBezig;
       if (foto && data.soort === 'recept') data.foto = foto;
@@ -238,9 +243,9 @@ const recepten = (await getCollection('recepten'))
       form.reset();
       toonFoto('');
       wissel();
-      meld('Dank je wel! We hebben het ontvangen en gaan het binnenkort naproeven. Na redactie verschijnt het op de site.', 'ok');
+      meld(t('Dank je wel! We hebben het ontvangen en gaan het binnenkort naproeven. Na redactie verschijnt het op de site.'), 'ok');
     } catch (err) {
-      meld((err as Error).message || 'Er ging iets mis bij het versturen. Probeer het later nog eens.', 'fout');
+      meld(t((err as Error).message || 'Er ging iets mis bij het versturen. Probeer het later nog eens.'), 'fout');
     } finally {
       knop.disabled = false;
       knop.textContent = tekst;

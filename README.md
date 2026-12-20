@@ -37,9 +37,19 @@ Lekker met stroop.
 
 Zet de hoeveelheid vooraan in een ingrediënt: dan rekent het porties-knopje (– / +) hem automatisch om.
 
+## Engels
+
+Elke pagina staat ook in het Engels op de site, onder `/en/` (bijvoorbeeld `/en/recept/hachee/`). Bovenaan staat een knop **EN** / **NL**. Beide talen komen uit dezelfde pagina's in [`src/pages/[...taal]/`](src/pages/).
+
+- **Recepten, varianten en technieken:** [`src/i18n/recepten.en.json`](src/i18n/recepten.en.json), per recept en per regel: links de Nederlandse regel, rechts de Engelse. Een regel die nieuw is of gewijzigd, staat op de Engelse pagina in het Nederlands tot hij vertaald is.
+- **Knoppen en vaste teksten:** [`src/i18n/site.en.ts`](src/i18n/site.en.ts) en [`src/i18n/scripts.en.ts`](src/i18n/scripts.en.ts) (wat scripts in de browser tonen). Ontbreekt er een, dan meldt `npm run build` dat.
+- **Controle:** `npm run vertaling` toont welke regels nog geen Engels hebben en welke vertalingen niet meer gebruikt worden.
+
+**Vaste stap bij elk nieuw of gewijzigd recept** (ook uit een scan of inzending): zet meteen de Engelse regels erbij en draai `npm run vertaling`. Schrijf Brits Engels met metrische maten vooraan (`500 g plain flour`, `2 tbsp`, `180 °C`), dan werken het omrekenen naar personen, lb en cups ook in het Engels.
+
 ## Ingestuurde recepten en varianten
 
-Bezoekers kunnen via [/insturen](src/pages/insturen.astro) een **nieuw recept** (met verplichte bron) of een **variant op een bestaand recept** insturen. Een e-mailadres is niet verplicht. Inzendingen komen in het [beheerpaneel](#vragen-en-beheer) terecht. Daar pas je ze aan en druk je op **Op de site zetten**: het paneel zet het bestand dan via GitHub in `src/content/recepten/` of `src/content/varianten/`, en een paar minuten later staat het online. Een foto en labels voeg je daarna toe in Pages CMS.
+Bezoekers kunnen via [/insturen](src/pages/%5B...taal%5D/insturen.astro) een **nieuw recept** (met verplichte bron) of een **variant op een bestaand recept** insturen. Een e-mailadres is niet verplicht. Inzendingen komen in het [beheerpaneel](#vragen-en-beheer) terecht. Daar pas je ze aan en druk je op **Op de site zetten**: het paneel zet het bestand dan via GitHub in `src/content/recepten/` of `src/content/varianten/`, en een paar minuten later staat het online. Een foto en labels voeg je daarna toe in Pages CMS.
 
 ## Varianten
 
@@ -70,7 +80,7 @@ Vul bij nieuwe recepten dus keuken en zwaarte in. Zonder zwaarte schat de site d
 
 ## Vragen en beheer
 
-- **Vragen:** onder elk recept en op [/vragen](src/pages/vragen.astro) kan iedereen Steven een vraag stellen. Daarvoor is alleen een voornaam nodig, geen e-mail of telefoonnummer. Een vraag verschijnt pas op de site als hij beantwoord is.
+- **Vragen:** onder elk recept en op [/vragen](src/pages/%5B...taal%5D/vragen.astro) kan iedereen Steven een vraag stellen. Daarvoor is alleen een voornaam nodig, geen e-mail of telefoonnummer. Een vraag verschijnt pas op de site als hij beantwoord is.
 - **Beheerpaneel:** [www.detsme.nl/beheer/](public/beheer/index.php), gemaakt voor de telefoon. Daar staan de open vragen (beantwoorden, verbergen of verwijderen) en de inzendingen (redigeren, plaatsen of afwijzen). Zet de pagina via *Delen → Zet op beginscherm* op je telefoon, dan werkt hij als een app. Je blijft 30 dagen ingelogd.
 - **Eerste keer:** open `/beheer/`, vul de installatiecode in (het secret `BEHEER_SETUPCODE`) en kies een gebruikersnaam en wachtwoord. Daarna kun je onder *Account* anderen toevoegen. De installatiecode werkt alleen zolang er nog geen account is.
 - **Gegevens:** één SQLite-bestand in de map `detsme-data/`, naast de webmap (als dat niet mag: in `api/_data/`, afgeschermd). IP-adressen worden niet bewaard, alleen een versleutelde vingerafdruk voor de spamrem (maximaal 5 vragen en 5 inzendingen per uur per bezoeker, met een verborgen spamveld). **Neem die map mee in je backups.**
@@ -78,9 +88,9 @@ Vul bij nieuwe recepten dus keuken en zwaarte in. Zonder zwaarte schat de site d
 
 ## Koelkast, menu en boodschappen
 
-- **[/koelkast](src/pages/koelkast.astro):** vul in wat je in huis hebt; de site zoekt de best passende recepten en stelt een menu voor (voorgerecht, hoofdgerecht, bijgerecht, toetje). Basisvoorraad als zout, olie en boter telt standaard als 'in huis'.
+- **[/koelkast](src/pages/%5B...taal%5D/koelkast.astro):** vul in wat je in huis hebt; de site zoekt de best passende recepten en stelt een menu voor (voorgerecht, hoofdgerecht, bijgerecht, toetje). Basisvoorraad als zout, olie en boter telt standaard als 'in huis'.
 - **Menu = recepten met een hartje.** Alles wordt alleen in de browser bewaard.
-- **[/boodschappen](src/pages/boodschappen.astro):** alle ingrediënten van je menu, per recept om te rekenen naar het aantal personen. Vink aan wat je al hebt; de rest kun je printen, via WhatsApp sturen, delen of kopiëren. Op de telefoon staat rechtsonder een knop *Boodschappenlijstje* zodra er iets in je menu staat.
+- **[/boodschappen](src/pages/%5B...taal%5D/boodschappen.astro):** alle ingrediënten van je menu, per recept om te rekenen naar het aantal personen. Vink aan wat je al hebt; de rest kun je printen, via WhatsApp sturen, delen of kopiëren. Op de telefoon staat rechtsonder een knop *Boodschappenlijstje* zodra er iets in je menu staat.
 
 ## Een kooktechniek toevoegen
 

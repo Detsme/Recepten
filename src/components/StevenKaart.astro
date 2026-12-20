@@ -1,23 +1,25 @@
 ---
 // Introduces Steven with his photo; used on the home page and above the questions.
+import { vertaler } from '../lib/taal';
+
 interface Props {
   knop?: 'vraag' | 'geen';
 }
 const { knop = 'vraag' } = Astro.props;
+const { t, pad } = vertaler(Astro.url);
 ---
 
 <div class="steven">
-  <img src="/fotos/steven.jpg" width="581" height="602" alt="Steven in koksbuis, bezig met het opmaken van twee borden" />
+  <img src="/fotos/steven.jpg" width="581" height="602" alt={t('Steven in koksbuis, bezig met het opmaken van twee borden')} />
   <div class="tekst">
-    <p class="boven">Onze kok</p>
-    <h2>Maak kennis met Steven</h2>
+    <p class="boven">{t('Onze kok')}</p>
+    <h2>{t('Maak kennis met Steven')}</h2>
     <p>
-      Begonnen als leerling-kok bij Bellevue in Dordrecht, en nu heel druk als vrijwillig kok bij
-      verschillende instellingen. Hier op de site beantwoordt Steven je kookvragen.
+      {t('Begonnen als leerling-kok bij Bellevue in Dordrecht, en nu heel druk als vrijwillig kok bij verschillende instellingen. Hier op de site beantwoordt Steven je kookvragen.')}
     </p>
     <p class="knoppen">
-      {knop === 'vraag' && <a class="knop groen" href="/vragen/">Vraag het Steven</a>}
-      <a class="knop" href="/over-steven/">Meer over Steven</a>
+      {knop === 'vraag' && <a class="knop groen" href={pad('/vragen/')}>{t('Vraag het Steven')}</a>}
+      <a class="knop" href={pad('/over-steven/')}>{t('Meer over Steven')}</a>
     </p>
   </div>
 </div>

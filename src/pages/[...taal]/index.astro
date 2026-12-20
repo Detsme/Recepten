@@ -1,14 +1,18 @@
 ---
 import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import RecipeCard from '../components/RecipeCard.astro';
-import StevenKaart from '../components/StevenKaart.astro';
-import { categorieen } from '../content.config';
-import { catInfo, catSlug } from '../lib/categorie';
+import Layout from '../../layouts/Layout.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import StevenKaart from '../../components/StevenKaart.astro';
+import { categorieen } from '../../content.config';
+import { catInfo, catSlug } from '../../lib/categorie';
+import { taalPaden, vertaler } from '../../lib/taal';
 
-const recepten = (await getCollection('recepten')).sort((a, b) =>
-  a.data.titel.localeCompare(b.data.titel, 'nl'),
-);
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { t, pad, opTitel } = vertaler(Astro.url);
+
+const recepten = opTitel(await getCollection('recepten'));
 // "Uit eigen keuken": alleen eigen foto's, geen voorbeeldfoto's van anderen (die hebben een foto_bron).
 const eigenFoto = recepten.filter((r) => r.data.foto && !r.data.foto_bron);
 
@@ -26,21 +30,18 @@ const secties = categorieen
 <Layout actief="home">
   <!-- Search results (filled by script when ?q= is given) -->
   <section class="wrap resultaten" id="resultaten" hidden>
-    <h2 class="lijnkop" id="resultaat-kop">Zoekresultaten</h2>
+    <h2 class="lijnkop" id="resultaat-kop">{t('Zoekresultaten')}</h2>
     <div class="grid">
       {recepten.map((r) => <RecipeCard recept={r} />)}
     </div>
-    <p class="leeg" id="leeg" hidden>Niks gevonden. Probeer een ander woord, of <a href="/recepten/">bekijk alle recepten</a>.</p>
+    <p class="leeg" id="leeg" hidden>{t('Niks gevonden. Probeer een ander woord, of')} <a href={pad('/recepten/')}>{t('bekijk alle recepten')}</a>.</p>
   </section>
 
   <div id="startpagina">
     <section class="wrap intro">
-      <h1>Wat eten we vandaag?</h1>
+      <h1>{t('Wat eten we vandaag?')}</h1>
       <p>
-        Hier verzamelen we al jaren onze lievelingsrecepten: van hachee en draadjevlees tot
-        Dudok-appeltaart en zelfgemaakte churros. Zoek op ingrediënt, blader per gang, of laat je
-        verrassen met een willekeurig recept. Zo is er altijd een antwoord op de vraag: wat eten we
-        vandaag?
+        {t('Hier verzamelen we al jaren onze lievelingsrecepten: van hachee en draadjevlees tot Dudok-appeltaart en zelfgemaakte churros. Zoek op ingrediënt, blader per gang, of laat je verrassen met een willekeurig recept. Zo is er altijd een antwoord op de vraag: wat eten we vandaag?')}
       </p>
     </section>
 
@@ -49,34 +50,34 @@ const secties = categorieen
     </section>
 
     <section class="wrap sectie">
-      <h2 class="lijnkop">Uitgelicht uit eigen keuken</h2>
+      <h2 class="lijnkop">{t('Uitgelicht uit eigen keuken')}</h2>
       <div class="grid">
         {eigenFoto.slice(0, 6).map((r) => <RecipeCard recept={r} />)}
       </div>
       <div class="meer">
-        <a href="/recepten/" class="knop donker">Bekijk alle {recepten.length} recepten</a>
+        <a href={pad('/recepten/')} class="knop donker">{t('Bekijk alle {0} recepten', recepten.length)}</a>
       </div>
     </section>
 
     <section class="band">
       <div class="wrap">
-        <h2 class="lijnkop">Vind jouw recept</h2>
+        <h2 class="lijnkop">{t('Vind jouw recept')}</h2>
         <div class="vind">
-          <a href="/recepten/" class="knop">
+          <a href={pad('/recepten/')} class="knop">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
-            Alle recepten A-Z
+            {t('Alle recepten A-Z')}
           </a>
           <button type="button" class="knop verras">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7 0 2 1 3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-            Verras me met een recept
+            {t('Verras me met een recept')}
           </button>
-          <a href="/favorieten/" class="knop">
+          <a href={pad('/favorieten/')} class="knop">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
-            Mijn favorieten
+            {t('Mijn favorieten')}
           </a>
-          <a href="/koelkast/" class="knop">🧊 Wat ligt er in de koelkast?</a>
-          <a href="/boodschappen/" class="knop">🛒 Boodschappenlijst</a>
-          <a href="/insturen/" class="knop">✉️ Recept insturen</a>
+          <a href={pad('/koelkast/')} class="knop">{t('🧊 Wat ligt er in de koelkast?')}</a>
+          <a href={pad('/boodschappen/')} class="knop">{t('🛒 Boodschappenlijst')}</a>
+          <a href={pad('/insturen/')} class="knop">{t('✉️ Recept insturen')}</a>
         </div>
       </div>
     </section>
@@ -84,7 +85,7 @@ const secties = categorieen
     {
       secties.map((s) => (
         <section class="wrap sectie">
-          <h2 class="lijnkop">{catInfo[s.c].kop}</h2>
+          <h2 class="lijnkop">{t(catInfo[s.c].kop)}</h2>
           <div class="grid">
             {s.toon.map((r) => (
               <RecipeCard recept={r} />
@@ -92,8 +93,8 @@ const secties = categorieen
           </div>
           {s.totaal > 3 && (
             <div class="meer">
-              <a href={`/categorie/${catSlug(s.c)}/`} class="knop donker">
-                Alle {s.totaal} {catInfo[s.c].meervoud.toLowerCase()}
+              <a href={pad(`/categorie/${catSlug(s.c)}/`)} class="knop donker">
+                {t('Alle {0} {1}', s.totaal, t(catInfo[s.c].meervoud).toLowerCase())}
               </a>
             </div>
           )}
@@ -104,7 +105,8 @@ const secties = categorieen
 </Layout>
 
 <script>
-  import { zoek } from '../scripts/zoeken';
+  import { zoek } from '../../scripts/zoeken';
+  import { t } from '../../scripts/taal';
 
   const q = new URLSearchParams(location.search).get('q')?.trim() ?? '';
   if (q) {
@@ -122,12 +124,12 @@ const secties = categorieen
       kaart.parentElement!.append(kaart); // best results first
     }
     document.getElementById('resultaat-kop')!.textContent =
-      ongeveer && n ? `Niks met “${q}”. Bedoel je misschien:` : `${n} ${n === 1 ? 'recept' : 'recepten'} met “${q}”`;
+      t(ongeveer && n ? 'Niks met “{0}”. Bedoel je misschien:' : n === 1 ? '1 recept met “{0}”' : '{1} recepten met “{0}”', q, n);
     document.getElementById('leeg')!.hidden = n > 0;
     document.getElementById('startpagina')!.hidden = true;
     sectie.hidden = false;
     (document.getElementById('q') as HTMLInputElement).value = q;
-    document.title = `Zoeken: ${q} · Detsme Recepten`;
+    document.title = `${t('Zoeken: {0}', q)} · Detsme Recepten`;
   }
 </script>
 

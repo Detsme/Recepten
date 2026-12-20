@@ -1,4 +1,6 @@
 // Favourites are stored only in this browser (localStorage): no account, no cookies.
+import { t } from './taal';
+
 const KEY = 'detsme-favorieten';
 
 export function getFavorieten(): string[] {
@@ -20,14 +22,14 @@ function render() {
     const aan = favs.has(b.dataset.fav!);
     b.classList.toggle('aan', aan);
     b.setAttribute('aria-pressed', String(aan));
-    b.setAttribute('aria-label', aan ? 'Verwijder uit favorieten' : 'Bewaar als favoriet');
+    b.setAttribute('aria-label', t(aan ? 'Verwijder uit favorieten' : 'Bewaar als favoriet'));
   });
   document.querySelectorAll<HTMLElement>('[data-als-favs]').forEach((el) => {
     el.hidden = favs.size === 0;
   });
-  document.querySelectorAll<HTMLElement>('.fav-teller').forEach((t) => {
-    t.hidden = favs.size === 0;
-    t.textContent = String(favs.size);
+  document.querySelectorAll<HTMLElement>('.fav-teller').forEach((el) => {
+    el.hidden = favs.size === 0;
+    el.textContent = String(favs.size);
   });
 }
 

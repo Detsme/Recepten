@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Overzicht from '../../components/Overzicht.astro';
+import { taalPaden, vertaler } from '../../lib/taal';
+
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { t, opTitel } = vertaler(Astro.url);
+
+const recepten = opTitel(await getCollection('recepten'));
+---
+
+<Layout title={t('Alle recepten')}>
+  <Overzicht titel={t('Alle recepten')} intro={t('Alle {0} recepten op alfabet.', recepten.length)} recepten={recepten} />
+</Layout>

@@ -1,28 +1,36 @@
 ---
 import { getCollection, render } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import RecipeCard from '../../components/RecipeCard.astro';
-import { koppelingen } from '../../lib/technieken';
+import Layout from '../../../layouts/Layout.astro';
+import RecipeCard from '../../../components/RecipeCard.astro';
+import { koppelingen } from '../../../lib/technieken';
+import { inTalen, vertaler } from '../../../lib/taal';
 
 export async function getStaticPaths() {
   const technieken = await getCollection('technieken');
-  return technieken.map((techniek) => ({ params: { id: techniek.id }, props: { techniek } }));
+  return inTalen(technieken.map((techniek) => ({ params: { id: techniek.id }, props: { techniek } })));
 }
 
 const { techniek } = Astro.props;
-const d = techniek.data;
+const { en, t, lees, leesAlle, leesHtml, pad } = vertaler(Astro.url);
+const d = {
+  ...techniek.data,
+  titel: lees(techniek.data.titel),
+  samenvatting: techniek.data.samenvatting && lees(techniek.data.samenvatting),
+  benodigdheden: leesAlle(techniek.data.benodigdheden),
+  stappen: leesAlle(techniek.data.stappen),
+};
 const { Content } = await render(techniek);
 const heeftBody = techniek.body?.trim().length;
 const recepten = (await koppelingen()).receptenVan.get(techniek.id) ?? [];
 ---
 
-<Layout title={d.titel} description={d.samenvatting ?? `Kooktechniek: ${d.titel}.`} actief="technieken">
+<Layout title={d.titel} description={d.samenvatting ?? t('Kooktechniek: {0}.', d.titel)} actief="technieken">
   <article class="techniek wrap">
-    <nav class="terug" aria-label="Kruimelpad"><a href="/">Home</a> › <a href="/technieken/">Technieken</a></nav>
+    <nav class="terug" aria-label={t('Kruimelpad')}><a href={pad('/')}>Home</a> › <a href={pad('/technieken/')}>{t('Technieken')}</a></nav>
 
     <header class:list={['kop', { 'met-foto': d.foto }]}>
       <div>
-        <span class="pill" data-cat="Techniek">Kooktechniek</span>
+        <span class="pill" data-cat="Techniek">{t('Kooktechniek')}</span>
         <h1>{d.titel}</h1>
         {d.samenvatting && <p class="samenvatting">{d.samenvatting}</p>}
       </div>
@@ -33,7 +41,7 @@ const recepten = (await koppelingen()).receptenVan.get(techniek.id) ?? [];
       {
         d.benodigdheden.length > 0 && (
           <aside class="benodigd">
-            <h2>Gereedschap</h2>
+            <h2>{t('Gereedschap')}</h2>
             <ul>
               {d.benodigdheden.map((b) => (
                 <li>{b}</li>
@@ -46,7 +54,7 @@ const recepten = (await koppelingen()).receptenVan.get(techniek.id) ?? [];
         {
           d.stappen.length > 0 && (
             <>
-              <h2>Zo doe je het</h2>
+              <h2>{t('Zo doe je het')}</h2>
               <ol class="stappen">
                 {d.stappen.map((stap) => (
                   <li tabindex="0">
@@ -60,7 +68,7 @@ const recepten = (await koppelingen()).receptenVan.get(techniek.id) ?? [];
         {
           heeftBody && (
             <div class="extra">
-              <Content />
+              {en ? <Fragment set:html={leesHtml(techniek.rendered?.html)} /> : <Content />}
             </div>
           )
         }
@@ -71,7 +79,7 @@ const recepten = (await koppelingen()).receptenVan.get(techniek.id) ?? [];
   {
     recepten.length > 0 && (
       <section class="wrap gebruikt">
-        <h2 class="lijnkop">Gebruikt in</h2>
+        <h2 class="lijnkop">{t('Gebruikt in')}</h2>
         <div class="grid">
           {recepten.map((r) => (
             <RecipeCard recept={r} />

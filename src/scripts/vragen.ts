@@ -1,4 +1,6 @@
 // Questions and answers, loaded from and sent to the PHP API on the same server.
+import { engels, pad, t } from './taal';
+
 interface Vraag {
   id: number;
   naam: string;
@@ -13,7 +15,7 @@ interface Vraag {
 const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const datum = (s: string) =>
-  new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString(engels ? 'en-GB' : 'nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function initVragen(blok: HTMLElement) {
   const recept = blok.dataset.recept ?? '';
@@ -42,7 +44,7 @@ export function initVragen(blok: HTMLElement) {
         .map(
           (v) => `<li id="vraag-${v.id}">
             <p class="v-meta">${esc(v.naam)} · ${datum(v.datum)}${
-              alles && v.recept ? ` · over <a href="/recept/${esc(v.recept)}/">${esc(v.recept_titel || v.recept)}</a>` : ''
+              alles && v.recept ? ` · ${t('over')} <a href="${pad(`/recept/${esc(v.recept)}/`)}">${esc(v.recept_titel || v.recept)}</a>` : ''
             }</p>
             <p class="v-vraag">${esc(v.vraag)}</p>
             <p class="v-antwoord"><strong>${esc(v.door || 'Steven')}:</strong>${esc(v.antwoord)}</p>
@@ -63,7 +65,7 @@ export function initVragen(blok: HTMLElement) {
     }
     const f = new FormData(form);
     knop.disabled = true;
-    knop.textContent = 'Bezig met versturen…';
+    knop.textContent = t('Bezig met versturen…');
     try {
       const res = await fetch('/api/vragen.php', {
         method: 'POST',
@@ -79,12 +81,12 @@ export function initVragen(blok: HTMLElement) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.fout || '');
       form.reset();
-      meld('Dank je wel! Steven beantwoordt je vraag zo snel mogelijk; het antwoord komt hier op deze pagina.', 'ok');
+      meld(t('Dank je wel! Steven beantwoordt je vraag zo snel mogelijk; het antwoord komt hier op deze pagina.'), 'ok');
     } catch (err) {
-      meld((err as Error).message || 'Er ging iets mis bij het versturen. Probeer het later nog eens.', 'fout');
+      meld(t((err as Error).message || 'Er ging iets mis bij het versturen. Probeer het later nog eens.'), 'fout');
     } finally {
       knop.disabled = false;
-      knop.textContent = 'Vraag versturen';
+      knop.textContent = t('Vraag versturen');
     }
   });
 

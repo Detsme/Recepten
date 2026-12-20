@@ -1,62 +1,75 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ReceptData from '../components/ReceptData.astro';
+import Layout from '../../layouts/Layout.astro';
+import ReceptData from '../../components/ReceptData.astro';
+import { taalPaden, vertaler } from '../../lib/taal';
 
-const snel = ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', 'aardappelen', 'appels', 'room', 'kaas', 'eieren'];
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { en, t, pad } = vertaler(Astro.url);
+
+const snel = en
+  ? ['chicken', 'mince', 'salmon', 'onion', 'leek', 'mushrooms', 'peppers', 'potatoes', 'apples', 'cream', 'cheese', 'eggs']
+  : ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', 'aardappelen', 'appels', 'room', 'kaas', 'eieren'];
 ---
 
-<Layout title="Wat ligt er in de koelkast?" description="Vul in wat je in huis hebt en krijg een menuvoorstel uit onze recepten." actief="koelkast">
+<Layout title={t('Wat ligt er in de koelkast?')} description={t('Vul in wat je in huis hebt en krijg een menuvoorstel uit onze recepten.')} actief="koelkast">
   <ReceptData />
   <section class="wrap koelkast">
-    <h1 class="lijnkop">Wat ligt er in de koelkast?</h1>
-    <p class="intro">Vul in wat je in huis hebt. Wij zoeken de recepten die het beste passen en stellen een menu voor.</p>
+    <h1 class="lijnkop">{t('Wat ligt er in de koelkast?')}</h1>
+    <p class="intro">{t('Vul in wat je in huis hebt. Wij zoeken de recepten die het beste passen en stellen een menu voor.')}</p>
 
     <div class="invoer">
       <form id="toevoegen" class="zoekveld" autocomplete="off">
-        <label for="ingr" class="sr">Ingrediënt</label>
-        <input id="ingr" placeholder="Bijv. kip, prei, room… (Enter om toe te voegen)" />
-        <button type="submit" class="knop groen">Toevoegen</button>
+        <label for="ingr" class="sr">{t('Ingrediënt')}</label>
+        <input id="ingr" placeholder={t('Bijv. kip, prei, room… (Enter om toe te voegen)')} />
+        <button type="submit" class="knop groen">{t('Toevoegen')}</button>
       </form>
-      <ul class="chips" id="chips" aria-label="Wat je in huis hebt"></ul>
+      <ul class="chips" id="chips" aria-label={t('Wat je in huis hebt')}></ul>
       <p class="snel">
-        Snel toevoegen:
+        {t('Snel toevoegen:')}
         {snel.map((s) => <button type="button" class="snel-knop" data-snel={s}>+ {s}</button>)}
       </p>
       <label class="basis">
         <input type="checkbox" id="basis" checked />
-        <span>Basisvoorraad heb ik altijd (zout, peper, olie, boter, suiker, bloem, water…)</span>
+        <span>{t('Basisvoorraad heb ik altijd (zout, peper, olie, boter, suiker, bloem, water…)')}</span>
       </label>
     </div>
 
     <div id="resultaat" hidden>
       <div class="menu-kop">
-        <h2 class="lijnkop">Ons voorstel</h2>
+        <h2 class="lijnkop">{t('Ons voorstel')}</h2>
       </div>
       <div class="menu" id="menu"></div>
       <p class="acties">
-        <button type="button" class="knop" id="ander">🔄 Ander voorstel</button>
-        <a href="/boodschappen/" class="knop donker">🛒 Naar mijn boodschappenlijst</a>
+        <button type="button" class="knop" id="ander">{t('🔄 Ander voorstel')}</button>
+        <a href={pad('/boodschappen/')} class="knop donker">{t('🛒 Naar mijn boodschappenlijst')}</a>
       </p>
-      <p class="hint">Tik op het hartje om een gerecht in je menu te zetten; daarna staat het op je boodschappenlijst.</p>
+      <p class="hint">{t('Tik op het hartje om een gerecht in je menu te zetten; daarna staat het op je boodschappenlijst.')}</p>
 
-      <h2 class="lijnkop alles-kop">Alle recepten die passen</h2>
+      <h2 class="lijnkop alles-kop">{t('Alle recepten die passen')}</h2>
       <ul class="alles" id="alles"></ul>
     </div>
-    <p class="leeg" id="leeg" hidden>Geen recepten gevonden met deze ingrediënten. Probeer een ander woord.</p>
+    <p class="leeg" id="leeg" hidden>{t('Geen recepten gevonden met deze ingrediënten. Probeer een ander woord.')}</p>
   </section>
 </Layout>
 
 <script>
-  import { leesRecepten, isKop, type Recept } from '../scripts/receptdata';
+  import { leesRecepten, isKop, type Recept } from '../../scripts/receptdata';
+  import { engels, pad, t } from '../../scripts/taal';
 
-  const KEY = 'detsme-koelkast';
+  const KEY = engels ? 'detsme-koelkast-en' : 'detsme-koelkast';
   const recepten = leesRecepten();
 
   // Pantry staples, counted as "in stock" when the checkbox is on.
   const BASIS = ['zout', 'peper', 'olie', 'olijfolie', 'zonnebloemolie', 'boter', 'roomboter', 'margarine', 'suiker', 'kristalsuiker', 'basterdsuiker', 'bloem', 'water', 'azijn', 'bakpoeder', 'vanillesuiker', 'paneermeel', 'maizena', 'bouillon', 'bouillonblokje', 'nootmuskaat', 'kaneel', 'mosterd', 'ketchup'];
 
+  // English: "red pepper" is a vegetable, "salt and pepper" a staple.
+  const BASIS_EN = /\b(oil|butter|margarine|sugar|flour|water|vinegar|baking powder|breadcrumbs|cornflour|stock|nutmeg|cinnamon|mustard|ketchup)\b|\bsalt\b(?! beef)|^((salt and|black) )?pepper/;
+
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const stam = (w: string) => {
+    if (engels) return w.length < 4 ? w : w.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/([^s])s$/, '$1');
     const k = w.replace(/(tjes|jes|en|s|e)$/, '');
     return k.length >= 2 ? k : w;
   };
@@ -67,6 +80,11 @@ const snel = ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', '
 
   /** Does an ingredient line contain this term? Handles plurals and compounds (geitenkaas ~ kaas). */
   function bevat(regelWoorden: string[], term: string) {
+    if (engels) {
+      // English writes ingredients as separate words, so whole words are enough.
+      const delen = woorden(term).map(stam);
+      return delen.length > 0 && delen.every((d) => regelWoorden.some((w) => stam(w) === d));
+    }
     const t = stam(norm(term).trim());
     if (!t) return false;
     return regelWoorden.some((w) => {
@@ -98,7 +116,7 @@ const snel = ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', '
       let heb = 0;
       const mist: string[] = [];
       for (const regel of regels) {
-        if (basis && BASIS.some((b) => regel.w.includes(b))) {
+        if (basis && (engels ? BASIS_EN.test(norm(regel.tekst)) : BASIS.some((b) => regel.w.includes(b)))) {
           heb++;
         } else if (termen.some((t) => bevat(regel.w, t))) {
           raak++;
@@ -147,13 +165,13 @@ const snel = ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', '
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   const pct = (m: Match) => Math.round(m.score * 100);
   const hart = (id: string) =>
-    `<button type="button" class="hart" data-fav="${esc(id)}" aria-pressed="false" aria-label="Zet in mijn menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg></button>`;
+    `<button type="button" class="hart" data-fav="${esc(id)}" aria-pressed="false" aria-label="${t('Zet in mijn menu')}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg></button>`;
   const mistTekst = (m: Match) =>
-    m.mist.length ? `Je mist nog: ${m.mist.slice(0, 4).map(esc).join(', ')}${m.mist.length > 4 ? ` en ${m.mist.length - 4} meer` : ''}` : 'Je hebt alles in huis!';
+    m.mist.length ? t('Je mist nog: {0}', m.mist.slice(0, 4).map(esc).join(', ')) + (m.mist.length > 4 ? ` ${t('en {0} meer', m.mist.length - 4)}` : '') : t('Je hebt alles in huis!');
 
   function toon() {
     chips.innerHTML = termen
-      .map((t, i) => `<li><span>${esc(t)}</span><button type="button" data-weg="${i}" aria-label="Verwijder ${esc(t)}">×</button></li>`)
+      .map((x, i) => `<li><span>${esc(x)}</span><button type="button" data-weg="${i}" aria-label="${esc(t('Verwijder {0}', x))}">×</button></li>`)
       .join('');
 
     const res = document.getElementById('resultaat')!;
@@ -172,12 +190,12 @@ const snel = ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', '
       if (!lijst.length) return '';
       const m = lijst[ronde % lijst.length];
       return `<article class="gang">
-        <p class="gang-naam">${g.naam}</p>
-        <a href="/recept/${esc(m.r.id)}/" class="gang-link">
+        <p class="gang-naam">${t(g.naam)}</p>
+        <a href="${pad(`/recept/${esc(m.r.id)}/`)}" class="gang-link">
           <div class="thumb">${m.r.foto ? `<img src="${esc(m.r.foto)}" alt="" loading="lazy">` : '<span aria-hidden="true">🍽️</span>'}</div>
           <h3>${esc(m.r.titel)}</h3>
         </a>
-        <p class="pas"><span class="balk"><span style="width:${pct(m)}%"></span></span> ${pct(m)}% in huis</p>
+        <p class="pas"><span class="balk"><span style="width:${pct(m)}%"></span></span> ${t('{0}% in huis', pct(m))}</p>
         <p class="mist">${mistTekst(m)}</p>
         ${hart(m.r.id)}
       </article>`;
@@ -186,8 +204,8 @@ const snel = ['kip', 'gehakt', 'zalm', 'ui', 'prei', 'champignons', 'paprika', '
     document.getElementById('alles')!.innerHTML = matches
       .map(
         (m) => `<li>
-          <a href="/recept/${esc(m.r.id)}/"><strong>${esc(m.r.titel)}</strong></a>
-          <span class="pill" data-cat="${esc(m.r.categorie)}">${esc(m.r.categorie)}</span>
+          <a href="${pad(`/recept/${esc(m.r.id)}/`)}"><strong>${esc(m.r.titel)}</strong></a>
+          <span class="pill" data-cat="${esc(m.r.categorie)}">${esc(t(m.r.categorie))}</span>
           <span class="pct">${pct(m)}%</span>
           <small>${mistTekst(m)}</small>
           ${hart(m.r.id)}

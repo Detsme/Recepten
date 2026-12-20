@@ -1,15 +1,18 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 
+import { vertaler } from '../lib/taal';
+
 interface Props {
   techniek: CollectionEntry<'technieken'>;
 }
 const { techniek } = Astro.props;
 const d = techniek.data;
+const { t, lees, pad } = vertaler(Astro.url);
 ---
 
 <article class="card" data-cat="Techniek">
-  <a href={`/techniek/${techniek.id}/`} class="card-link">
+  <a href={pad(`/techniek/${techniek.id}/`)} class="card-link">
     <div class="thumb">
       {
         d.foto ? (
@@ -20,11 +23,11 @@ const d = techniek.data;
       }
     </div>
     <div class="body">
-      <h3>{d.titel}</h3>
-      {d.samenvatting && <p class="samenvatting">{d.samenvatting}</p>}
+      <h3>{lees(d.titel)}</h3>
+      {d.samenvatting && <p class="samenvatting">{lees(d.samenvatting)}</p>}
       <p class="meta">
-        <span class="pill" data-cat="Techniek">Techniek</span>
-        {d.stappen.length > 0 && <span>{d.stappen.length} stappen</span>}
+        <span class="pill" data-cat="Techniek">{t('Techniek')}</span>
+        {d.stappen.length > 0 && <span>{t('{0} stappen', d.stappen.length)}</span>}
       </p>
     </div>
   </a>

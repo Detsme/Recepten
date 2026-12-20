@@ -1,27 +1,31 @@
 ---
 import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import Overzicht from '../components/Overzicht.astro';
+import Layout from '../../layouts/Layout.astro';
+import Overzicht from '../../components/Overzicht.astro';
+import { taalPaden, vertaler } from '../../lib/taal';
 
-const recepten = (await getCollection('recepten')).sort((a, b) =>
-  a.data.titel.localeCompare(b.data.titel, 'nl'),
-);
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { t, pad, opTitel } = vertaler(Astro.url);
+
+const recepten = opTitel(await getCollection('recepten'));
 ---
 
-<Layout title="Mijn favorieten">
-  <Overzicht titel="Mijn favorieten" recepten={recepten}>
+<Layout title={t('Mijn favorieten')}>
+  <Overzicht titel={t('Mijn favorieten')} recepten={recepten}>
     <p class="leeg" id="geen-fav">
-      Je hebt nog geen favorieten. Klik op het hartje bij een recept om het hier te bewaren.<br />
-      <small>Favorieten worden alleen in deze browser opgeslagen.</small>
+      {t('Je hebt nog geen favorieten. Klik op het hartje bij een recept om het hier te bewaren.')}<br />
+      <small>{t('Favorieten worden alleen in deze browser opgeslagen.')}</small>
     </p>
     <p class="naar-lijst" data-als-favs hidden>
-      <a href="/boodschappen/" class="knop donker">🛒 Maak de boodschappenlijst</a>
+      <a href={pad('/boodschappen/')} class="knop donker">{t('🛒 Maak de boodschappenlijst')}</a>
     </p>
   </Overzicht>
 </Layout>
 
 <script>
-  import { getFavorieten } from '../scripts/favorieten';
+  import { getFavorieten } from '../../scripts/favorieten';
 
   function toon() {
     const favs = new Set(getFavorieten());
