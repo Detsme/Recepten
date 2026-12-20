@@ -6,6 +6,7 @@ import { koppelingen } from '../../lib/technieken';
 import { variantenPerRecept } from '../../lib/varianten';
 import { combinaties } from '../../lib/combineren';
 import { valtWeg } from '../../scripts/receptdata';
+import { zetOm } from '../../scripts/maten';
 import Vragen from '../../components/Vragen.astro';
 
 export async function getStaticPaths() {
@@ -57,6 +58,8 @@ const regels: Regel[] = d.ingredienten.map((tekst) => {
   const weg = varianten.flatMap((v, i) => (valtWeg(tekst, v.weglaten) ? [i] : [])).join(' ');
   return weg ? { ...r, weg } : r;
 });
+// Only offer other measures where there is something to convert.
+const heeftMaten = [...d.ingredienten, ...d.bereiding, ...d.benodigdheden, d.oven ?? '', ...varianten.flatMap((v) => v.erbij)].some((t) => zetOm(t, 'us') !== t);
 const extraRegels = varianten.map((v) => v.erbij.map(ontleed));
 // "CC BY-SA 4.0" -> link to the licence text
 const licentieUrl = (l: string) => {
@@ -77,7 +80,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
         <h1>{d.titel}</h1>
         <ul class="feiten">
           {d.personen && <li>👥 <strong>{d.personen}</strong> personen</li>}
-          {d.oven && <li>🔥 Oven <strong>{d.oven}</strong></li>}
+          {d.oven && <li class="oven">🔥 Oven <strong>{d.oven}</strong></li>}
           {d.kcal && <li>⚡ <strong>{d.kcal}</strong> kcal p.p.</li>}
           {d.bereiding.length > 0 && <li>📝 <strong>{d.bereiding.length}</strong> stappen</li>}
         </ul>
@@ -121,6 +124,19 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
             )
           }
         </div>
+        {
+          heeftMaten && (
+            <div class="maten">
+              <div class="maten-keus" role="radiogroup" aria-label="Maten">
+                <button type="button" class="aan" data-maten="eu" role="radio" aria-checked="true">Gram</button>
+                <button type="button" data-maten="uk" role="radio" aria-checked="false" aria-label="Engels: pounds en ounces">Engels <small>lb</small></button>
+                <button type="button" data-maten="us" role="radio" aria-checked="false" aria-label="Amerikaans: cups en Fahrenheit">Amerikaans <small>cups</small></button>
+              </div>
+              <p data-maten-uitleg="uk" hidden>Engelse maten, handig afgerond. 1 lb (pound) = 16 oz = 454 gram, 1 pint = 568 ml.</p>
+              <p data-maten-uitleg="us" hidden>Amerikaanse maten, handig afgerond. Strijk een cup glad af, zonder aan te drukken. 1 cup = 237 ml, el en tl zijn gewone lepels.</p>
+            </div>
+          )
+        }
         {
           varianten.length > 0 && (
             <div class="varianten" role="radiogroup" aria-label="Variant">
@@ -329,7 +345,8 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
 </Layout>
 
 <script>
-  import { gekozenVarianten, kiesVariant } from '../../scripts/receptdata';
+  import { gekozenVarianten, kiesVariant, schaalRegel } from '../../scripts/receptdata';
+  import { gekozenMaten, hoeveelheid, kiesMaten, zetOm, type Stelsel } from '../../scripts/maten';
   import { getFavorieten } from '../../scripts/favorieten';
 
   // --- Portions ---------------------------------------------------------
@@ -338,39 +355,54 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
   const out = document.getElementById('aantal');
   let personen = basis;
 
-  const breuken: [number, string][] = [
-    [0.25, '¼'],
-    [1 / 3, '⅓'],
-    [0.5, '½'],
-    [2 / 3, '⅔'],
-    [0.75, '¾'],
-  ];
-  function mooi(n: number): string {
-    if (n >= 10) return String(Math.round(n));
-    const heel = Math.floor(n);
-    const rest = n - heel;
-    for (const [w, s] of breuken) {
-      if (Math.abs(rest - w) < 0.04) return (heel || '') + s;
-    }
-    if (rest < 0.04) return String(heel);
-    if (rest > 0.96) return String(heel + 1);
-    return (Math.round(n * 10) / 10).toString().replace('.', ',');
-  }
+  // Everything is worked out again from the original text, so switching never adds up rounding.
+  const regels = [...document.querySelectorAll<HTMLElement>('.lijst label > span')].map((el) => {
+    const qty = el.querySelector<HTMLElement>('.qty');
+    const tekst = (qty ? qty.dataset.orig! + (qty.nextSibling?.textContent ?? '') : el.textContent!).trim();
+    const vet = qty ?? document.createElement('strong');
+    vet.className = 'qty';
+    const rest = document.createTextNode('');
+    el.replaceChildren(vet, rest);
+    return { tekst, vet, rest };
+  });
+  const teksten: [Text, string][] = [];
+  document.querySelectorAll('.stappen, .benodigd, .extra, .variant-uitleg, .tip-steven, .oven').forEach((vak) => {
+    const loop = document.createTreeWalker(vak, NodeFilter.SHOW_TEXT);
+    while (loop.nextNode()) teksten.push([loop.currentNode as Text, loop.currentNode.nodeValue!]);
+  });
+  let maten = gekozenMaten();
 
   function schaal() {
-    if (!out) return;
-    out.textContent = String(personen);
-    const f = personen / basis;
-    document.querySelectorAll<HTMLElement>('.qty').forEach((el) => {
-      if (f === 1) {
-        el.textContent = el.dataset.orig!;
-        return;
-      }
-      const a = mooi(Number(el.dataset.qty) * f);
-      el.textContent = el.dataset.qty2 ? `${a}-${mooi(Number(el.dataset.qty2) * f)}` : a;
+    if (out) out.textContent = String(personen);
+    const f = basis ? personen / basis : 1;
+    for (const { tekst, vet, rest } of regels) {
+      const [a, b] = hoeveelheid(tekst, maten, f) ?? splits(schaalRegel(tekst, f), maten);
+      vet.textContent = a;
+      rest.nodeValue = b;
+    }
+    for (const [knoop, tekst] of teksten) knoop.nodeValue = zetOm(tekst, maten);
+    document.querySelectorAll<HTMLButtonElement>('[data-maten]').forEach((b) => {
+      const aan = b.dataset.maten === maten;
+      b.classList.toggle('aan', aan);
+      b.setAttribute('aria-checked', String(aan));
     });
+    document.querySelectorAll<HTMLElement>('[data-maten-uitleg]').forEach((el) => (el.hidden = el.dataset.matenUitleg !== maten));
     art.classList.toggle('geschaald', f !== 1);
   }
+  // "3 eieren" → amount and the rest; measures further on in the line are converted as well.
+  function splits(regel: string, stelsel: Stelsel): [string, string] {
+    const m = regel.match(/^[\d¼⅓½⅔¾][\d.,/¼⅓½⅔¾]*(?:(?:\s*(?:-|a|à|tot)\s*)[\d¼⅓½⅔¾][\d.,¼⅓½⅔¾]*)?(?=\s|$)/i);
+    const a = m?.[0] ?? '';
+    return [a, zetOm(regel.slice(a.length), stelsel)];
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-maten]').forEach((b) =>
+    b.addEventListener('click', () => {
+      maten = b.dataset.maten as Stelsel;
+      kiesMaten(maten);
+      schaal();
+    }),
+  );
+  schaal();
   document.querySelectorAll<HTMLButtonElement>('.porties button').forEach((b) =>
     b.addEventListener('click', () => {
       personen = Math.max(1, Math.min(99, personen + Number(b.dataset.delta)));
@@ -799,6 +831,42 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     color: #fff;
   }
 
+  .maten {
+    margin: 0 0 14px;
+  }
+  .maten-keus {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    background: var(--bg);
+    border-radius: 999px;
+  }
+  .maten-keus button {
+    flex: 1 1 auto;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.86rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .maten-keus button:hover {
+    background: var(--accent-soft);
+  }
+  .maten-keus .aan,
+  .maten-keus .aan:hover {
+    background: var(--accent-dark);
+    color: #fff;
+  }
+  .maten p {
+    margin: 8px 4px 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #6f6f6b;
+  }
   .varianten {
     display: flex;
     flex-wrap: wrap;
@@ -950,6 +1018,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     .acties,
     .technieken,
     .varianten,
+    .maten-keus,
     .variant-insturen,
     .menu-voorstel,
     .porties {

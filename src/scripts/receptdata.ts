@@ -59,7 +59,7 @@ export const isKop = (regel: string) => /:\s*$/.test(regel);
 
 // "1,5 kg bloem" → quantity 1.5 (+ optional range end) and the rest.
 const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
-const toNum = (s: string) => {
+export const getal = (s: string) => {
   if (s.includes('/')) {
     const [a, b] = s.split('/').map(Number);
     return a / b;
@@ -74,7 +74,7 @@ const breuken: [number, string][] = [
   [2 / 3, '⅔'],
   [0.75, '¾'],
 ];
-function mooi(n: number): string {
+export function mooi(n: number): string {
   if (n >= 10) return String(Math.round(n));
   const heel = Math.floor(n);
   const rest = n - heel;
@@ -91,7 +91,8 @@ export function schaalRegel(regel: string, f: number): string {
   if (f === 1) return regel;
   const m = regel.match(QTY);
   if (!m) return regel;
-  const a = mooi(toNum(m[1]) * f);
-  const q = m[2] ? `${a}-${mooi(toNum(m[2]) * f)}` : a;
-  return q + regel.slice(m[0].length);
+  const a = mooi(getal(m[1]) * f);
+  const q = m[2] ? `${a}-${mooi(getal(m[2]) * f)}` : a;
+  // "15 g verse gist (of 7 g gedroogde gist)": the alternative grows along.
+  return q + regel.slice(m[0].length).replace(/(\(of )(\d+(?:[.,]\d+)?)(?=\s)/, (_, of: string, n: string) => of + mooi(getal(n) * f));
 }
