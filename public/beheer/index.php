@@ -147,11 +147,11 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=7">
+<link rel="stylesheet" href="/beheer/beheer.css?v=8">
 <script src="/beheer/beheer.js?v=5" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
-<body>
+<body<?= $wie ? ' class="met-balk"' : '' ?>>
 <div class="boven">
 <header class="kop"><a href="/beheer/" class="merk">Recepten beheer</a><?php if ($wie): ?><a href="?p=account" class="wie">👤 <?= h($wie['weergave']) ?></a><?php endif ?></header>
 <?php if ($wie) tabs($p, $open, $nieuw); ?>
@@ -164,14 +164,21 @@ function kop(string $titel, ?array $wie): void
 
 function tabs(string $p, int $open, int $nieuw): void
 {
-    $a = fn($naam) => $p === $naam || ($naam === 'vragen' && in_array($p, ['', 'vraag'], true)) || ($naam === 'inzendingen' && $p === 'inzending') || ($naam === 'recepten' && $p === 'recept') ? ' class="aan"' : '';
-    echo '<nav class="tabs">';
-    echo '<a href="?p=vragen"' . $a('vragen') . '><span>💬</span> Vragen' . ($open ? " <b>$open</b>" : '') . '</a>';
-    echo '<a href="?p=inzendingen"' . $a('inzendingen') . '><span>📥</span> Inzendingen' . ($nieuw ? " <b>$nieuw</b>" : '') . '</a>';
-    echo '<a href="?p=recepten"' . $a('recepten') . '><span>📖</span> Recepten</a>';
-    echo '<a href="?p=scannen"' . $a('scannen') . '><span>📷</span> Scannen</a>';
-    echo '<a href="?p=cijfers"' . $a('cijfers') . '><span>📊</span> Cijfers</a>';
-    echo '</nav>';
+    $p = ['' => 'vragen', 'vraag' => 'vragen', 'inzending' => 'inzendingen', 'recept' => 'recepten'][$p] ?? $p;
+    $link = fn(string $naam, string $teken, string $tekst, int $aantal = 0, string $klas = '') =>
+        "<a href=\"?p=$naam\" class=\"$klas" . ($p === $naam ? ' aan" aria-current="page' : '') . "\"><span>$teken</span> $tekst" . ($aantal ? " <b>$aantal</b>" : '') . '</a>';
+    // On a phone the three daily jobs sit at the bottom, within reach of the thumb.
+    echo '<nav class="tabs" aria-label="Menu">'
+        . $link('vragen', '💬', 'Vragen', $open, 'breed')
+        . $link('inzendingen', '📥', 'Inzendingen', $nieuw, 'breed')
+        . $link('recepten', '📖', 'Recepten')
+        . $link('scannen', '📷', 'Scannen', 0, 'breed')
+        . $link('cijfers', '📊', 'Cijfers')
+        . '</nav><nav class="onderbalk" aria-label="Snel naar">'
+        . $link('vragen', '💬', 'Vraag beantwoorden', $open)
+        . $link('inzendingen', '📥', 'Recept beoordelen', $nieuw)
+        . $link('scannen', '📷', 'Recept scannen')
+        . '</nav>';
 }
 
 function voet(): void
