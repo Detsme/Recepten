@@ -60,6 +60,36 @@ document.querySelectorAll('input[type=password]').forEach((veld) => {
   veld.form?.addEventListener('submit', () => zet(false));
 });
 
+// Tablets often pretend to be a computer; the touch screen gives them away.
+const raakt = navigator.maxTouchPoints > 1;
+const isApple = /iPhone|iPad/.test(navigator.userAgent) || (raakt && /Macintosh/.test(navigator.userAgent));
+const isAndroid = /Android/.test(navigator.userAgent) || (raakt && /Linux/.test(navigator.userAgent));
+
+// Installing as an app: a real button where the browser offers it, otherwise how to do it by hand.
+const appvak = document.getElementById('app');
+if (appvak) {
+  const uitleg = document.getElementById('appuitleg');
+  const knop = document.getElementById('appknop');
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) appvak.hidden = true;
+  else if (isApple) uitleg.textContent = 'Open deze pagina in Safari, tik op Delen (het vierkantje met het pijltje omhoog) en kies "Zet op beginscherm". Staat het er niet bij, scrol dan naar beneden of tik op "Meer".';
+  else if (isAndroid) uitleg.textContent = 'Tik in Chrome op de drie puntjes en kies "Toevoegen aan startscherm" of "App installeren". Staat het er niet bij, zet dan in datzelfde menu "Desktopsite" uit.';
+  let aanbod;
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    aanbod = e;
+    knop.hidden = false;
+    uitleg.textContent = 'Dan open je het beheer met een eigen icoon, zonder de balken van de browser.';
+  });
+  knop.addEventListener('click', async () => {
+    knop.hidden = true; // an offer can be used only once
+    await aanbod.prompt();
+  });
+  addEventListener('appinstalled', () => {
+    knop.hidden = true;
+    uitleg.textContent = 'De app staat op je apparaat. Open het beheer voortaan met het icoon.';
+  });
+}
+
 // Notifications: switched on per device under Account. On an iPhone only from the home screen icon.
 const pushNaar = async (velden) => {
   const data = new FormData();
@@ -83,8 +113,7 @@ let pushAdres = '';
   const stand = document.getElementById('pushstand');
   const zeg = (tekst) => vak && (stand.textContent = tekst);
   if (!pushKan) {
-    const iphone = /iPhone|iPad/.test(navigator.userAgent);
-    zeg(iphone ? 'Op de iPhone werkt dit alleen via het icoon op je beginscherm. Tik in Safari op Delen → Zet op beginscherm, open het beheer daarmee en kom hier terug.' : 'Deze browser kan geen meldingen ontvangen.');
+    zeg(isApple ? 'Op een iPhone of iPad werkt dit alleen via het icoon op je beginscherm. Tik in Safari op Delen → Zet op beginscherm, open het beheer daarmee en kom hier terug.' : 'Deze browser kan geen meldingen ontvangen.');
     return;
   }
   const reg = await navigator.serviceWorker.register('/beheer/sw.js', { scope: '/beheer/' });

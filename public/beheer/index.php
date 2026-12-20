@@ -153,7 +153,7 @@ function kop(string $titel, ?array $wie): void
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
 <link rel="stylesheet" href="/beheer/beheer.css?v=10">
 <?php if ($p === 'scannen'): ?><script src="/beheer/scan.js?v=1" defer></script><?php endif ?>
-<script src="/beheer/beheer.js?v=7" defer></script>
+<script src="/beheer/beheer.js?v=8" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
 <body<?= $wie ? ' class="met-balk" data-csrf="' . h(csrf_code()) . '" data-werk="' . ($open + $nieuw) . '"' : '' ?>>
@@ -719,6 +719,11 @@ if ($p === 'account') {
         $pushsleutel = '';
     }
     kop('Account', $wie); ?>
+    <div class="kaart" id="app">
+        <h2>📲 Als app op je beginscherm</h2>
+        <p class="meta" id="appuitleg">Zet deze pagina via het menu van je browser op je beginscherm, dan werkt het als een app.</p>
+        <button type="button" class="knop" id="appknop" hidden>Installeren als app</button>
+    </div>
     <?php if ($pushsleutel !== ''): ?>
     <div class="kaart" id="push" data-sleutel="<?= h($pushsleutel) ?>">
         <h2>🔔 Meldingen</h2>
@@ -794,7 +799,6 @@ if ($p === 'account') {
         </details>
     </div>
     <form method="post" action="?p=uit" class="uitloggen"><?= csrf() ?><button class="knop licht">Uitloggen</button></form>
-    <p class="meta">Tip: zet deze pagina op je beginscherm (Delen → "Zet op beginscherm"), dan werkt het als een app.</p>
     <?php voet();
     exit;
 }
