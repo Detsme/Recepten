@@ -13,6 +13,7 @@ ingredienten:
   - "1 mespunt nootmuskaat"
   - "1 pakje Heinz tomatenblokjes"
   - "1 grote ui, julienne gesneden"
+  - "200 gram zoutvlees in stukjes, 2 x 20 minuten gekookt"
   - "3 takjes selderij fijn gesneden"
   - "150 gram boter"
   - "2 eetlepels bruine suiker"
@@ -36,6 +37,8 @@ bereiding:
   - "Als de pom gaar is, krijgt het een donkerbruine korst en is goudgeel van binnen."
 benodigdheden:
   - "vuurvaste schaal"
+scan:
+  - 8
 ---
 ## Tip
 
