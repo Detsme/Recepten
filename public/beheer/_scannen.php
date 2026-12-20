@@ -29,6 +29,7 @@ function scan_weg(int $scan): void
 {
     foreach (paginas($scan) as $f) unlink($f);
     db()->prepare('DELETE FROM scans WHERE id = ?')->execute([$scan]);
+    db()->prepare('DELETE FROM scans_klaar WHERE scan = ?')->execute([$scan]);
 }
 /** Sends the files as an uncompressed zip, so no PHP extension is needed. $delen: name => path or [text]. */
 function stuur_zip(string $naam, array $delen): void
@@ -98,7 +99,7 @@ if ($post) {
         $nieuw = !$scan;
         $eerste = $nieuw && werkvoorraad()['scans'] === 0;
         if ($nieuw) {
-            if (aantal('SELECT COUNT(*) FROM scans') >= MAX_SCANS) json_uit(['ok' => false, 'fout' => 'De opslag is vol. Wis eerst de opgehaalde scans.'], 409);
+            if (aantal('SELECT COUNT(*) FROM scans') >= MAX_SCANS) json_uit(['ok' => false, 'fout' => 'De opslag is vol. Wis eerst de scans die klaar zijn.'], 409);
             db()->prepare('INSERT INTO scans (door, gemaakt) VALUES (?, ?)')->execute([$wie['weergave'], nu()]);
             $scan = (int) db()->lastInsertId();
         }
@@ -126,8 +127,14 @@ if ($post) {
         naar('?p=scannen', 'De bladzijde is verwijderd.');
     }
     if ($actie === 'wissen') {
-        foreach (db()->query("SELECT id FROM scans WHERE status = 'opgehaald'")->fetchAll() as $s) scan_weg((int) $s['id']);
-        naar('?p=scannen', 'De opgehaalde scans zijn gewist.');
+        foreach (db()->query("SELECT id FROM scans WHERE status = 'klaar'")->fetchAll() as $s) scan_weg((int) $s['id']);
+        naar('?p=scannen', 'De scans die klaar waren, zijn gewist.');
+    }
+    if ($actie === 'klaar') {
+        $q = db()->prepare("UPDATE scans SET status = 'klaar' WHERE id = ? AND status = 'opgehaald'");
+        $q->execute([$scan]);
+        if ($q->rowCount()) db()->prepare('INSERT OR IGNORE INTO scans_klaar (scan, moment) VALUES (?, ?)')->execute([$scan, nu()]);
+        naar('?p=scannen', 'De scan staat bij de scans die klaar zijn.');
     }
     if ($actie === 'ophalen') {
         $status = ($_POST['status'] ?? '') === 'opgehaald' ? 'opgehaald' : 'nieuw';
@@ -154,13 +161,21 @@ if ($post) {
     naar('?p=scannen');
 }
 
-$alle = ['nieuw' => [], 'opgehaald' => []];
+scans_bijwerken(); // normally already done right after publishing
+$alle = ['nieuw' => [], 'opgehaald' => [], 'klaar' => []];
 foreach (db()->query('SELECT * FROM scans ORDER BY id DESC') as $s) $alle[$s['status']][] = $s;
 $kaart = function (array $s): void {
     $id = (int) $s['id'];
-    $bladen = paginas($id); ?>
+    $bladen = paginas($id);
+    $recepten = $s['status'] === 'klaar' ? scan_recepten($id) : [];
+    $ver = array_search($s['status'], ['nieuw', 'opgehaald', 'klaar'], true);
+    $stappen = ['Gescand', 'Opgehaald', $ver === 2 && !$recepten ? 'Afgehandeld' : 'Op de site']; ?>
     <li class="kaart scan">
         <p class="meta"><?= count($bladen) === 1 ? '1 bladzijde' : count($bladen) . ' bladzijden' ?> · <?= h($s['door']) ?> · <?= datum($s['gemaakt']) ?></p>
+        <ol class="stappen">
+            <?php foreach ($stappen as $i => $stap): ?><li<?= $i <= $ver ? ' class="af"' : '' ?>><?= $i <= $ver ? '✓ ' : '' ?><?= $stap ?></li><?php endforeach ?>
+        </ol>
+        <?php if ($recepten): ?><p class="opsite"><?php foreach ($recepten as $r => $titel): ?><a href="/recept/<?= h($r) ?>/"><?= h($titel) ?></a><?php endforeach ?></p><?php endif ?>
         <div class="bladen">
             <?php foreach ($bladen as $n => $bestand): $url = "?p=scannen&amp;scan=$id&amp;blad=$n&amp;v=" . filemtime($bestand); ?>
                 <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="blad_weg"><input type="hidden" name="scan" value="<?= $id ?>"><input type="hidden" name="blad" value="<?= $n ?>">
@@ -171,6 +186,9 @@ $kaart = function (array $s): void {
             <label class="blad-erbij"><input type="file" accept="image/*" capture="environment" data-scan="<?= $id ?>"><span>📷</span>Bladzijde erbij</label>
         </div>
         <label>Notitie <small>niet verplicht, bijv. uit welk blad</small><input data-notitie="<?= $id ?>" value="<?= h($s['notitie']) ?>" maxlength="200"></label>
+        <?php if ($s['status'] === 'opgehaald'): ?>
+            <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="klaar"><input type="hidden" name="scan" value="<?= $id ?>"><button class="knop licht" data-zeker="Deze scan afhandelen zonder nieuw recept?">Niet meer nodig of al verwerkt</button></form>
+        <?php endif ?>
     </li>
 <?php };
 
@@ -183,7 +201,7 @@ kop('Recept scannen', $wie); ?>
 <button type="button" class="knop" id="opnieuw" hidden>Opnieuw proberen</button>
 <div id="scans">
     <?php if ($alle['nieuw']): ?>
-        <h2>Klaar om uit te lezen: <?= count($alle['nieuw']) ?></h2>
+        <h2>Wacht op ophalen: <?= count($alle['nieuw']) ?></h2>
         <form method="post" class="ophalen"><?= csrf() ?><input type="hidden" name="actie" value="ophalen">
             <button class="knop licht">⬇️ Op de computer: haal alle scans op</button>
         </form>
@@ -192,13 +210,16 @@ kop('Recept scannen', $wie); ?>
         <p class="leeg">Leg de bladzijde plat bij goed licht en houd je telefoon er recht boven. Elke foto wordt meteen bewaard.</p>
     <?php endif ?>
     <?php if ($alle['opgehaald']): ?>
+        <h2>Opgehaald, recept volgt: <?= count($alle['opgehaald']) ?></h2>
+        <p class="meta">Zodra het recept op de site staat, schuift de scan vanzelf door en krijg je een melding.</p>
+        <form method="post" class="ophalen"><?= csrf() ?><input type="hidden" name="actie" value="ophalen"><input type="hidden" name="status" value="opgehaald"><button class="knop licht">Nog eens ophalen</button></form>
+        <ul class="scans"><?php foreach ($alle['opgehaald'] as $s) $kaart($s) ?></ul>
+    <?php endif ?>
+    <?php if ($alle['klaar']): ?>
         <details>
-            <summary>Al opgehaald: <?= count($alle['opgehaald']) ?></summary>
-            <div class="knoppen">
-                <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="ophalen"><input type="hidden" name="status" value="opgehaald"><button class="knop licht">Nog eens ophalen</button></form>
-                <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="wissen"><button class="knop rood" data-zeker="Alle opgehaalde scans definitief wissen?">Wissen</button></form>
-            </div>
-            <ul class="scans"><?php foreach ($alle['opgehaald'] as $s) $kaart($s) ?></ul>
+            <summary>Klaar: <?= count($alle['klaar']) ?></summary>
+            <form method="post" class="ophalen"><?= csrf() ?><input type="hidden" name="actie" value="wissen"><button class="knop rood" data-zeker="Alle scans die klaar zijn definitief wissen? De recepten blijven op de site.">Deze scans wissen</button></form>
+            <ul class="scans"><?php foreach ($alle['klaar'] as $s) $kaart($s) ?></ul>
         </details>
     <?php endif ?>
 </div>

@@ -23,6 +23,8 @@ bereiding:
   - "Room alleen met spatel \"invouwen\" (voorzichtig mengen)"
 benodigdheden:
   - "spatel"
+scan:
+  - 3
 ---
 ## Tip
 

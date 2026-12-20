@@ -22,6 +22,8 @@ bereiding:
   - "Schep het kruim eruit en houd de schil heel."
   - "Stamp het kruim met de boter, crème fraîche, kaas en bieslook tot puree. Maak op smaak met peper en zout en roer het ei erdoor."
   - "Schep de puree terug in de schillen en bak de aardappelen nog 15 minuten, tot ze goudbruin zijn."
+scan:
+  - 1
 ---
 ## Tip
 

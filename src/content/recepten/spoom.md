@@ -18,6 +18,8 @@ bereiding:
 benodigdheden:
   - "mixer"
   - "hoge glazen"
+scan:
+  - 4
 ---
 ## Tip
 

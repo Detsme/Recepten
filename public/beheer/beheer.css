@@ -579,8 +579,34 @@ input::-ms-reveal {
 .blad-erbij span {
   font-size: 1.5rem;
 }
-#scans details form {
+.stappen {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+.stappen li {
   flex: 1;
+  padding: 5px 4px;
+  text-align: center;
+  border-radius: 6px;
+  background: #f0f0ed;
+  color: #62625c;
+}
+.stappen .af {
+  background: #e1f0e4;
+  color: #24582f;
+  font-weight: 600;
+}
+.opsite {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.opsite a {
+  padding: 8px 0;
 }
 .knippen {
   width: 100%;

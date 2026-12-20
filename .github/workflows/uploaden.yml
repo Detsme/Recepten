@@ -84,6 +84,11 @@ jobs:
           local-dir: ./dist/
           server-dir: ${{ vars.FTP_DIR || './' }}
 
+      # Moves finished scans on in the beheer panel and sends the notification. Never fails the run.
+      - name: Scans bijwerken
+        if: steps.upload.outcome == 'success'
+        run: curl -fsS -m 30 --retry 2 -X POST https://www.detsme.nl/api/gereed.php || echo "::warning::De scans zijn niet bijgewerkt; dat gebeurt nu bij het openen van Scannen in het beheer."
+
       - name: Uitkomst
         id: uitkomst
         env:

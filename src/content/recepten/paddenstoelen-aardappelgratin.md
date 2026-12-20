@@ -28,4 +28,6 @@ bereiding:
   - "Bestrooi met peper en zout, schenk de slagroom erover en dek de schaaltjes af met aluminiumfolie."
   - "Bak de gratins ongeveer 50 minuten in het midden van de oven. Haal halverwege de folie eraf."
   - "Druppel vlak voor het serveren de truffelolie erover."
+scan:
+  - 1
 ---

@@ -45,6 +45,8 @@ bereiding:
   - "Meng de laatste 1 dl lauwe melk met 50 g suiker en 2 el van de bewaarde rum. Sprenkel dit meteen na het bakken over de fiadoe en strijk het uit."
   - "Zet de oven uit en laat hem met de deur open wat afkoelen. Wikkel de fiadoe in aluminiumfolie en een badlaken en laat hem in de lauwe oven langzaam verder afkoelen."
   - "Sprenkel de rest van de rum erover als de fiadoe helemaal is afgekoeld."
+scan:
+  - 6
 ---
 ## Tip
 

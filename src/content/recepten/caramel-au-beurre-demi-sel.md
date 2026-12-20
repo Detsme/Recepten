@@ -22,6 +22,8 @@ bereiding:
   - "Bewaar tot gebruik"
 benodigdheden:
   - "pan met dikke bodem"
+scan:
+  - 5
 ---
 ## Tip
 

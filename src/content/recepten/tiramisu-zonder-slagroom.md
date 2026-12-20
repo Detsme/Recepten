@@ -37,6 +37,8 @@ bereiding:
   - "Laat eerst goed afkoelen en schep met een lepel de eilandjes over de Tiramisu heen voordat je alles in de koelkast zet om op te stijven."
 benodigdheden:
   - "wijde schaal met platte bodem"
+scan:
+  - 2
 ---
 ## Tip
 

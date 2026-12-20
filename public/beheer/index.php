@@ -151,7 +151,7 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=10">
+<link rel="stylesheet" href="/beheer/beheer.css?v=11">
 <?php if ($p === 'scannen'): ?><script src="/beheer/scan.js?v=1" defer></script><?php endif ?>
 <script src="/beheer/beheer.js?v=8" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
@@ -727,7 +727,7 @@ if ($p === 'account') {
     <?php if ($pushsleutel !== ''): ?>
     <div class="kaart" id="push" data-sleutel="<?= h($pushsleutel) ?>">
         <h2>🔔 Meldingen</h2>
-        <p class="meta">Krijg bericht bij een nieuwe vraag, een ingestuurd recept of klaarstaande scans. Zet het per apparaat aan.</p>
+        <p class="meta">Krijg bericht bij een nieuwe vraag, een ingestuurd recept, klaarstaande scans en gescande recepten die op de site staan. Zet het per apparaat aan.</p>
         <p id="pushstand" role="status"></p>
         <button type="button" class="knop" id="pushknop" hidden>Meldingen aanzetten op dit apparaat</button>
         <?php if ($meldingen): ?>

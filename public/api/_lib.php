@@ -105,9 +105,13 @@ function db(): PDO
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             door TEXT NOT NULL,
             notitie TEXT NOT NULL DEFAULT '',
-            status TEXT NOT NULL DEFAULT 'nieuw',      -- nieuw | opgehaald
+            status TEXT NOT NULL DEFAULT 'nieuw',      -- nieuw | opgehaald | klaar
             gemaakt TEXT NOT NULL,
             opgehaald TEXT
+        );
+        CREATE TABLE IF NOT EXISTS scans_klaar (       -- scans that were finished once, so nobody is told twice
+            scan INTEGER PRIMARY KEY,
+            moment TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS pushapparaten (     -- devices that receive notifications
             id INTEGER PRIMARY KEY AUTOINCREMENT,

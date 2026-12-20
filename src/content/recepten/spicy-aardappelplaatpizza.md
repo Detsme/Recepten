@@ -22,6 +22,8 @@ bereiding:
   - "Leg het pizzadeeg op een bakplaat met bakpapier en verdeel de aardappelplakjes erover."
   - "Besprenkel met de olijfolie en strooi de tijm, chilivlokken naar smaak en het zeezout erover."
   - "Bak de pizza in het midden van de oven in ongeveer 20 minuten goudbruin."
+scan:
+  - 1
 ---
 ## Tip
 

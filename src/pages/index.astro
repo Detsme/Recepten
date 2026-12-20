@@ -104,18 +104,25 @@ const secties = categorieen
 </Layout>
 
 <script>
+  import { zoek } from '../scripts/zoeken';
+
   const q = new URLSearchParams(location.search).get('q')?.trim() ?? '';
   if (q) {
-    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const woorden = norm(q).split(/\s+/).filter(Boolean);
     const sectie = document.getElementById('resultaten')!;
-    let n = 0;
-    sectie.querySelectorAll<HTMLElement>('.card').forEach((k) => {
-      const ok = woorden.every((w) => (k.dataset.zoek ?? '').includes(w));
-      k.hidden = !ok;
-      if (ok) n++;
-    });
-    document.getElementById('resultaat-kop')!.textContent = `${n} ${n === 1 ? 'recept' : 'recepten'} met “${q}”`;
+    const kaarten = [...sectie.querySelectorAll<HTMLElement>('.card')].map((kaart) => ({
+      kaart,
+      titel: kaart.dataset.titel ?? '',
+      tekst: kaart.dataset.zoek ?? '',
+    }));
+    const { gevonden, ongeveer } = zoek(q, kaarten);
+    const n = gevonden.length;
+    kaarten.forEach((k) => (k.kaart.hidden = true));
+    for (const { kaart } of gevonden) {
+      kaart.hidden = false;
+      kaart.parentElement!.append(kaart); // best results first
+    }
+    document.getElementById('resultaat-kop')!.textContent =
+      ongeveer && n ? `Niks met “${q}”. Bedoel je misschien:` : `${n} ${n === 1 ? 'recept' : 'recepten'} met “${q}”`;
     document.getElementById('leeg')!.hidden = n > 0;
     document.getElementById('startpagina')!.hidden = true;
     sectie.hidden = false;

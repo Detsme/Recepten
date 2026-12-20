@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { catInfo } from '../lib/categorie';
+import { zoektekst } from '../lib/zoektekst';
+import { norm } from '../scripts/zoeken';
 
 interface Props {
   recept: CollectionEntry<'recepten'>;
@@ -8,14 +10,9 @@ interface Props {
 const { recept } = Astro.props;
 const d = recept.data;
 
-const zoektekst = [d.titel, d.categorie, ...d.ingredienten]
-  .join(' ')
-  .normalize('NFD')
-  .replace(/[̀-ͯ]/g, '')
-  .toLowerCase();
 ---
 
-<article class="card" data-id={recept.id} data-cat={d.categorie} data-zoek={zoektekst}>
+<article class="card" data-id={recept.id} data-cat={d.categorie} data-titel={norm(d.titel)} data-zoek={zoektekst(recept)}>
   <a href={`/recept/${recept.id}/`} class="card-link">
     <div class="thumb">
       {

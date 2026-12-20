@@ -173,6 +173,32 @@ function werkvoorraad(): array
     ];
 }
 
+/** Published recipes made from this scan: id => title. */
+function scan_recepten(int $scan): array
+{
+    return array_column(array_filter(recepten(), fn($r) => in_array($scan, $r['scans'] ?? [], true)), 'titel', 'id');
+}
+
+/** Downloaded scans whose recipe is on the site are finished; one notification for all of them. */
+function scans_bijwerken(): void
+{
+    $titels = [];
+    // A scan that was finished before and got an extra page is left to the editor.
+    $open = "SELECT id FROM scans WHERE status = 'opgehaald' AND id NOT IN (SELECT scan FROM scans_klaar)";
+    foreach (db()->query($open)->fetchAll() as $s) {
+        $r = scan_recepten((int) $s['id']);
+        if (!$r) continue;
+        $q = db()->prepare('INSERT OR IGNORE INTO scans_klaar (scan, moment) VALUES (?, ?)');
+        $q->execute([$s['id'], nu()]);
+        if ($q->rowCount() !== 1) continue; // another request was first
+        db()->prepare("UPDATE scans SET status = 'klaar' WHERE id = ?")->execute([$s['id']]);
+        $titels += $r;
+    }
+    $n = count($titels);
+    if ($n === 1) push_melding(reset($titels) . ' staat op de site', 'Het recept van je scan is klaar.', 'scannen');
+    elseif ($n) push_melding("$n gescande recepten staan op de site", implode(', ', $titels), 'scannen');
+}
+
 /** Notifies all editors, after the answer to the visitor has gone out. Never causes an error there. */
 function push_melding(string $titel, string $tekst, string $pagina, string $behalve = ''): void
 {

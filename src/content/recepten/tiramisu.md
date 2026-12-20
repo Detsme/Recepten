@@ -32,4 +32,6 @@ bereiding:
   - "Hiervoor doe je de boter in een koekenpan. Als dit gesmolten is de appelpartjes erbij en goed door laten bakken. Flinke scheut Calvados erbij en de kaneel toevoegen. Laten sudderen tot het een appelcompote is. Laat eerst goed afkoelen en schep met een lepel de eilandjes over de Tiramisu heen voordat je alles in de koelkast zet om op te stijven."
 benodigdheden:
   - "wijde schaal met platte bodem"
+scan:
+  - 2
 ---

@@ -42,6 +42,8 @@ const recepten = defineCollection({
     bron: z.string().optional(),
     ingestuurd_door: z.string().optional(),
     tip_steven: z.string().optional(),
+    // Numbers of the scans in the beheer panel that this recipe was made from.
+    scan: z.array(z.number().int().positive()).default([]),
     ingredienten: z.array(z.string()).default([]),
     benodigdheden: z.array(z.string()).default([]),
     bereiding: z.array(z.string()).default([]),
