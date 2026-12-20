@@ -9,7 +9,7 @@ personen: 8
 ingredienten:
   - "4 eiwitten"
   - "200 gram suiker"
-  - "500 milliliter champagne (of méthode champenoise)"
+  - "1/2 fles champagne of méthode champenoise"
   - "250 gram sorbetijs"
 bereiding:
   - "Met mixer eiwitten stijfkloppen en suiker langzaam toevoegen."

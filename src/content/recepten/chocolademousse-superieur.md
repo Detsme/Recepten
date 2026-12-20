@@ -13,7 +13,8 @@ ingredienten:
   - "400 gram chocola"
   - "1 liter slagroom"
   - "1 eetlepel suiker"
-  - "25 centiliter rum"
+  - "25 milliliter rum"
+  - "25 milliliter cognac of vieux"
 bereiding:
   - "Klop slagroom stevig en zet koel weg"
   - "Klop eieren met suiker en drank zeer luchtig"

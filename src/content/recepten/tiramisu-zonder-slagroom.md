@@ -3,7 +3,7 @@ titel: "Tiramisu zonder slagroom"
 categorie: "Nagerecht"
 keuken: "Italiaans"
 zwaarte: "Gemiddeld"
-personen: 6
+personen: 4
 foto: "/fotos/tiramisu-zonder-slagroom.jpg"
 foto_maker: "Sharon Chen from Austin, United States"
 foto_licentie: "CC BY 2.0"
@@ -18,6 +18,7 @@ ingredienten:
   - "4 eiwitten"
   - "10 gram suiker"
   - "150 gram lange vingers of dunne plakken cake"
+  - "1 eetlepel cacaopoeder"
 bereiding:
   - "Klop de eidooiers met 40 gr suiker tot een dikke witte crème."
   - "Roer er 500 g mascarpone, 3 el advocaat en 2 el rum door."
@@ -26,6 +27,7 @@ bereiding:
   - "Dompel de lange vingers (of de cake) heel even in de koffie en leg ze naast elkaar over de crème."
   - "Giet de rest van de crème erover."
   - "Laat de tiramisu goed opstijven (minstens twee uur) in de koelkast."
+  - "Zeef vlak voor het serveren de cacao erover."
   - "Kijk even bij tips voor een uitgebreide versie."
   - "Als je wilt kan je de Tiramisu serveren met \"eilandjes\" van appel. Dat maakt het extra lekker en feestelijk."
   - "Hiervoor doe je de boter in een koekenpan."
