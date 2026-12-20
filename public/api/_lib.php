@@ -109,6 +109,15 @@ function db(): PDO
             gemaakt TEXT NOT NULL,
             opgehaald TEXT
         );
+        CREATE TABLE IF NOT EXISTS pushapparaten (     -- devices that receive notifications
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            gebruiker INTEGER NOT NULL,
+            adres TEXT NOT NULL UNIQUE,
+            p256dh TEXT NOT NULL,
+            auth TEXT NOT NULL,
+            omschrijving TEXT NOT NULL,
+            fout TEXT NOT NULL DEFAULT ''
+        );
         CREATE TABLE IF NOT EXISTS telling (           -- visitor totals, nothing about the visitor
             dag TEXT NOT NULL,                         -- date in the Netherlands
             pad TEXT NOT NULL,
@@ -300,9 +309,11 @@ function site_url(): string
     return 'https://' . $host;
 }
 
-/** Short e-mail to the editors, if an address is configured. Never blocks the visitor. */
-function meld(string $onderwerp, string $tekst): void
+/** Tells the editors: notification on their devices, and an e-mail if an address is configured. */
+function meld(string $onderwerp, string $tekst, string $pagina): void
 {
+    require_once __DIR__ . '/_push.php';
+    push_melding($onderwerp, $tekst, $pagina);
     $aan = config()['melding_email'];
     if (!$aan || !function_exists('mail')) return;
     $host = preg_replace('/^www\./', '', parse_url(site_url(), PHP_URL_HOST) ?: 'detsme.nl');

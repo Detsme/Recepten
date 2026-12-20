@@ -3,6 +3,7 @@
 // Mobile first; one file, pages chosen with ?p=.
 declare(strict_types=1);
 require dirname(__DIR__) . '/api/_lib.php';
+require dirname(__DIR__) . '/api/_push.php';
 
 // ---- Session -------------------------------------------------------------------------------
 // Ends when the browser closes or after 12 idle hours, unless the device is trusted (see below).
@@ -34,8 +35,11 @@ function h(?string $s): string
 }
 function csrf(): string
 {
-    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
-    return '<input type="hidden" name="csrf" value="' . $_SESSION['csrf'] . '">';
+    return '<input type="hidden" name="csrf" value="' . csrf_code() . '">';
+}
+function csrf_code(): string
+{
+    return $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
 }
 function naar(string $url, string $melding = ''): void
 {
@@ -147,11 +151,12 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=8">
-<script src="/beheer/beheer.js?v=5" defer></script>
+<link rel="stylesheet" href="/beheer/beheer.css?v=10">
+<?php if ($p === 'scannen'): ?><script src="/beheer/scan.js?v=1" defer></script><?php endif ?>
+<script src="/beheer/beheer.js?v=7" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
-<body<?= $wie ? ' class="met-balk"' : '' ?>>
+<body<?= $wie ? ' class="met-balk" data-csrf="' . h(csrf_code()) . '" data-werk="' . ($open + $nieuw) . '"' : '' ?>>
 <div class="boven">
 <header class="kop"><a href="/beheer/" class="merk">Recepten beheer</a><?php if ($wie): ?><a href="?p=account" class="wie">👤 <?= h($wie['weergave']) ?></a><?php endif ?></header>
 <?php if ($wie) tabs($p, $open, $nieuw); ?>
@@ -235,6 +240,7 @@ if (!$heeftGebruikers) {
 // ---- Log in / out -------------------------------------------------------------------------
 $wie = gebruiker();
 if ($p === 'uit' && $post) {
+    if (!empty($_SESSION['push'])) db()->prepare('DELETE FROM pushapparaten WHERE id = ?')->execute([$_SESSION['push']]);
     if (!empty($_SESSION['apparaat'])) db()->prepare('DELETE FROM apparaten WHERE id = ?')->execute([$_SESSION['apparaat']]);
     apparaat_cookie('', 1);
     $_SESSION = [];
@@ -638,6 +644,25 @@ if ($p === 'cijfers') {
 if ($p === 'account') {
     if ($post) {
         $actie = $_POST['actie'] ?? '';
+        if ($actie === 'push_aan') {
+            try {
+                $_SESSION['push'] = push_aanmelden((int) $wie['id'], $f('adres', 2000), $f('p256dh', 200), $f('auth', 60), apparaatnaam());
+                json_uit(['ok' => true]);
+            } catch (Throwable $e) {
+                json_uit(['ok' => false, 'fout' => $e->getMessage()], 422);
+            }
+        }
+        if ($actie === 'push_uit') {
+            db()->prepare('DELETE FROM pushapparaten WHERE gebruiker = ? AND (id = ? OR adres = ?)')->execute([$wie['id'], (int) ($_POST['id'] ?? 0), $f('adres', 2000)]);
+            if (isset($_POST['adres'])) json_uit(['ok' => true]);
+            naar('?p=account', 'Dat apparaat krijgt geen meldingen meer.');
+        }
+        if ($actie === 'push_test') {
+            $q = db()->prepare('SELECT * FROM pushapparaten WHERE gebruiker = ?');
+            $q->execute([$wie['id']]);
+            [$goed, $mis] = push_verstuur($q->fetchAll(), ['titel' => 'Het werkt!', 'tekst' => 'Zo zie je dat er iets klaarstaat in Recepten beheer.', 'pagina' => 'account']);
+            naar('?p=account', $goed ? 'De proefmelding is verstuurd.' . ($mis ? ' Bij een ander apparaat lukte het niet.' : '') : 'De proefmelding kon niet worden verstuurd.');
+        }
         if ($actie === 'wachtwoord') {
             $q = db()->prepare('SELECT hash FROM gebruikers WHERE id = ?');
             $q->execute([$wie['id']]);
@@ -679,11 +704,39 @@ if ($p === 'account') {
             if ($id === (int) $wie['id']) naar('?p=account', 'Je kunt jezelf niet verwijderen.');
             db()->prepare('DELETE FROM gebruikers WHERE id = ?')->execute([$id]);
             db()->prepare('DELETE FROM apparaten WHERE gebruiker = ?')->execute([$id]);
+            db()->prepare('DELETE FROM pushapparaten WHERE gebruiker = ?')->execute([$id]);
             naar('?p=account', 'Het account is verwijderd.');
         }
     }
     $gebruikers = db()->query('SELECT id, naam, weergave FROM gebruikers ORDER BY naam')->fetchAll();
+    $q = db()->prepare('SELECT id, omschrijving, fout FROM pushapparaten WHERE gebruiker = ? ORDER BY id');
+    $q->execute([$wie['id']]);
+    $meldingen = $q->fetchAll();
+    try {
+        $pushsleutel = push_sleutel()[1];
+    } catch (Throwable $e) {
+        error_log('[detsme push] ' . $e->getMessage());
+        $pushsleutel = '';
+    }
     kop('Account', $wie); ?>
+    <?php if ($pushsleutel !== ''): ?>
+    <div class="kaart" id="push" data-sleutel="<?= h($pushsleutel) ?>">
+        <h2>🔔 Meldingen</h2>
+        <p class="meta">Krijg bericht bij een nieuwe vraag, een ingestuurd recept of klaarstaande scans. Zet het per apparaat aan.</p>
+        <p id="pushstand" role="status"></p>
+        <button type="button" class="knop" id="pushknop" hidden>Meldingen aanzetten op dit apparaat</button>
+        <?php if ($meldingen): ?>
+            <ul class="gebruikers">
+                <?php foreach ($meldingen as $a): ?>
+                    <li><span><?= h($a['omschrijving']) ?><?= $a['fout'] !== '' ? ' <small>' . h($a['fout']) . '</small>' : '' ?></span>
+                        <form method="post"<?= (int) $a['id'] === ($_SESSION['push'] ?? 0) ? ' data-dit' : '' ?>><?= csrf() ?><input type="hidden" name="actie" value="push_uit"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="link">uitzetten</button></form>
+                    </li>
+                <?php endforeach ?>
+            </ul>
+            <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="push_test"><button class="knop licht">Stuur een proefmelding</button></form>
+        <?php endif ?>
+    </div>
+    <?php endif ?>
     <form method="post" class="kaart">
         <?= csrf() ?><input type="hidden" name="actie" value="weergave">
         <label>Naam bij je antwoorden<input name="weergave" value="<?= h($wie['weergave']) ?>"></label>

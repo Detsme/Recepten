@@ -96,6 +96,7 @@ if ($post) {
         }
         if ($scan && !$bestaat()) json_uit(['ok' => false, 'fout' => 'Deze scan is intussen verwijderd.'], 410);
         $nieuw = !$scan;
+        $eerste = $nieuw && werkvoorraad()['scans'] === 0;
         if ($nieuw) {
             if (aantal('SELECT COUNT(*) FROM scans') >= MAX_SCANS) json_uit(['ok' => false, 'fout' => 'De opslag is vol. Wis eerst de opgehaalde scans.'], 409);
             db()->prepare('INSERT INTO scans (door, gemaakt) VALUES (?, ?)')->execute([$wie['weergave'], nu()]);
@@ -110,6 +111,8 @@ if ($post) {
         }
         // A page added later must be downloaded again with the rest.
         db()->prepare("UPDATE scans SET status = 'nieuw', opgehaald = NULL WHERE id = ?")->execute([$scan]);
+        // One notification for a whole pile of scans, and not on the phone that makes them.
+        if ($eerste) push_melding('Er staan scans klaar', 'Gemaakt door ' . $wie['weergave'] . '. Haal ze op je computer op.', 'scannen', $f('push', 2000));
         json_uit(['ok' => true, 'scan' => $scan]);
     }
     if ($actie === 'notitie') {

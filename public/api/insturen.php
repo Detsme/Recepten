@@ -70,7 +70,7 @@ try {
     }
     db()->commit();
 
-    meld(($soort === 'variant' ? 'Nieuwe variant' : 'Nieuw recept') . " ingestuurd: $titel", "Ingestuurd door $naam.");
+    meld(($soort === 'variant' ? 'Nieuwe variant' : 'Nieuw recept') . " ingestuurd: $titel", "Ingestuurd door $naam.", 'inzendingen');
     json_uit(['ok' => true]);
 } catch (Throwable $e) {
     error_log('[detsme insturen] ' . $e->getMessage());

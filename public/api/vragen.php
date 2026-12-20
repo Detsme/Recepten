@@ -47,7 +47,7 @@ try {
         ->execute([$recept, $naam, $vraag, nu()]);
 
     $over = $recept ? 'over ' . recepten()[$recept]['titel'] : 'algemeen';
-    meld("Nieuwe vraag van $naam ($over)", $vraag);
+    meld("Nieuwe vraag van $naam ($over)", $vraag, 'vragen');
     json_uit(['ok' => true]);
 } catch (Throwable $e) {
     error_log('[detsme vragen] ' . $e->getMessage());

@@ -60,7 +60,73 @@ document.querySelectorAll('input[type=password]').forEach((veld) => {
   veld.form?.addEventListener('submit', () => zet(false));
 });
 
-// Scanning: every photo is made smaller and sent at once; a failed one stays in the queue.
+// Notifications: switched on per device under Account. On an iPhone only from the home screen icon.
+const pushNaar = async (velden) => {
+  const data = new FormData();
+  data.append('csrf', document.body.dataset.csrf);
+  for (const [naam, waarde] of Object.entries(velden)) data.append(naam, waarde);
+  const uit = await (await fetch('?p=account', { method: 'POST', body: data })).json();
+  if (!uit.ok) throw new Error(uit.fout);
+};
+const pushDoorgeven = (abo) => {
+  const { endpoint, keys } = abo.toJSON();
+  return pushNaar({ actie: 'push_aan', adres: endpoint, p256dh: keys.p256dh, auth: keys.auth });
+};
+const pushKan = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let pushAdres = '';
+(async () => {
+  if (!document.body.dataset.csrf) return;
+  const werk = Number(document.body.dataset.werk);
+  if ('setAppBadge' in navigator) (werk ? navigator.setAppBadge(werk) : navigator.clearAppBadge()).catch(() => {});
+  const vak = document.getElementById('push');
+  const knop = document.getElementById('pushknop');
+  const stand = document.getElementById('pushstand');
+  const zeg = (tekst) => vak && (stand.textContent = tekst);
+  if (!pushKan) {
+    const iphone = /iPhone|iPad/.test(navigator.userAgent);
+    zeg(iphone ? 'Op de iPhone werkt dit alleen via het icoon op je beginscherm. Tik in Safari op Delen → Zet op beginscherm, open het beheer daarmee en kom hier terug.' : 'Deze browser kan geen meldingen ontvangen.');
+    return;
+  }
+  const reg = await navigator.serviceWorker.register('/beheer/sw.js', { scope: '/beheer/' });
+  const abo = await reg.pushManager.getSubscription();
+  if (abo && Notification.permission === 'granted') {
+    pushAdres = abo.endpoint;
+    // Once per session, so that the device belongs to whoever is logged in.
+    if (!sessionStorage.getItem('push')) {
+      await pushDoorgeven(abo);
+      sessionStorage.setItem('push', '1');
+    }
+    zeg('Meldingen staan aan op dit apparaat.');
+    // Also tell the browser, otherwise it would sign up again by itself.
+    document.querySelector('form[data-dit]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await abo.unsubscribe().catch(() => {});
+      sessionStorage.removeItem('push');
+      e.target.submit();
+    });
+  } else if (Notification.permission === 'denied') {
+    zeg('Meldingen zijn op dit apparaat geblokkeerd. Zet ze aan bij de instellingen van je telefoon of browser.');
+  } else if (vak) {
+    knop.hidden = false;
+  }
+  knop?.addEventListener('click', async () => {
+    knop.disabled = true;
+    try {
+      if ((await Notification.requestPermission()) !== 'granted') throw new Error('Je hebt geen toestemming gegeven voor meldingen.');
+      await navigator.serviceWorker.ready;
+      const tekst = atob(vak.dataset.sleutel.replace(/-/g, '+').replace(/_/g, '/'));
+      const nieuw = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(tekst, (c) => c.charCodeAt(0)) });
+      await pushDoorgeven(nieuw);
+      sessionStorage.setItem('push', '1');
+      location.reload();
+    } catch (e) {
+      zeg(e.message);
+      knop.disabled = false;
+    }
+  });
+})().catch(() => {});
+
+// Scanning: every photo becomes a scan (scan.js) and is sent at once; a failed one stays in the queue.
 const scanvak = document.querySelector('.scanknoppen');
 if (scanvak) {
   const stand = document.getElementById('scanstand');
@@ -91,26 +157,14 @@ if (scanvak) {
     if (!uit.ok) throw Object.assign(new Error(uit.fout), { overslaan: antwoord.status < 500 });
     return uit;
   };
-  // Large enough to read small print, about 1 MB.
-  const verklein = async (bestand) => {
-    let beeld;
-    try {
-      beeld = await createImageBitmap(bestand);
-    } catch {
-      throw Object.assign(new Error('Deze foto kan niet worden geopend. Kies een andere.'), { overslaan: true });
-    }
-    const schaal = Math.min(1, 2200 / Math.max(beeld.width, beeld.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(beeld.width * schaal);
-    canvas.height = Math.round(beeld.height * schaal);
-    canvas.getContext('2d').drawImage(beeld, 0, 0, canvas.width, canvas.height);
-    beeld.close();
+  const openen = (fout) => Object.assign(new Error(fout), { overslaan: true });
+  const alsJpeg = async (canvas) => {
     for (const kwaliteit of [0.82, 0.65, 0.45]) {
       const klein = await new Promise((klaar) => canvas.toBlob(klaar, 'image/jpeg', kwaliteit));
       // Many servers accept files up to 2 MB.
       if (klein && klein.size < 1.8e6) return klein;
     }
-    throw Object.assign(new Error('Deze foto is te groot.'), { overslaan: true });
+    throw openen('Deze foto is te groot.');
   };
   const ververs = async () => {
     const html = await (await fetch('?p=scannen')).text();
@@ -126,7 +180,7 @@ if (scanvak) {
       meld(rij.length === 1 ? 'Foto bewaren…' : `Foto's bewaren, nog ${rij.length}…`);
       const { bestand, groep } = rij[0];
       try {
-        const uit = await stuur({ actie: 'foto', scan: groep.scan, foto: await verklein(bestand) });
+        const uit = await stuur({ actie: 'foto', scan: groep.scan, push: pushAdres, foto: bestand });
         groep.scan = uit.scan;
         rij.shift();
       } catch (e) {
@@ -140,13 +194,30 @@ if (scanvak) {
     opnieuw.hidden = !rij.length;
     meld(fout || 'Bewaard ✓', !!fout);
   };
+  // One photo at a time on the screen; saving goes on behind it.
+  let aanDeBeurt = Promise.resolve();
+  const neem = (bestanden, groep) => {
+    bestanden.forEach((bestand, i) => {
+      aanDeBeurt = aanDeBeurt
+        .then(async () => {
+          let scan;
+          try {
+            scan = await Scan.knip(bestand, bestanden.length > 1 ? `Foto ${i + 1} van ${bestanden.length}. ` : '');
+          } catch {
+            throw openen('Deze foto kan niet worden geopend. Kies een andere.');
+          }
+          if (!scan) return;
+          rij.push({ bestand: await alsJpeg(scan), groep });
+          verwerk();
+        })
+        .catch((e) => meld(e.message, true));
+    });
+  };
   document.addEventListener('change', (e) => {
     const veld = e.target;
     if (veld.dataset.scan !== undefined) {
-      const groep = { scan: veld.dataset.scan };
-      for (const bestand of veld.files) rij.push({ bestand, groep });
+      neem([...veld.files], { scan: veld.dataset.scan });
       veld.value = '';
-      if (rij.length) verwerk();
     } else if (veld.dataset.notitie) {
       stuur({ actie: 'notitie', scan: veld.dataset.notitie, notitie: veld.value }).then(
         () => meld('Notitie bewaard ✓'),
