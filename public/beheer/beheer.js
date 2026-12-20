@@ -205,20 +205,27 @@ if (scanvak) {
     bezig = true;
     opnieuw.hidden = true;
     let fout = '';
-    while (rij.length) {
-      meld(rij.length === 1 ? 'Foto bewaren…' : `Foto's bewaren, nog ${rij.length}…`);
-      const { bestand, groep } = rij[0];
-      try {
-        const uit = await stuur({ actie: 'foto', scan: groep.scan, push: pushAdres, foto: bestand });
-        groep.scan = uit.scan;
-        rij.shift();
-      } catch (e) {
-        fout = e.message;
-        if (!e.overslaan) break;
-        rij.shift();
+    const verstuur = async () => {
+      while (rij.length) {
+        meld(rij.length === 1 ? 'Foto bewaren…' : `Foto's bewaren, nog ${rij.length}…`);
+        const { bestand, groep } = rij[0];
+        try {
+          const uit = await stuur({ actie: 'foto', scan: groep.scan, push: pushAdres, foto: bestand });
+          groep.scan = uit.scan;
+          rij.shift();
+        } catch (e) {
+          fout = e.message;
+          if (!e.overslaan) return false;
+          rij.shift();
+        }
       }
+      return true;
+    };
+    // A next page may arrive while the list is being refreshed.
+    while (await verstuur()) {
+      await ververs().catch(() => {});
+      if (!rij.length) break;
     }
-    await ververs().catch(() => {});
     bezig = false;
     opnieuw.hidden = !rij.length;
     meld(fout || 'Bewaard ✓', !!fout);
@@ -242,6 +249,29 @@ if (scanvak) {
         .catch((e) => meld(e.message, true));
     });
   };
+  // On a phone the buttons open our own scanner; without it the ordinary camera still works.
+  let eigenCamera = Scan.kanCamera();
+  document.addEventListener('click', async (e) => {
+    const veld = e.target.closest?.('input[capture]');
+    if (!veld || !eigenCamera) return;
+    e.preventDefault();
+    if (document.querySelector('dialog.camera')) return;
+    const groep = { scan: veld.dataset.scan };
+    meld('');
+    try {
+      await Scan.camera(async (scan) => {
+        rij.push({ bestand: await alsJpeg(scan), groep });
+        verwerk();
+      });
+    } catch (fout) {
+      eigenCamera = false;
+      meld(
+        (fout.name === 'NotAllowedError' ? 'De scanner mag de camera niet gebruiken; dat kun je aanzetten bij de instellingen van je browser.' : 'De scanner kan de camera niet openen.') +
+          ' Tik nog eens op de knop voor de gewone camera van je telefoon.',
+        true,
+      );
+    }
+  });
   document.addEventListener('change', (e) => {
     const veld = e.target;
     if (veld.dataset.scan !== undefined) {

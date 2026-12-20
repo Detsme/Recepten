@@ -207,7 +207,7 @@ kop('Recept scannen', $wie); ?>
         </form>
         <ul class="scans"><?php foreach ($alle['nieuw'] as $s) $kaart($s) ?></ul>
     <?php else: ?>
-        <p class="leeg">Leg de bladzijde plat bij goed licht en houd je telefoon er recht boven. Elke foto wordt meteen bewaard.</p>
+        <p class="leeg">Leg de bladzijde plat op een donkere ondergrond en houd je telefoon er recht boven. De foto gaat vanzelf zodra het hele blad in beeld is.</p>
     <?php endif ?>
     <?php if ($alle['opgehaald']): ?>
         <h2>Opgehaald, recept volgt: <?= count($alle['opgehaald']) ?></h2>

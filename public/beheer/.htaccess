@@ -2,5 +2,6 @@
 DirectoryIndex index.php
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=()"
   Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>

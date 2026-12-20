@@ -1,137 +1,269 @@
 // Turns a photo of a page into a scan: finds the page, straightens it and evens out shadows.
 // Everything happens on the device. Works on { data, w, h } with RGBA pixels.
 const Scan = (() => {
-  /** Corners of the page (top left, top right, bottom right, bottom left; 0..1), or null if unsure. */
-  function zoekBlad({ data: bron, w, h }) {
+  // ---- Finding the page (same method as the receipt scanner in AmniApp) ----
+
+  // Wipes out text: first the lightest nearby, then the darkest of that. Thin dark things go, edges stay.
+  function wipe(a, w, h, rad) {
+    const t = new Float32Array(a.length);
+    for (const sign of [1, -1]) {
+      for (const [n, m, sn, sm, from, to] of [[w, h, 1, w, a, t], [h, w, w, 1, t, a]]) {
+        for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+          let v = -1e9;
+          const b = Math.min(n - 1, i + rad);
+          for (let k = Math.max(0, i - rad); k <= b; k++) { const z = sign * from[j * sm + k * sn]; if (z > v) v = z; }
+          to[j * sm + i * sn] = sign * v;
+        }
+      }
+    }
+  }
+
+  // Edges per colour; the strongest one counts (white paper on light wood differs mostly in blue).
+  function gradients(px, w, h) {
     const n = w * h;
-    const licht = new Float32Array(n);
-    const kleur = new Float32Array(n); // how far from grey
-    const tel = new Uint32Array(256);
-    const helder = (d, i) => 0.3 * d[4 * i] + 0.59 * d[4 * i + 1] + 0.11 * d[4 * i + 2];
-    for (let i = 0; i < n; i++) tel[helder(bron, i) | 0]++;
-    let top = 255;
-    for (let rest = n * 0.05; top > 60 && (rest -= tel[top]) > 0; ) top--;
-    // Dark photos are made brighter first, so that the limits below fit every photo.
-    const data = new Float32Array(4 * n);
-    for (let i = 0; i < 4 * n; i++) data[i] = Math.min(255, (bron[i] * 230) / top);
-    for (let i = 0; i < n; i++) {
-      licht[i] = helder(data, i);
-      kleur[i] = Math.max(data[4 * i], data[4 * i + 1], data[4 * i + 2]) - Math.min(data[4 * i], data[4 * i + 1], data[4 * i + 2]);
-    }
-
-    // Edges: strongest colour difference per pixel, with its direction.
-    const sterk = new Float32Array(n);
-    const hoek = new Float32Array(n);
-    for (let y = 2; y < h - 2; y++) {
-      for (let x = 2; x < w - 2; x++) {
-        const i = y * w + x;
-        for (let k = 0; k < 3; k++) {
-          const p = (dx, dy) => data[4 * (i + dx + dy * w) + k];
-          const gx = p(1, -1) + 2 * p(1, 0) + p(1, 1) - p(-1, -1) - 2 * p(-1, 0) - p(-1, 1);
-          const gy = p(-1, 1) + 2 * p(0, 1) + p(1, 1) - p(-1, -1) - 2 * p(0, -1) - p(1, -1);
-          const m = Math.hypot(gx, gy);
-          if (m > sterk[i]) {
-            sterk[i] = m;
-            hoek[i] = Math.atan2(gy, gx);
-          }
+    const ch = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+    const tmp = new Float32Array(n);
+    for (let c = 0; c < 3; c++) {
+      const a = ch[c];
+      for (let i = 0; i < n; i++) a[i] = px[i * 4 + c];
+      wipe(a, w, h, 4);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          tmp[i] = (a[x ? i - 1 : i] + 2 * a[i] + a[x < w - 1 ? i + 1 : i]) / 4;
+        }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          a[i] = (tmp[y ? i - w : i] + 2 * tmp[i] + tmp[y < h - 1 ? i + w : i]) / 4;
         }
       }
     }
-
-    // Lines (Hough), separately for the standing and the lying sides. Angle = direction of the normal.
-    const R = Math.ceil(Math.hypot(w, h));
-    const lijnen = (midden) => {
-      const graden = Array.from({ length: 61 }, (_, i) => ((midden - 30 + i) * Math.PI) / 180);
-      const cos = graden.map(Math.cos);
-      const sin = graden.map(Math.sin);
-      const stem = graden.map(() => new Float32Array(2 * R + 1));
-      for (let i = 0; i < n; i++) {
-        if (sterk[i] < 40) continue;
-        let g = (hoek[i] * 180) / Math.PI - midden;
-        g = ((((g + 90) % 180) + 180) % 180) - 90;
-        if (Math.abs(g) > 35) continue;
-        const x = i % w;
-        const y = (i / w) | 0;
-        for (let t = Math.max(0, Math.round(g) + 24); t <= Math.min(60, Math.round(g) + 36); t++) {
-          stem[t][Math.round(x * cos[t] + y * sin[t]) + R] += Math.min(sterk[i], 160);
-        }
+    const gx = new Float32Array(n), gy = new Float32Array(n), mag = new Float32Array(n);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      for (let c = 0; c < 3; c++) {
+        const a = ch[c];
+        const dx = (a[i + 1] - a[i - 1]) / 2 + (a[i + 1 - w] - a[i - 1 - w] + a[i + 1 + w] - a[i - 1 + w]) / 4;
+        const dy = (a[i + w] - a[i - w]) / 2 + (a[i + w - 1] - a[i - w - 1] + a[i + w + 1] - a[i - w + 1]) / 4;
+        const m = Math.hypot(dx, dy);
+        if (m > mag[i]) { mag[i] = m; gx[i] = dx; gy[i] = dy; }
       }
-      const uit = [];
-      while (uit.length < 14) {
+    }
+    return { ch, gx, gy, mag };
+  }
+
+  // Straight lines: every edge point votes for the line that fits its direction. x cos + y sin = r
+  function findLines(g, w, h) {
+    const T = 90, diag = Math.ceil(Math.hypot(w, h)), R = diag + 1; // steps of 2 degrees and 2 pixels
+    const acc = new Float32Array(T * R);
+    const cos = new Float32Array(T), sin = new Float32Array(T);
+    for (let t = 0; t < T; t++) { cos[t] = Math.cos(t * Math.PI / T); sin[t] = Math.sin(t * Math.PI / T); }
+    const pts = [];
+    for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+      const i = y * w + x, m = g.mag[i];
+      if (m < 5) continue;
+      // Only the top of the edge
+      const ux = Math.round(g.gx[i] / m), uy = Math.round(g.gy[i] / m), s = uy * w + ux;
+      if (m < g.mag[i + s] || m < g.mag[i - s]) continue;
+      pts.push(x, y, i);
+      const t0 = Math.round(Math.atan2(g.gy[i], g.gx[i]) / Math.PI * T) + 2 * T;
+      const v = Math.min(m, 25);
+      for (let d = -3; d <= 3; d++) {
+        const t = (t0 + d) % T;
+        const r = (x * cos[t] + y * sin[t] + diag) / 2, r0 = Math.floor(r), f = r - r0;
+        acc[t * R + r0] += v * (1 - f);
+        acc[t * R + r0 + 1] += v * f;
+      }
+    }
+    const peaks = [];
+    for (let t = 0; t < T; t++) for (let r = 1; r < R - 1; r++) {
+      const v = acc[t * R + r];
+      if (v < 120) continue;
+      let top = true;
+      for (let dt = -2; dt <= 2 && top; dt++) for (let dr = -2; dr <= 2; dr++) {
+        if (!dt && !dr) continue;
+        let tt = t + dt, rr = r + dr;
+        if (tt < 0) { tt += T; rr = R - 1 - rr; } else if (tt >= T) { tt -= T; rr = R - 1 - rr; }
+        if (rr >= 0 && rr < R && acc[tt * R + rr] > v) { top = false; break; }
+      }
+      if (top) peaks.push({ v, c: cos[t], s: sin[t], d: 2 * r - diag });
+    }
+    peaks.sort((a, b) => b.v - a.v);
+    const ver = [], hor = [];
+    for (const p of peaks) {
+      const set = Math.abs(p.c) > Math.SQRT1_2 ? ver : hor;
+      if (set.length < 14) set.push(fitLine(p, pts, g, 3));
+    }
+    return { ver, hor };
+  }
+
+  // Fits the line through the edge points that are near and have the same direction.
+  function fitLine(l, pts, g, near) {
+    for (let k = 0; k < 2; k++) {
+      let n = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0;
+      for (let j = 0; j < pts.length; j += 3) {
+        const x = pts[j], y = pts[j + 1], i = pts[j + 2];
+        if (Math.abs(x * l.c + y * l.s - l.d) > near) continue;
+        if (Math.abs(g.gx[i] * l.c + g.gy[i] * l.s) < 0.9 * g.mag[i]) continue;
+        const v = Math.min(g.mag[i], 25);
+        n += v; sx += v * x; sy += v * y; xx += v * x * x; yy += v * y * y; xy += v * x * y;
+      }
+      if (n < 60) return l;
+      const mx = sx / n, my = sy / n;
+      const a = Math.atan2(2 * (xy / n - mx * my), xx / n - mx * mx - (yy / n - my * my)) / 2; // direction of the line
+      let c = -Math.sin(a), s = Math.cos(a);
+      if (c * l.c + s * l.s < 0) { c = -c; s = -s; }
+      if (c * l.c + s * l.s < 0.98) return l;
+      l = { v: l.v, c, s, d: mx * c + my * s, edge: l.edge };
+    }
+    return l;
+  }
+
+  function cross(a, b) {
+    const det = a.c * b.s - a.s * b.c;
+    return Math.abs(det) < 0.2 ? null : [(a.d * b.s - b.d * a.s) / det, (a.c * b.d - b.c * a.d) / det];
+  }
+
+  // How well p-q is a real side of the paper: an edge everywhere, and another colour outside than inside.
+  // A line of text fails: above and below it is the same paper.
+  function side(g, w, h, p, q) {
+    const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
+    const nx = -dy / len, ny = dx / len; // inwards (corners go clockwise)
+    const N = Math.max(16, Math.min(48, Math.round(len / 5)));
+    let ok = 0, seen = 0;
+    for (let k = 0; k < N; k++) {
+      const f = (k + 0.5) / N, x = p[0] + f * dx, y = p[1] + f * dy;
+      if (x < 2 || y < 2 || x > w - 3 || y > h - 3) continue;
+      seen++;
+      let m = 0;
+      for (let o = -2; o <= 2; o++) {
+        const i = Math.round(y + o * ny) * w + Math.round(x + o * nx);
+        if (Math.abs(g.gx[i] * nx + g.gy[i] * ny) > 0.8 * g.mag[i]) m = Math.max(m, g.mag[i]);
+      }
+      let diff = 0, light = 0;
+      for (const o of [5, 9]) {
+        const xi = Math.round(x + o * nx), yi = Math.round(y + o * ny), xo = Math.round(x - o * nx), yo = Math.round(y - o * ny);
+        if (xi < 0 || yi < 0 || xi >= w || yi >= h || xo < 0 || yo < 0 || xo >= w || yo >= h) continue;
+        const a = yi * w + xi, b = yo * w + xo;
         let best = 0;
-        let bt = 0;
-        let br = 0;
-        for (let t = 0; t < 61; t++) for (let r = 0; r <= 2 * R; r++) if (stem[t][r] > best) [best, bt, br] = [stem[t][r], t, r];
-        if (best < 40 * 0.15 * Math.min(w, h)) break;
-        uit.push({ c: cos[bt], s: sin[bt], r: br - R });
-        for (let t = Math.max(0, bt - 4); t <= Math.min(60, bt + 4); t++) for (let r = Math.max(0, br - 5); r <= Math.min(2 * R, br + 5); r++) stem[t][r] = 0;
+        for (let c = 0; c < 3; c++) { const v = g.ch[c][a] - g.ch[c][b]; if (Math.abs(v) > Math.abs(best)) best = v; }
+        if (Math.abs(best) > Math.abs(diff)) { diff = best; }
+        light += best;
       }
-      return uit;
-    };
-    // The edge of the photo counts as a side too, for a page that does not fit completely.
-    const staand = [...lijnen(0), { c: 1, s: 0, r: 0, rand: true }, { c: 1, s: 0, r: w - 1, rand: true }];
-    const liggend = [...lijnen(90), { c: 0, s: 1, r: 0, rand: true }, { c: 0, s: 1, r: h - 1, rand: true }];
-    const snij = (a, b) => {
-      const d = a.c * b.s - a.s * b.c;
-      return [(a.r * b.s - b.r * a.s) / d, (a.c * b.r - b.c * a.r) / d];
-    };
-    const op = (veld, x, y) => veld[Math.min(h - 1, Math.max(0, Math.round(y))) * w + Math.min(w - 1, Math.max(0, Math.round(x)))];
-
-    // A good side follows an edge, with paper inside and, for some distance, something else outside.
-    // Next to a line of text or a crease the paper simply goes on, so those do not count.
-    const zijde = (a, b, lijn) => {
-      const dx = b[0] - a[0];
-      const dy = b[1] - a[1];
-      const l = Math.hypot(dx, dy);
-      const nx = -dy / l; // points inwards, going clockwise
-      const ny = dx / l;
-      let steun = 0;
-      let verschil = 0;
-      let papier = 0;
-      for (let k = 1; k < 32; k++) {
-        const x = a[0] + (dx * k) / 32;
-        const y = a[1] + (dy * k) / 32;
-        let m = 0;
-        for (let q = -2; q <= 2; q++) m = Math.max(m, op(sterk, x + q * nx, y + q * ny));
-        steun += m > 40 ? 1 : 0;
-        let in1 = 0;
-        let uit1 = 0;
-        let in2 = 255;
-        let uit2 = 255;
-        for (const q of [3, 6, 9, 12]) {
-          in1 = Math.max(in1, op(licht, x + q * nx, y + q * ny));
-          in2 = Math.min(in2, op(kleur, x + q * nx, y + q * ny));
-          if (lijn.rand) continue;
-          uit1 = Math.max(uit1, op(licht, x - q * nx, y - q * ny));
-          uit2 = Math.min(uit2, op(kleur, x - q * nx, y - q * ny));
-        }
-        if (lijn.rand) papier += in1 > 130 && in2 < 45 ? 1 : 0;
-        else verschil += Math.max(-1, Math.min(1, (in1 - uit1 + Math.max(0, uit2 - in2)) / 35));
-      }
-      if (lijn.rand) return 0.1 + (0.4 * papier) / 31;
-      return 0.4 * (steun / 31) + 0.6 * (verschil / 31);
-    };
-    let beste = null;
-    let score = 0;
-    const ruim = 0.02 * Math.max(w, h);
-    const binnen = ([x, y]) => x > -ruim && y > -ruim && x < w + ruim && y < h + ruim;
-    for (const boven of liggend) for (const onder of liggend) for (const links of staand) for (const rechts of staand) {
-      if (boven === onder || links === rechts) continue;
-      const p = [snij(boven, links), snij(boven, rechts), snij(onder, rechts), snij(onder, links)];
-      if (!p.every(binnen)) continue;
-      const breed = Math.min(p[1][0] - p[0][0], p[2][0] - p[3][0]);
-      const hoog = Math.min(p[3][1] - p[0][1], p[2][1] - p[1][1]);
-      if (breed < 0.3 * w || hoog < 0.3 * h) continue;
-      let opp = 0;
-      for (let i = 0; i < 4; i++) opp += (p[i][0] * p[(i + 1) % 4][1] - p[(i + 1) % 4][0] * p[i][1]) / 2;
-      const groot = Math.sqrt(opp / n);
-      if (groot <= score) continue; // cannot win any more
-      const z = [zijde(p[0], p[1], boven), zijde(p[1], p[2], rechts), zijde(p[2], p[3], onder), zijde(p[3], p[0], links)];
-      const s = groot * (0.7 * (z[0] + z[1] + z[2] + z[3]) / 4 + 0.3 * Math.min(...z));
-      if (s > score) [score, beste] = [s, p];
+      const e = Math.min(1, m / 10), c = Math.min(1, Math.abs(diff) / 16);
+      ok += e * c * (light > 0 ? 1 : 0.6); // paper is nearly always lighter than the table
     }
-    if (!beste || score < 0.3) return null;
-    return beste.map(([x, y]) => [Math.min(1, Math.max(0, x / w)), Math.min(1, Math.max(0, y / h))]);
+    return seen < 0.6 * N ? 0 : ok / seen;
+  }
+
+  // Best quadrilateral: { corners: [top left, top right, bottom right, bottom left], score, open } or null.
+  // open: number of sides where the page runs out of the picture.
+  function detect(px, w, h) {
+    const g = gradients(px, w, h);
+    const { ver, hor } = findLines(g, w, h);
+    ver.push({ c: 1, s: 0, d: 0, edge: true }, { c: 1, s: 0, d: w - 1, edge: true });
+    hor.push({ c: 0, s: 1, d: 0, edge: true }, { c: 0, s: 1, d: h - 1, edge: true });
+    let best = null;
+    const tol = 0.04 * Math.max(w, h);
+    const cache = new Map();
+    const support = (l, p, q) => {
+      if (l.edge) return 0.3;
+      const key = Math.round(p[0] / 2) + ',' + Math.round(p[1] / 2) + ',' + Math.round(q[0] / 2) + ',' + Math.round(q[1] / 2);
+      let v = cache.get(key);
+      if (v === undefined) { v = side(g, w, h, p, q); cache.set(key, v); }
+      return v;
+    };
+    const at = (l, x, y) => (Math.abs(l.c) > Math.SQRT1_2 ? (l.d - y * l.s) / l.c : (l.d - x * l.c) / l.s);
+    ver.sort((a, b) => at(a, 0, h / 2) - at(b, 0, h / 2));
+    hor.sort((a, b) => at(a, w / 2, 0) - at(b, w / 2, 0));
+    for (let a = 0; a < ver.length; a++) for (let b = a + 1; b < ver.length; b++) {
+      const L = ver[a], Rr = ver[b];
+      if (at(Rr, 0, h / 2) - at(L, 0, h / 2) < 0.12 * w) continue;
+      for (let c = 0; c < hor.length; c++) for (let d = c + 1; d < hor.length; d++) {
+        const O = hor[c], U = hor[d];
+        const open = (L.edge ? 1 : 0) + (Rr.edge ? 1 : 0) + (O.edge ? 1 : 0) + (U.edge ? 1 : 0);
+        if (open > 2) continue;
+        const q = [cross(L, O), cross(Rr, O), cross(Rr, U), cross(L, U)];
+        if (q.some((p) => !p || p[0] < -tol || p[1] < -tol || p[0] > w + tol || p[1] > h + tol)) continue;
+        if (!plausible(q)) continue;
+        const area = polygon(q) / (w * h);
+        if (area < 0.2) continue; // a recipe page fills much more of the picture than a receipt
+        const s1 = support(L, q[3], q[0]);
+        if (s1 < 0.25) continue;
+        const s2 = support(Rr, q[1], q[2]);
+        if (s2 < 0.25) continue;
+        const s3 = support(O, q[0], q[1]);
+        if (s3 < 0.2) continue;
+        const s4 = support(U, q[2], q[3]);
+        if (s4 < 0.2) continue;
+        const score = 0.15 * (s1 + s2 + s3 + s4) + 0.4 * Math.min(s1, s2, s3, s4) + 0.2 * Math.sqrt(area) - 0.1 * open;
+        if (!best || score > best.score) best = { corners: q, score, open };
+      }
+    }
+    return best && best.score > 0.42 ? best : null;
+  }
+
+  function polygon(q) {
+    let a = 0;
+    for (let i = 0; i < 4; i++) { const p = q[i], r = q[(i + 1) % 4]; a += p[0] * r[1] - r[0] * p[1]; }
+    return a / 2;
+  }
+
+  // Convex, clockwise, and no sharp or very blunt corners.
+  function plausible(q) {
+    for (let i = 0; i < 4; i++) {
+      const p = q[(i + 3) % 4], o = q[i], r = q[(i + 1) % 4];
+      const ax = p[0] - o[0], ay = p[1] - o[1], bx = r[0] - o[0], by = r[1] - o[1];
+      const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if (la < 12 || lb < 12 || bx * ay - by * ax <= 0) return false;
+      if (Math.abs(ax * bx + ay * by) > 0.64 * la * lb) return false; // between 50 and 130 degrees
+    }
+    return true;
+  }
+
+  // Improves the corners on a larger version of the photo: per side the strongest change close to the line.
+  function refine(px, w, h, q) {
+    const reach = Math.round(0.012 * Math.max(w, h)), lines = [];
+    const val = (x, y, c) => px[(Math.round(y) * w + Math.round(x)) * 4 + c];
+    for (let i = 0; i < 4; i++) {
+      const p = q[i], r = q[(i + 1) % 4];
+      const len = Math.hypot(r[0] - p[0], r[1] - p[1]), tx = (r[0] - p[0]) / len, ty = (r[1] - p[1]) / len, nx = -ty, ny = tx;
+      let pts = [];
+      for (let k = 4; k < 76; k++) {
+        const x = p[0] + tx * len * k / 80, y = p[1] + ty * len * k / 80;
+        let best = 12, at = null;
+        for (let o = -reach; o <= reach; o++) {
+          const ox = x + o * nx, oy = y + o * ny;
+          if (ox < 5 || oy < 5 || ox > w - 6 || oy > h - 6) continue;
+          let m = 0;
+          for (let c = 0; c < 3; c++) {
+            const d = (val(ox + nx, oy + ny, c) + val(ox + 2.5 * nx, oy + 2.5 * ny, c) + val(ox + 4 * nx, oy + 4 * ny, c)
+              - val(ox - nx, oy - ny, c) - val(ox - 2.5 * nx, oy - 2.5 * ny, c) - val(ox - 4 * nx, oy - 4 * ny, c)) / 3;
+            m = Math.max(m, d);
+          }
+          if (m > best) { best = m; at = o; }
+        }
+        if (at !== null) pts.push([len * k / 80, at]);
+      }
+      // Straight line through the points, without outliers
+      let a = 0, b = 0;
+      for (let round = 0; round < 6 && pts.length > 20; round++) {
+        let n = 0, st = 0, so = 0, tt = 0, to = 0;
+        for (const [t, o] of pts) { n++; st += t; so += o; tt += t * t; to += t * o; }
+        b = (n * to - st * so) / (n * tt - st * st); a = (so - b * st) / n;
+        const err = pts.map(([t, o]) => Math.abs(o - a - b * t));
+        const lim = Math.max(1.5, 2 * err.slice().sort((m, l) => m - l)[err.length >> 1]);
+        const keep = pts.filter((_, j) => err[j] <= lim);
+        if (keep.length === pts.length) break;
+        pts = keep;
+      }
+      if (pts.length <= 20) { a = 0; b = 0; }
+      const x0 = p[0] + a * nx, y0 = p[1] + a * ny, x1 = r[0] + (a + b * len) * nx, y1 = r[1] + (a + b * len) * ny;
+      const l = Math.hypot(x1 - x0, y1 - y0), c = -(y1 - y0) / l, s = (x1 - x0) / l;
+      lines.push({ c, s, d: c * x0 + s * y0 });
+    }
+    const out = [cross(lines[3], lines[0]), cross(lines[0], lines[1]), cross(lines[1], lines[2]), cross(lines[2], lines[3])];
+    return out.every((p, i) => p && Math.hypot(p[0] - q[i][0], p[1] - q[i][1]) < 3 * reach) && plausible(out) ? out : q;
   }
 
   /** Maps the unit square onto four points (projective transform). */
@@ -263,25 +395,70 @@ const Scan = (() => {
   };
   const pixels = (c) => ({ data: c.getContext('2d').getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height });
   const HEEL = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const KLEIN = 320; // longest side of the picture in which the edges are searched
 
-  /** Asks to confirm the page in the photo. Gives a canvas with the scan, or null if thrown away. */
-  async function knip(bestand, titel) {
+  /** Corners of the page in a photo (0..1), or null if unsure. */
+  function zoekHoeken(foto) {
+    const maat = (max) => {
+      const z = Math.min(1, max / Math.max(foto.width, foto.height));
+      return pixels(naarCanvas(foto, Math.round(foto.width * z), Math.round(foto.height * z)));
+    };
+    const a = maat(KLEIN);
+    const blad = detect(a.data, a.w, a.h);
+    if (!blad) return null;
+    const b = maat(1200);
+    return refine(b.data, b.w, b.h, blad.corners.map(([x, y]) => [(x * b.w) / a.w, (y * b.h) / a.h])).map(([x, y]) => [
+      Math.min(1, Math.max(0, x / b.w)),
+      Math.min(1, Math.max(0, y / b.h)),
+    ]);
+  }
+
+  /** The finished scan as a new canvas. */
+  function maakScan(foto, hoeken) {
+    const scan = belichting(rechttrekken(pixels(foto), hoeken));
+    const uit = document.createElement('canvas');
+    uit.width = scan.w;
+    uit.height = scan.h;
+    uit.getContext('2d').putImageData(new ImageData(scan.data, scan.w, scan.h), 0, 0);
+    return uit;
+  }
+
+  /** Photo file to canvas. More than this does not help, and phones limit the memory for pictures. */
+  async function openFoto(bestand) {
     const beeld = await createImageBitmap(bestand);
-    // More than this does not help, and phones limit the memory for pictures.
     const z = Math.min(1, 3200 / Math.max(beeld.width, beeld.height));
     const foto = naarCanvas(beeld, Math.round(beeld.width * z), Math.round(beeld.height * z));
     beeld.close();
-    const k = 400 / Math.max(foto.width, foto.height);
-    const gevonden = zoekBlad(pixels(naarCanvas(foto, Math.round(foto.width * k), Math.round(foto.height * k))));
-    let hoeken = (gevonden ?? HEEL).map((p) => [...p]);
+    return foto;
+  }
+  // Gives the memory back at once on iPhones.
+  const leeg = (c) => c && (c.width = c.height = 0);
 
+  /** Asks to confirm the page in the photo. Gives a canvas with the scan, or null if thrown away. */
+  async function knip(bestand, titel) {
+    const foto = await openFoto(bestand);
+    try {
+      const gevonden = zoekHoeken(foto);
+      const tekst = titel + (gevonden ? 'Klopt de rand? Sleep anders de hoeken.' : 'Ik zie de rand niet goed. Sleep de hoeken naar de bladzijde.');
+      const hoeken = await kiesHoeken(foto, gevonden ?? HEEL, tekst, 'Weg', '✓ Bewaren');
+      return hoeken && maakScan(foto, hoeken);
+    } finally {
+      leeg(foto);
+    }
+  }
+
+  /** Lets the corners be dragged. Gives the corners, or null for the left button. */
+  async function kiesHoeken(foto, begin, uitleg, links, rechts) {
+    let hoeken = begin.map((p) => [...p]);
     const venster = document.createElement('dialog');
     venster.className = 'knippen';
     venster.innerHTML =
-      '<p></p><canvas></canvas><div class="knoppen"><button type="button" class="knop rood">Weg</button><button type="button" class="knop licht">Hele foto</button><button type="button" class="knop" autofocus>✓ Bewaren</button></div>';
+      '<p></p><canvas></canvas><div class="knoppen"><button type="button" class="knop rood"></button><button type="button" class="knop licht">Hele foto</button><button type="button" class="knop" autofocus></button></div>';
     const [tekst, doek] = venster.children;
     const [weg, heel, goed] = venster.querySelectorAll('button');
-    tekst.textContent = titel + (gevonden ? 'Klopt de rand? Sleep anders de hoeken.' : 'Ik zie de rand niet goed. Sleep de hoeken naar de bladzijde.');
+    tekst.textContent = uitleg;
+    weg.textContent = links;
+    goed.textContent = rechts;
     document.body.append(venster);
     venster.showModal();
 
@@ -408,22 +585,259 @@ const Scan = (() => {
       // Escape or the back gesture must not lose a photo by accident.
       venster.addEventListener('cancel', (e) => e.preventDefault());
     });
-    try {
-      if (!keuze) return null;
-      const scan = belichting(rechttrekken(pixels(foto), hoeken));
-      const uit = document.createElement('canvas');
-      uit.width = scan.w;
-      uit.height = scan.h;
-      uit.getContext('2d').putImageData(new ImageData(scan.data, scan.w, scan.h), 0, 0);
-      return uit;
-    } finally {
-      removeEventListener('resize', pas);
-      venster.close();
-      venster.remove();
-      foto.width = foto.height = 0; // gives the memory back at once on iPhones
-    }
+    removeEventListener('resize', pas);
+    venster.close();
+    venster.remove();
+    return keuze ? hoeken : null;
   }
 
-  return { zoekBlad, rechttrekken, belichting, knip };
+  // ---- Camera: the frame follows the page and the photo is taken by itself ----
+
+  /** Only on phones and tablets; a computer has no camera above the paper. */
+  const kanCamera = () => !!navigator.mediaDevices?.getUserMedia && matchMedia('(pointer: coarse)').matches;
+
+  /** Scans one or more pages; bewaar(canvas) is called for each. Fails if the camera cannot be used. */
+  function camera(bewaar) {
+    const venster = document.createElement('dialog');
+    venster.className = 'camera';
+    venster.setAttribute('aria-label', 'Recept scannen');
+    venster.innerHTML =
+      '<button type="button" class="sluiten" aria-label="Camera sluiten">✕</button><div class="beeld"><video autoplay muted playsinline></video><canvas></canvas></div><p role="status"></p><div class="knoppen"></div>';
+    const video = venster.querySelector('video');
+    const kader = venster.querySelector('canvas');
+    const vak = venster.querySelector('.beeld');
+    const tekst = venster.querySelector('p');
+    const balk = venster.querySelector('.knoppen');
+    video.muted = true; // the attribute does nothing when set through innerHTML
+    document.body.append(venster);
+    venster.showModal();
+
+    let stroom = null;
+    let klok = 0;
+    let stand = 'start'; // start, live, foto, uitslag
+    let foto = null;
+    let scan = null;
+    let hoeken = null;
+    let bladen = 0;
+    const zeg = (t) => tekst.textContent !== t && (tekst.textContent = t);
+    const knoppen = (...lijst) =>
+      balk.replaceChildren(
+        ...lijst.map(([naam, doe, soort = '']) => {
+          const k = document.createElement('button');
+          k.type = 'button';
+          k.className = 'knop ' + soort;
+          k.textContent = naam;
+          k.addEventListener('click', doe);
+          return k;
+        }),
+      );
+    const wis = () => {
+      leeg(foto);
+      leeg(scan);
+      scan?.remove();
+      foto = scan = null;
+    };
+    const uit = () => {
+      clearTimeout(klok);
+      stroom?.getTracks().forEach((t) => t.stop());
+      stroom = video.srcObject = null;
+    };
+
+    return new Promise((klaar, mislukt) => {
+      let dicht = false;
+      const sluit = (fout) => {
+        if (dicht) return;
+        dicht = true;
+        uit();
+        wis();
+        document.removeEventListener('visibilitychange', wissel);
+        venster.remove();
+        if (fout) mislukt(fout);
+        else klaar(bladen);
+      };
+      venster.querySelector('.sluiten').addEventListener('click', () => {
+        if (!scan || confirm('Deze bladzijde is nog niet bewaard. Toch sluiten?')) sluit();
+      });
+      // Escape or the back gesture must not lose a photo by accident.
+      venster.addEventListener('cancel', (e) => scan && e.preventDefault());
+      venster.addEventListener('close', () => sluit());
+      // Phones stop the camera in the background, so it is started again afterwards.
+      const wissel = () => {
+        if (document.hidden) uit();
+        else if (stand === 'live' || stand === 'start') live();
+      };
+      document.addEventListener('visibilitychange', wissel);
+
+      let vorig = null; // corners on the screen
+      let anker = null; // corners when the page came to rest
+      let los = 0;
+      let sinds = 0;
+      let gemist = 0;
+      let begin = 0;
+      let anders = true; // after a saved page: first wait until that one is gone
+      const live = async (volgende = false) => {
+        wis();
+        stand = 'start';
+        venster.dataset.stand = 'live';
+        knoppen();
+        if (!stroom?.active) {
+          zeg('De camera start…');
+          try {
+            const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+            if (dicht || document.hidden || stroom) return s.getTracks().forEach((t) => t.stop());
+            stroom = s;
+            video.srcObject = s;
+            await video.play();
+          } catch (e) {
+            return document.hidden || sluit(e);
+          }
+        }
+        if (dicht || stand !== 'start') return;
+        stand = 'live';
+        vorig = anker = null;
+        gemist = los = 0;
+        begin = performance.now();
+        sinds = begin + 700; // time to focus and to move the phone
+        anders = !volgende;
+        zeg(volgende ? 'Bewaard ✓ Leg de volgende bladzijde neer' : 'Richt de camera op de bladzijde');
+        knoppen(['📷 Foto maken', () => neem(true)]);
+        kijk();
+      };
+      const kijk = () => {
+        clearTimeout(klok);
+        if (dicht || stand !== 'live') return;
+        if (video.readyState >= 2 && video.videoWidth) zoek();
+        if (stand === 'live') klok = setTimeout(kijk, 70);
+      };
+      const zoek = () => {
+        const [w, h] = [video.videoWidth, video.videoHeight];
+        const z = Math.min(1, KLEIN / Math.max(w, h));
+        const a = pixels(naarCanvas(video, Math.round(w * z), Math.round(h * z)));
+        const blad = detect(a.data, a.w, a.h);
+        const nu = performance.now();
+        if (!blad) {
+          if (++gemist > 4) {
+            vorig = anker = null;
+            anders = true;
+            zeg(nu - begin > 7000 ? 'Ik zie de randen niet. Leg het blad op een donkerder ondergrond, of tik op Foto maken.' : bladen ? 'Leg de volgende bladzijde neer' : 'Richt de camera op de bladzijde');
+          }
+        } else {
+          gemist = 0;
+          const weg = (van) => Math.max(...blad.corners.map((p, i) => Math.hypot(p[0] - van[i][0], p[1] - van[i][1])));
+          // Still means: staying close to one position. One or two odd pictures in between do not count.
+          const stil = anker && weg(anker) < 0.03 * KLEIN;
+          if (stil) {
+            los = 0;
+            vorig = vorig.map((p, i) => [(p[0] + blad.corners[i][0]) / 2, (p[1] + blad.corners[i][1]) / 2]);
+          } else if (!anker || ++los > 2) {
+            if (anker && weg(anker) > 0.2 * KLEIN) anders = true;
+            anker = vorig = blad.corners;
+            los = 0;
+            sinds = Math.max(sinds, nu);
+          }
+          if (blad.open || !anders) sinds = Math.max(sinds, nu);
+          if (!anders) zeg('Bewaard ✓ Leg de volgende bladzijde neer');
+          else if (blad.open) zeg('Houd de telefoon iets hoger: het hele blad moet in beeld');
+          else zeg('Stilhouden…');
+          if (stil && nu - sinds > 800) return neem(false);
+        }
+        tekenKader(a.w, a.h);
+      };
+      const tekenKader = (w, h) => {
+        if (kader.width !== 3 * w || kader.height !== 3 * h) [kader.width, kader.height] = [3 * w, 3 * h];
+        const c = kader.getContext('2d');
+        c.clearRect(0, 0, kader.width, kader.height);
+        if (!vorig) return;
+        c.beginPath();
+        vorig.forEach(([x, y], i) => (i ? c.lineTo(3 * x, 3 * y) : c.moveTo(3 * x, 3 * y)));
+        c.closePath();
+        c.fillStyle = 'rgb(95 208 122 / 0.2)';
+        c.fill();
+        c.lineWidth = 5;
+        c.lineJoin = 'round';
+        c.strokeStyle = '#5fd07a';
+        c.stroke();
+      };
+
+      /** A sharper photo than the video gives, where the phone can do that (Android). */
+      const echteFoto = async () => {
+        if (!('ImageCapture' in window) || Math.max(video.videoWidth, video.videoHeight) >= 3000) return null;
+        try {
+          const bestand = await Promise.race([
+            new ImageCapture(stroom.getVideoTracks()[0]).takePhoto(),
+            new Promise((_, fout) => setTimeout(fout, 4000)),
+          ]);
+          return await openFoto(bestand);
+        } catch {
+          return null;
+        }
+      };
+      const neem = async (zelf) => {
+        if (stand !== 'live' || !video.videoWidth) return;
+        stand = 'foto';
+        clearTimeout(klok);
+        knoppen();
+        zeg('Foto maken…');
+        let beeld = naarCanvas(video, video.videoWidth, video.videoHeight);
+        let gevonden = null;
+        const beter = await echteFoto();
+        if (beter && beter.width * beter.height > beeld.width * beeld.height) {
+          gevonden = zoekHoeken(beter);
+          if (gevonden || zelf) {
+            leeg(beeld);
+            beeld = beter;
+          }
+        }
+        if (beter && beeld !== beter) leeg(beter);
+        gevonden ??= zoekHoeken(beeld);
+        if (dicht) return leeg(beeld);
+        if (!gevonden && !zelf) {
+          leeg(beeld);
+          return live();
+        }
+        foto = beeld;
+        hoeken = gevonden;
+        uitslag();
+      };
+      const uitslag = () => {
+        stand = 'uitslag';
+        leeg(scan);
+        scan?.remove();
+        scan = maakScan(foto, hoeken ?? HEEL);
+        vak.append(scan);
+        venster.dataset.stand = 'uitslag';
+        zeg(hoeken ? 'Staat alles erop en is het goed te lezen?' : 'Ik zag geen randen, dit is de hele foto. Zet zelf de hoeken goed, of bewaar hem zo.');
+        const bewaarEn = (dan) => async () => {
+          knoppen();
+          zeg('Bezig…');
+          try {
+            await bewaar(scan);
+          } catch (e) {
+            zeg(e.message);
+            return keuzes();
+          }
+          bladen++;
+          dan();
+        };
+        const keuzes = () =>
+          knoppen(
+            ['Opnieuw', () => live(), 'licht'],
+            ['Hoeken', stel, 'licht'],
+            ['✓ Nog een bladzijde', bewaarEn(() => live(true)), 'licht'],
+            ['✓ Klaar', bewaarEn(() => sluit())],
+          );
+        keuzes();
+      };
+      const stel = async () => {
+        const nieuw = await kiesHoeken(foto, hoeken ?? HEEL, 'Sleep de hoeken naar de hoeken van de bladzijde.', 'Terug', '✓ Klaar');
+        if (dicht || !nieuw) return;
+        hoeken = nieuw;
+        uitslag();
+      };
+      live();
+    });
+  }
+
+  return { detect, refine, rechttrekken, belichting, knip, camera, kanCamera };
 })();
 if (typeof module !== 'undefined') module.exports = Scan;

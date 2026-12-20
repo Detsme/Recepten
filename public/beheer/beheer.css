@@ -647,3 +647,76 @@ input::-ms-reveal {
 .knippen .knop:last-child {
   flex-grow: 1.6;
 }
+.camera {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: env(safe-area-inset-top) 0 calc(8px + env(safe-area-inset-bottom));
+  background: #1c1c1b;
+  color: #fff;
+  overflow: hidden;
+}
+.camera[open] {
+  display: flex;
+  flex-direction: column;
+}
+.camera .beeld {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.camera video,
+.camera canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.camera[data-stand='uitslag'] video,
+.camera[data-stand='uitslag'] video + canvas {
+  visibility: hidden;
+}
+.camera p {
+  margin: 0;
+  min-height: 3.4em;
+  padding: 10px 16px 4px;
+  text-align: center;
+}
+.camera .sluiten {
+  position: absolute;
+  z-index: 1;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 10px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.camera .knoppen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  min-height: 112px;
+  align-content: end;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+.camera .knop {
+  margin: 0;
+  min-height: 52px;
+  padding: 10px 6px;
+}
+.camera .knop:only-child {
+  grid-column: 1 / -1;
+}
