@@ -15,7 +15,7 @@ foto_bron: "https://commons.wikimedia.org/wiki/File:British_apple_crumble_05.jpg
 ingredienten:
   - "200 gram zelfrijzend bakmeel"
   - "100 gram basterdsuiker"
-  - "100 gram boter in kleine klontjes"
+  - "50 gram boter in kleine klontjes"
   - "500 gram appels"
   - "80 gram suiker"
   - "2 theelepels kaneel"
