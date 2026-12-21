@@ -1219,6 +1219,7 @@
     "Schenk de saus erover en serveer meteen.": "Pour over the sauce and serve immediately.",
     "Rooster het vlees echt op een rooster: in een ovenschaal blijft de onderkant vochtig. Ook lekker als onderdeel van een rijsttafel.": "Do use a rack for the meat: in an oven dish the underside stays wet. Also good as part of a rijsttafel (Indonesian spread of small dishes)."
   },
+<<<<<<< Updated upstream
   "chow-mein-met-kip": {
     "Chow mein met kip": "Chicken chow mein",
     "Eef Kookt Zo (eefkooktzo.nl)": "Eef Kookt Zo (eefkooktzo.nl)",
@@ -1255,5 +1256,74 @@
     "Schep de kip en de noedels erdoor en maak alles door en door warm. Meng op het laatste moment de taugé erdoor. Proef, en maak het af met extra sojasaus, peper of een beetje sambal.": "Stir in the chicken and noodles and heat everything through. Mix in the bean sprouts at the last moment. Taste, and finish with extra soy sauce, pepper or a little sambal.",
     "Strooi de bosui en de sesamzaadjes erover en serveer met de limoen.": "Scatter over the spring onion and sesame seeds and serve with the lime.",
     "Marineer de kip gerust al een dag van tevoren, dan staat het eten in ongeveer 20 minuten op tafel.": "Feel free to marinate the chicken a day ahead: dinner is then on the table in about 20 minutes."
+=======
+  "appel-perencrumble-met-specerijen": {
+    "Appel-perencrumble met specerijen": "Spiced apple and pear crumble",
+    "190°C": "190°C",
+    "Carin Leenders-de Vries (caatkookt.nl)": "Carin Leenders-de Vries (caatkookt.nl)",
+    "2 appels": "2 apples",
+    "2 peren": "2 pears",
+    "1 tl gemalen koriander": "1 tsp ground coriander",
+    "0,5 tl gemalen peper": "0.5 tsp ground pepper",
+    "200 g bloem": "200 g plain flour",
+    "100 g bruine suiker": "100 g brown sugar",
+    "200 g ijskoude boter": "200 g ice-cold butter",
+    "crème fraîche en slagroom, of roomijs": "crème fraîche and whipping cream, or ice cream",
+    "4 ovenschaaltjes": "4 small ovenproof dishes",
+    "Verwarm de oven voor op 190 °C. Vet de ovenschaaltjes in met boter.": "Preheat the oven to 190 °C. Grease the dishes with butter.",
+    "Schil de appels en peren, haal de klokhuizen eruit en snijd het fruit in kleine stukjes. Bestrooi het met de kaneel, de koriander en de peper.": "Peel and core the apples and pears and cut the fruit into small pieces. Sprinkle with the cinnamon, coriander and pepper.",
+    "Rasp de schil van de citroen boven het fruit en schep er 1 el citroensap door. Verdeel het fruit over de schaaltjes.": "Grate the lemon zest over the fruit and stir in 1 tbsp lemon juice. Divide the fruit between the dishes.",
+    "Zeef de bloem in een kom en meng de suiker erdoor. Snijd de koude boter in kleine blokjes en kneed die door het meel tot een kruimelig deeg. Wrijf het tussen je handen uit elkaar tot losse kruimels.": "Sift the flour into a bowl and mix in the sugar. Cut the cold butter into small cubes and work it into the flour until crumbly. Rub it between your hands into loose crumbs.",
+    "Strooi de kruimels over het fruit en bak de crumbles in het midden van de oven in ongeveer 25 minuten goudbruin.": "Scatter the crumbs over the fruit and bake the crumbles in the middle of the oven for about 25 minutes until golden brown.",
+    "Lekker met een mengsel van stijfgeslagen crème fraîche en slagroom, of met een bol roomijs.": "Delicious with a mixture of whipped crème fraîche and cream, or with a scoop of ice cream.",
+    "Het recept is voor 4 tot 6 personen. Met 6 schaaltjes worden de porties wat kleiner.": "The recipe serves 4 to 6. With 6 dishes the portions are a little smaller."
+  },
+  "bramen-appelcrumble": {
+    "Bramen-appelcrumble": "Blackberry and apple crumble",
+    "Engels kookboek (Blackberry and Apple Crumble)": "English cookbook (Blackberry and Apple Crumble)",
+    "75 g boter": "75 g butter",
+    "175 g volkorenmeel": "175 g wholemeal flour",
+    "75 g demerarasuiker of zachte bruine basterdsuiker": "75 g demerara or soft brown sugar",
+    "500 g stoofappels": "500 g cooking apples",
+    "250 g bramen": "250 g blackberries",
+    "75 g suiker": "75 g sugar",
+    "vanillesaus": "vanilla custard sauce",
+    "middelgrote ovenschaal": "medium ovenproof dish",
+    "Verwarm de oven voor op 180 °C. Vet de ovenschaal in met boter, dan blijft de crumble niet plakken.": "Preheat the oven to 180 °C. Grease the dish with butter so the crumble doesn't stick.",
+    "Wrijf de boter met je vingers door het meel tot het op broodkruim lijkt. Roer de suiker erdoor.": "Rub the butter into the flour with your fingertips until it resembles breadcrumbs. Stir in the sugar.",
+    "Schil de appels, haal de klokhuizen eruit en snijd ze in plakjes.": "Peel and core the apples and slice them.",
+    "Leg de appels, de bramen en de suiker in laagjes in de schaal.": "Layer the apples, blackberries and sugar in the dish.",
+    "Strooi het kruimeldeeg erover, zodat het fruit helemaal bedekt is.": "Sprinkle the crumble mixture over the fruit to cover it completely.",
+    "Bak de crumble in 40 tot 50 minuten goudbruin.": "Bake for 40 to 50 minutes until golden brown.",
+    "Lekker warm of koud, met vanillesaus.": "Serve hot or cold, with vanilla custard sauce.",
+    "Meng voor variatie de geraspte schil van 1 sinaasappel, wat kokos of amandelschaafsel door het kruimeldeeg. Het recept is voor 4 tot 6 personen.": "For a change, mix the grated zest of 1 orange, some desiccated coconut or flaked almonds into the crumble mixture. The recipe serves 4 to 6."
+  },
+  "creme-brulee": {
+    "Crème brûlée met sinaasappel en kaneel": "Crème brûlée with orange and cinnamon",
+    "190°C": "190°C",
+    "Restaurant 't Jachthuis, Warnsveld": "Restaurant 't Jachthuis, Warnsveld",
+    "1 sinaasappel": "1 orange",
+    "8 eidooiers": "8 egg yolks",
+    "200 g kristalsuiker": "200 g granulated sugar",
+    "steelpan met deksel": "saucepan with a lid",
+    "theedoek": "tea towel",
+    "ijsblokjes": "ice cubes",
+    "Rasp de schil van de sinaasappel.": "Grate the orange zest.",
+    "Breek het kaneelstokje doormidden en verwarm het in een droge steelpan op laag vuur tot je de kaneel ruikt, 40 tot 60 seconden.": "Break the cinnamon stick in half and warm it in a dry saucepan over a low heat until you can smell the cinnamon, 40 to 60 seconds.",
+    "Laat de pan iets afkoelen. Voeg de room en de sinaasappelschil toe en breng de room aan de kook.": "Let the pan cool slightly. Add the cream and the orange zest and bring the cream to the boil.",
+    "Haal de pan van het vuur, leg het deksel erop en laat het 10 tot 15 minuten trekken.": "Take the pan off the heat, put the lid on and leave to infuse for 10 to 15 minutes.",
+    "Verwarm de oven voor op 190 °C.": "Preheat the oven to 190 °C.",
+    "Klop de eidooiers met een derde van de suiker even door. Niet luchtig kloppen!": "Briefly whisk the egg yolks with a third of the sugar. Don't whisk until fluffy!",
+    "Giet de room bij de eidooiers en blijf daarbij kloppen.": "Pour the cream onto the egg yolks, whisking all the time.",
+    "Giet het roommengsel door een zeef in de ovenschaal.": "Pour the cream mixture through a sieve into the ovenproof dish.",
+    "Leg een theedoek in het bakblik en zet de schaal erop. Giet water in het bakblik tot halverwege de schaal.": "Put a tea towel in the baking tin and stand the dish on it. Pour water into the tin to halfway up the dish.",
+    "Breng het water op het fornuis aan de kook en zet het bakblik dan in de oven.": "Bring the water to the boil on the hob, then put the tin in the oven.",
+    "Bak de room 30 tot 35 minuten, tot er een vel op zit.": "Bake the cream for 30 to 35 minutes, until a skin has formed.",
+    "Haal de schaal uit het bakblik en laat hem afkoelen tot kamertemperatuur. Zet hem daarna 3 tot 8 uur in de koelkast.": "Take the dish out of the tin and let it cool to room temperature. Then chill it in the fridge for 3 to 8 hours.",
+    "Verwarm de grill. Strooi met een zeef een laagje suiker over de room.": "Preheat the grill. Sieve a layer of sugar over the cream.",
+    "Vul het bakblik voor de helft met koud water en ijsblokjes en zet de schaal erin, zo blijft de room koud.": "Half fill the baking tin with cold water and ice cubes and stand the dish in it, so the cream stays cold.",
+    "Zet de schaal 2 à 3 minuten onder de grill. Laat de karamel een paar minuten afkoelen voor je serveert.": "Put the dish under the grill for 2 to 3 minutes. Let the caramel cool for a few minutes before serving.",
+    "Voor de karamellaag gebruik je de rest van de suiker. Heb je een brander, dan kun je de suiker daarmee karamelliseren in plaats van onder de grill.": "Use the rest of the sugar for the caramel layer. If you have a blowtorch, you can caramelise the sugar with that instead of under the grill."
+>>>>>>> Stashed changes
   }
 }

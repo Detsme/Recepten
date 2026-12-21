@@ -28,6 +28,8 @@ bereiding:
   - "Bak tot de crumble lichtbruin is en krokant."
 benodigdheden:
   - "ovenschaal"
+scan:
+  - 14
 ---
 ## Tip
 
