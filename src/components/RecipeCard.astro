@@ -4,6 +4,7 @@ import { catInfo } from '../lib/categorie';
 import { vertaler } from '../lib/taal';
 import { zoektekst } from '../lib/zoektekst';
 import { norm } from '../scripts/zoeken';
+import { duur, totaal } from '../lib/tijd';
 
 interface Props {
   recept: CollectionEntry<'recepten'>;
@@ -11,6 +12,7 @@ interface Props {
 const { recept } = Astro.props;
 const { en, t, pad, leesRecept } = vertaler(Astro.url);
 const d = leesRecept(recept);
+const klaar = totaal(d);
 
 ---
 
@@ -36,6 +38,14 @@ const d = leesRecept(recept);
             <span>
               <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M16 5.5a3 3 0 0 1 0 5.6M17.5 14c1.8.5 2.9 2.2 3.2 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
               {t('{0} pers.', d.personen)}
+            </span>
+          )
+        }
+        {
+          klaar !== null && (
+            <span title={t('Klaar in {0}', duur(klaar, en))}>
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M12 9v4l2.5 2M10 3h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+              {duur(klaar, en)}
             </span>
           )
         }

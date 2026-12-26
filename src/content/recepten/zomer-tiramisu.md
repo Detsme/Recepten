@@ -6,6 +6,10 @@ zwaarte: "Licht"
 seizoen:
   - "Zomer"
 personen: 6
+tijd_bereiden: 25
+tijd_wachten: 120
+wachten:
+  - "opstijven"
 ingredienten:
   - "4 eierdooiers"
   - "40 gram suiker"

@@ -9,6 +9,7 @@ import { combinaties } from '../../../lib/combineren';
 import { valtWeg } from '../../../scripts/receptdata';
 import { zetOm } from '../../../scripts/maten';
 import Vragen from '../../../components/Vragen.astro';
+import { duur, totaal } from '../../../lib/tijd';
 
 export async function getStaticPaths() {
   const recepten = await getCollection('recepten');
@@ -33,6 +34,7 @@ const varianten = await Promise.all(
 );
 const menu = await combinaties(recept);
 const deelUrl = new URL(Astro.url.pathname, Astro.site).href;
+const klaar = totaal(d);
 
 // Split "1,5 kg bloem" into a scalable quantity and the rest.
 const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot|to)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
@@ -89,6 +91,19 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
         <ul class="feiten">
           {d.personen && <li>👥 <strong>{d.personen}</strong> {t('personen')}</li>}
           {d.oven && <li class="oven">🔥 Oven <strong>{d.oven}</strong></li>}
+          {
+            klaar !== null && (
+              <li title={t('Klaar in {0}', duur(klaar, en))}>
+                ⏱️ <strong>{duur(d.tijd_bereiden!, en)}</strong> {t('bereiden')}
+                {d.tijd_wachten ? (
+                  <>
+                    {' + '}
+                    <strong>{duur(d.tijd_wachten, en)}</strong> {d.wachten.map((w) => t(w)).join(t(' en '))}
+                  </>
+                ) : null}
+              </li>
+            )
+          }
           {d.kcal && <li>⚡ <strong>{d.kcal}</strong> {t('kcal p.p.')}</li>}
           {d.bereiding.length > 0 && <li>📝 <strong>{d.bereiding.length}</strong> {t('stappen')}</li>}
         </ul>

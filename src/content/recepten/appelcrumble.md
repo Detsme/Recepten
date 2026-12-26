@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 6
+tijd_bereiden: 20
+tijd_wachten: 30
+wachten:
+  - "in de oven"
 oven: "180°C Hete lucht"
 foto: "/fotos/appelcrumble.jpg"
 foto_maker: "Jonathan Harker"

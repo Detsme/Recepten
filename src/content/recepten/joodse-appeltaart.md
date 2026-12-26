@@ -4,6 +4,10 @@ categorie: "Gebak"
 keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 10
+tijd_bereiden: 40
+tijd_wachten: 50
+wachten:
+  - "in de oven"
 oven: "180°C Hete lucht"
 foto: "/fotos/joodse-appeltaart.jpg"
 foto_maker: "karen H. nickname.{ pooh}"

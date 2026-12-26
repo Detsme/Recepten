@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 4
+tijd_bereiden: 25
+tijd_wachten: 50
+wachten:
+  - "in de oven"
 oven: "180°C"
 bron: "Allerhande 12-2010"
 ingredienten:

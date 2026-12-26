@@ -2,6 +2,8 @@
 titel: "American pancakes met appel, rozijn en honing"
 categorie: "Bijgerecht"
 personen: 4
+tijd_bereiden: 35
+tijd_wachten: 0
 foto: "/fotos/american-pancakes-met-appel-rozijn-en-honing.jpg"
 foto_maker: "Takeaway"
 foto_licentie: "CC BY-SA 4.0"

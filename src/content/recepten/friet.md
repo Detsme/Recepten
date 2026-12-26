@@ -2,6 +2,11 @@
 titel: "Friet"
 categorie: "Overig"
 personen: 6
+tijd_bereiden: 45
+tijd_wachten: 60
+wachten:
+  - "weken"
+  - "afkoelen"
 foto: "/fotos/friet.jpg"
 foto_maker: "Tony Webster from Minneapolis, Minnesota, United States"
 foto_licentie: "CC BY-SA 2.0"

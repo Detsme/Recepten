@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Aziatisch"
 zwaarte: "Gemiddeld"
 personen: 4
+tijd_bereiden: 35
+tijd_wachten: 30
+wachten:
+  - "marineren"
 kcal: 320
 bron: "Eef Kookt Zo (eefkooktzo.nl)"
 ingredienten:

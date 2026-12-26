@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 4
+tijd_bereiden: 20
+tijd_wachten: 165
+wachten:
+  - "sudderen"
 foto: "/fotos/draadjevlees.jpg"
 foto_maker: "avlxyz"
 foto_licentie: "CC BY-SA 2.0"

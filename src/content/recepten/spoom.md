@@ -6,6 +6,8 @@ zwaarte: "Licht"
 seizoen:
   - "Zomer"
 personen: 8
+tijd_bereiden: 15
+tijd_wachten: 0
 ingredienten:
   - "4 eiwitten"
   - "200 gram suiker"

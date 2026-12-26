@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Italiaans"
 zwaarte: "Stevig"
 personen: 4
+tijd_bereiden: 25
+tijd_wachten: 30
+wachten:
+  - "marineren"
 bron: "Allerhande 08-2012"
 ingredienten:
   - "20 g platte peterselie, alleen de blaadjes"

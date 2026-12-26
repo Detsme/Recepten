@@ -24,6 +24,8 @@ export const keukens = [
 ] as const;
 export const zwaartes = ['Licht', 'Gemiddeld', 'Stevig'] as const;
 export const seizoenen = ['Lente', 'Zomer', 'Herfst', 'Winter'] as const;
+// Why you wait: shown after the waiting time, e.g. "+ 4 uur marineren".
+export const wachtredenen = ['in de oven', 'stoven', 'sudderen', 'marineren', 'rijzen', 'rusten', 'afkoelen', 'opstijven', 'invriezen', 'weken', 'trekken'] as const;
 
 const recepten = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/recepten' }),
@@ -33,6 +35,10 @@ const recepten = defineCollection({
     personen: z.number().int().positive().optional(),
     oven: z.string().optional(),
     kcal: z.number().optional(),
+    // Time in minutes: actively busy, and waiting (oven, marinating, setting...) with the reasons.
+    tijd_bereiden: z.number().int().nonnegative().optional(),
+    tijd_wachten: z.number().int().nonnegative().optional(),
+    wachten: z.array(z.enum(wachtredenen)).default([]),
     foto: z.string().optional(),
     // Only for example photos by others: shown as a credit line under the photo.
     foto_maker: z.string().optional(),

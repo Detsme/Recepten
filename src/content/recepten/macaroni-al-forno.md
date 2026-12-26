@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Italiaans"
 zwaarte: "Stevig"
 personen: 4
+tijd_bereiden: 25
+tijd_wachten: 25
+wachten:
+  - "in de oven"
 oven: "200°C"
 bron: "Allerhande 08-2012"
 ingredienten:

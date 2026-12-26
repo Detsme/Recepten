@@ -4,6 +4,10 @@ categorie: "Nagerecht"
 keuken: "Italiaans"
 zwaarte: "Gemiddeld"
 personen: 4
+tijd_bereiden: 25
+tijd_wachten: 120
+wachten:
+  - "opstijven"
 foto: "/fotos/tiramisu-zonder-slagroom.jpg"
 foto_maker: "Sharon Chen from Austin, United States"
 foto_licentie: "CC BY 2.0"

@@ -2,6 +2,11 @@
 titel: "Gevulde speculaas"
 categorie: "Overig"
 personen: 10
+tijd_bereiden: 30
+tijd_wachten: 165
+wachten:
+  - "rusten"
+  - "in de oven"
 oven: "175°C Hete lucht"
 foto: "/fotos/gevulde-speculaas.jpg"
 foto_maker: "Franklin Heijnen"

@@ -2,6 +2,8 @@
 titel: "Caramel au beurre demi sel"
 categorie: "Bijgerecht"
 personen: 10
+tijd_bereiden: 20
+tijd_wachten: 0
 foto: "/fotos/caramel-au-beurre-demi-sel.jpg"
 foto_maker: "Rebecca Siegel"
 foto_licentie: "CC BY 2.0"

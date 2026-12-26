@@ -4,6 +4,10 @@ categorie: "Bijgerecht"
 keuken: "Frans"
 zwaarte: "Licht"
 personen: 6
+tijd_bereiden: 20
+tijd_wachten: 75
+wachten:
+  - "stoven"
 ingredienten:
   - "1 kilogram rode uien in halve ringen"
   - "100 gram boter"

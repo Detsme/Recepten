@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Amerikaans"
 zwaarte: "Stevig"
 personen: 4
+tijd_bereiden: 35
+tijd_wachten: 40
+wachten:
+  - "in de oven"
 oven: "170°C Hete lucht"
 foto: "/fotos/gecarameliseerde-spareribs.jpg"
 foto_maker: "Father.Jack from Coventry, UK"

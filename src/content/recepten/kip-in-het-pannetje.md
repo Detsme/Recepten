@@ -2,6 +2,10 @@
 titel: "Kip in het pannetje"
 categorie: "Bijgerecht"
 personen: 4
+tijd_bereiden: 60
+tijd_wachten: 20
+wachten:
+  - "sudderen"
 foto: "/fotos/kip-in-het-pannetje.jpg"
 foto_maker: "Michael J. Bennett"
 foto_licentie: "CC BY-SA 3.0"

@@ -6,6 +6,11 @@ zwaarte: "Gemiddeld"
 seizoen:
   - "Herfst"
 personen: 8
+tijd_bereiden: 30
+tijd_wachten: 525
+wachten:
+  - "rusten"
+  - "in de oven"
 oven: "170°C Hete lucht"
 foto: "/fotos/frangipanetaart-met-peren-en-pistachenootjes.jpg"
 foto_maker: "Tim Sackton from Somerville, MA"

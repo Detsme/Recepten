@@ -7,6 +7,11 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 12
+tijd_bereiden: 40
+tijd_wachten: 120
+wachten:
+  - "afkoelen"
+  - "in de oven"
 oven: "200°C"
 bron: "Tijdschrift van Dirk en Bas van der Heijden"
 ingredienten:

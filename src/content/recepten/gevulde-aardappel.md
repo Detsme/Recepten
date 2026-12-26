@@ -4,6 +4,11 @@ categorie: "Bijgerecht"
 keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 4
+tijd_bereiden: 20
+tijd_wachten: 120
+wachten:
+  - "in de oven"
+  - "afkoelen"
 oven: "200°C"
 bron: "Allerhande 12-2010"
 ingredienten:

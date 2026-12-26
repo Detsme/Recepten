@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Aziatisch"
 zwaarte: "Stevig"
 personen: 6
+tijd_bereiden: 30
+tijd_wachten: 240
+wachten:
+  - "marineren"
 oven: "Grill"
 bron: "Annemiek van Keukenliefde (keukenliefde.nl)"
 ingredienten:

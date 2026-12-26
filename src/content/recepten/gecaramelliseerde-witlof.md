@@ -6,6 +6,10 @@ zwaarte: "Licht"
 seizoen:
   - "Winter"
 personen: 4
+tijd_bereiden: 15
+tijd_wachten: 30
+wachten:
+  - "sudderen"
 foto: "/fotos/gecaramelliseerde-witlof.jpg"
 ingredienten:
   - "4 witlof"

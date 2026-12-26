@@ -2,6 +2,11 @@
 titel: "Alblasserdams Suikerbrood"
 categorie: "Overig"
 personen: 10
+tijd_bereiden: 30
+tijd_wachten: 120
+wachten:
+  - "rijzen"
+  - "in de oven"
 foto: "/fotos/alblasserdams-suikerbrood.jpg"
 ingredienten:
   - "500 gram tarwebloem"

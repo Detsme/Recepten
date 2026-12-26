@@ -7,6 +7,10 @@ seizoen:
   - "Zomer"
   - "Herfst"
 personen: 6
+tijd_bereiden: 20
+tijd_wachten: 45
+wachten:
+  - "in de oven"
 oven: "180°C"
 bron: "Engels kookboek (Blackberry and Apple Crumble)"
 ingredienten:

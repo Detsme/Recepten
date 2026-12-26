@@ -2,6 +2,10 @@
 titel: "Rode saus"
 categorie: "Bijgerecht"
 personen: 1
+tijd_bereiden: 20
+tijd_wachten: 15
+wachten:
+  - "sudderen"
 ingredienten: []
 bereiding:
   - "Deel van olie afgieten"

@@ -4,6 +4,8 @@ categorie: "Hoofdgerecht"
 keuken: "Hollands"
 zwaarte: "Gemiddeld"
 personen: 4
+tijd_bereiden: 35
+tijd_wachten: 0
 foto: "/fotos/gevulde-paprika.jpg"
 foto_maker: "Mark Bonica"
 foto_licentie: "CC BY 2.0"

@@ -7,6 +7,10 @@ seizoen:
   - "Lente"
   - "Zomer"
 personen: 4
+tijd_bereiden: 15
+tijd_wachten: 180
+wachten:
+  - "invriezen"
 bron: "Allerhande 08-2012"
 ingredienten:
   - "250 g mascarpone"

@@ -4,6 +4,11 @@ categorie: "Gebak"
 keuken: "Overig"
 zwaarte: "Stevig"
 personen: 12
+tijd_bereiden: 75
+tijd_wachten: 225
+wachten:
+  - "afkoelen"
+  - "rijzen"
 oven: "180°C"
 bron: "Francesca Kookt! (francescakookt.nl)"
 ingredienten:

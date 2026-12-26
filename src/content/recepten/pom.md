@@ -4,6 +4,11 @@ categorie: "Hoofdgerecht"
 keuken: "Overig"
 zwaarte: "Stevig"
 personen: 6
+tijd_bereiden: 45
+tijd_wachten: 135
+wachten:
+  - "in de oven"
+  - "sudderen"
 oven: "170°C Hete lucht"
 ingredienten:
   - "1 zakje geraspte pomtajer (toko)"

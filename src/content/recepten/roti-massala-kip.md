@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Overig"
 zwaarte: "Stevig"
 personen: 4
+tijd_bereiden: 45
+tijd_wachten: 35
+wachten:
+  - "sudderen"
 bron: "SurinamCooking (surinamcooking.com)"
 ingredienten:
   - "Massala kip:"

@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 4
+tijd_bereiden: 10
+tijd_wachten: 30
+wachten:
+  - "weken"
 ingredienten:
   - "25 gram rozijnen"
   - "4 eetlepels rode port"

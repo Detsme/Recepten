@@ -6,6 +6,11 @@ zwaarte: "Stevig"
 seizoen:
   - "Winter"
 personen: 4
+tijd_bereiden: 15
+tijd_wachten: 90
+wachten:
+  - "in de oven"
+  - "weken"
 oven: "160°C"
 bron: "Engels kookboek (Bread and Butter Pudding)"
 ingredienten:

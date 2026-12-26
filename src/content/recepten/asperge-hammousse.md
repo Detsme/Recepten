@@ -6,6 +6,11 @@ zwaarte: "Licht"
 seizoen:
   - "Lente"
 personen: 4
+tijd_bereiden: 40
+tijd_wachten: 150
+wachten:
+  - "opstijven"
+  - "afkoelen"
 ingredienten:
   - "400 gram gekookte asperges"
   - "1 deciliter lobbig geklopte room"

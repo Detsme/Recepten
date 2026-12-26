@@ -4,6 +4,11 @@ categorie: "Gebak"
 keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 6
+tijd_bereiden: 45
+tijd_wachten: 75
+wachten:
+  - "in de oven"
+  - "rusten"
 oven: "175°C Hete lucht"
 foto: "/fotos/zanddeeg-appeltaart.jpg"
 foto_maker: "Dan Parsons"

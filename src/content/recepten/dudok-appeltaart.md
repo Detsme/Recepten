@@ -4,6 +4,11 @@ categorie: "Gebak"
 keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 10
+tijd_bereiden: 45
+tijd_wachten: 75
+wachten:
+  - "in de oven"
+  - "rusten"
 foto: "/fotos/dudok-appeltaart.jpg"
 foto_maker: "Shisma"
 foto_licentie: "CC BY 4.0"

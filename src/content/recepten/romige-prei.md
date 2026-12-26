@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 4
+tijd_bereiden: 25
+tijd_wachten: 20
+wachten:
+  - "in de oven"
 oven: "180°C Hete lucht"
 ingredienten:
   - "2 grote preien"

@@ -6,6 +6,11 @@ zwaarte: "Gemiddeld"
 seizoen:
   - "Zomer"
 personen: 12
+tijd_bereiden: 25
+tijd_wachten: 180
+wachten:
+  - "afkoelen"
+  - "in de oven"
 oven: "150°C Hete lucht"
 foto: "/fotos/duitse-kwarktaart-met-vruchten.jpg"
 foto_maker: "zingyyellow"

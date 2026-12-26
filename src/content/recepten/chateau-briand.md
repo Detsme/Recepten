@@ -6,6 +6,11 @@ zwaarte: "Stevig"
 past_bij:
   - "Champignonroomsaus voor rood vlees"
 personen: 6
+tijd_bereiden: 10
+tijd_wachten: 30
+wachten:
+  - "rusten"
+  - "in de oven"
 oven: "200°C Hete lucht"
 foto: "/fotos/chateau-briand.jpg"
 ingredienten:

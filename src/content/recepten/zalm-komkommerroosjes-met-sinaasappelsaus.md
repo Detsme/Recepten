@@ -4,6 +4,8 @@ categorie: "Voorgerecht"
 keuken: "Frans"
 zwaarte: "Licht"
 personen: 2
+tijd_bereiden: 25
+tijd_wachten: 0
 kcal: 285
 foto: "/fotos/zalm-komkommerroosjes-met-sinaasappelsaus.jpg"
 foto_maker: "Jasper from Union City"

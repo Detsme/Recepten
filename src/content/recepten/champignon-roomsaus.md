@@ -4,6 +4,8 @@ categorie: "Bijgerecht"
 keuken: "Frans"
 zwaarte: "Stevig"
 personen: 6
+tijd_bereiden: 15
+tijd_wachten: 0
 foto: "/fotos/champignon-roomsaus.jpg"
 foto_maker: "transcendancing"
 foto_licentie: "CC BY-SA 2.0"

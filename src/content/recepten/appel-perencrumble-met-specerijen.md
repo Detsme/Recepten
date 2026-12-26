@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 4
+tijd_bereiden: 25
+tijd_wachten: 25
+wachten:
+  - "in de oven"
 oven: "190°C"
 bron: "Carin Leenders-de Vries (caatkookt.nl)"
 ingredienten:

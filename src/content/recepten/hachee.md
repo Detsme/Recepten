@@ -7,6 +7,10 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 4
+tijd_bereiden: 30
+tijd_wachten: 180
+wachten:
+  - "stoven"
 oven: "150°C Hete lucht"
 kcal: 585
 foto: "/fotos/hachee.jpg"

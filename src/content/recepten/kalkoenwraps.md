@@ -2,6 +2,10 @@
 titel: "Kalkoenwraps"
 categorie: "Bijgerecht"
 personen: 4
+tijd_bereiden: 15
+tijd_wachten: 30
+wachten:
+  - "opstijven"
 foto: "/fotos/kalkoenwraps.jpg"
 foto_maker: "Takeaway"
 foto_licentie: "CC BY-SA 3.0"

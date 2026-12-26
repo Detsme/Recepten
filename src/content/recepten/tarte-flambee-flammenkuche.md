@@ -4,6 +4,11 @@ categorie: "Hoofdgerecht"
 keuken: "Frans"
 zwaarte: "Gemiddeld"
 personen: 6
+tijd_bereiden: 30
+tijd_wachten: 60
+wachten:
+  - "rijzen"
+  - "in de oven"
 oven: "200°C Hete lucht"
 foto: "/fotos/tarte-flambee-flammenkuche.jpg"
 foto_maker: "Lulu Durand"

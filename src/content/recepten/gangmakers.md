@@ -4,6 +4,11 @@ categorie: "Gebak"
 keuken: "Hollands"
 zwaarte: "Gemiddeld"
 personen: 45
+tijd_bereiden: 75
+tijd_wachten: 60
+wachten:
+  - "in de oven"
+  - "rusten"
 oven: "210°C Hete lucht"
 ingredienten:
   - "500 gram tarwebloem"

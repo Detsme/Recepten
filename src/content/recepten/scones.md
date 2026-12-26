@@ -4,6 +4,11 @@ categorie: "Hoofdgerecht"
 keuken: "Overig"
 zwaarte: "Gemiddeld"
 personen: 7
+tijd_bereiden: 25
+tijd_wachten: 90
+wachten:
+  - "weken"
+  - "afkoelen"
 oven: "220°C Hete lucht"
 foto: "/fotos/scones.jpg"
 foto_maker: "Benson Kua from Toronto, Canada"

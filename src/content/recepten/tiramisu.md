@@ -4,6 +4,10 @@ categorie: "Nagerecht"
 keuken: "Italiaans"
 zwaarte: "Stevig"
 personen: 4
+tijd_bereiden: 30
+tijd_wachten: 120
+wachten:
+  - "opstijven"
 foto: "/fotos/tiramisu.jpg"
 foto_maker: "Javier Lastras"
 foto_licentie: "CC BY 2.0"

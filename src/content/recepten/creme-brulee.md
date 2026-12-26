@@ -4,6 +4,11 @@ categorie: "Nagerecht"
 keuken: "Frans"
 zwaarte: "Stevig"
 personen: 8
+tijd_bereiden: 30
+tijd_wachten: 285
+wachten:
+  - "opstijven"
+  - "afkoelen"
 oven: "190°C"
 bron: "Restaurant 't Jachthuis, Warnsveld"
 ingredienten:

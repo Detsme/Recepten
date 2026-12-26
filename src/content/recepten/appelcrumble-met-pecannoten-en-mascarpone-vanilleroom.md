@@ -7,6 +7,11 @@ seizoen:
   - "Herfst"
   - "Winter"
 personen: 6
+tijd_bereiden: 30
+tijd_wachten: 50
+wachten:
+  - "in de oven"
+  - "rusten"
 oven: "200°C"
 foto: "/fotos/appelcrumble-met-pecannoten-en-mascarpone-vanilleroom.jpg"
 foto_maker: "jeffreyw"

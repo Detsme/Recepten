@@ -4,6 +4,10 @@ categorie: "Bijgerecht"
 keuken: "Frans"
 zwaarte: "Stevig"
 personen: 6
+tijd_bereiden: 25
+tijd_wachten: 10
+wachten:
+  - "sudderen"
 foto: "/fotos/champignonroomsaus-voor-rood-vlees.jpg"
 ingredienten:
   - "restjes van runderhaas"

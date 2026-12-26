@@ -2,6 +2,11 @@
 titel: "Appelcrumble zonder boter en met minder suiker"
 categorie: "Nagerecht"
 personen: 4
+tijd_bereiden: 15
+tijd_wachten: 45
+wachten:
+  - "in de oven"
+  - "afkoelen"
 oven: "180°C"
 bron: "Eigen twist"
 ingestuurd_door: "Heleen v Det"

@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Hollands"
 zwaarte: "Stevig"
 personen: 4
+tijd_bereiden: 30
+tijd_wachten: 180
+wachten:
+  - "stoven"
 bron: "Familie over de kook (familieoverdekook.nl)"
 ingredienten:
   - "800 g kipfilet of kippendijen"

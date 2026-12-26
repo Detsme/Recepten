@@ -2,6 +2,8 @@
 titel: "Spaanse churros"
 categorie: "Overig"
 personen: 8
+tijd_bereiden: 40
+tijd_wachten: 0
 foto: "/fotos/spaanse-churros.jpg"
 foto_maker: "Krista"
 foto_licentie: "CC BY 2.0"

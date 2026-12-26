@@ -2,6 +2,8 @@
 titel: "Foeyonghai met garnalen"
 categorie: "Overig"
 personen: 4
+tijd_bereiden: 40
+tijd_wachten: 0
 kcal: 575
 foto: "/fotos/foeyonghai-met-garnalen.jpg"
 foto_maker: "RIchie Adiyat from Djakarta, Endonesa"

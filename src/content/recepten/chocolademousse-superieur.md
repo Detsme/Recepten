@@ -4,6 +4,10 @@ categorie: "Nagerecht"
 keuken: "Frans"
 zwaarte: "Stevig"
 personen: 6
+tijd_bereiden: 25
+tijd_wachten: 240
+wachten:
+  - "opstijven"
 foto: "/fotos/chocolademousse-superieur.jpg"
 foto_maker: "Crystl"
 foto_licentie: "CC BY 2.0"

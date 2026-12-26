@@ -3,6 +3,11 @@ titel: "Chocoladetaart"
 categorie: "Gebak"
 zwaarte: "Stevig"
 personen: 10
+tijd_bereiden: 45
+tijd_wachten: 120
+wachten:
+  - "afkoelen"
+  - "in de oven"
 oven: "180°C Hete lucht"
 foto: "/fotos/chocoladetaart.jpg"
 foto_maker: "JIP"

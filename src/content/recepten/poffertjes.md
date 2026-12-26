@@ -4,6 +4,10 @@ categorie: "Hoofdgerecht"
 keuken: "Hollands"
 zwaarte: "Gemiddeld"
 personen: 6
+tijd_bereiden: 40
+tijd_wachten: 30
+wachten:
+  - "rijzen"
 foto: "/fotos/poffertjes.jpg"
 foto_maker: "Illustratedjc"
 foto_licentie: "CC BY-SA 4.0"

@@ -4,6 +4,11 @@ categorie: "Gebak"
 keuken: "Duits"
 zwaarte: "Gemiddeld"
 personen: 12
+tijd_bereiden: 25
+tijd_wachten: 75
+wachten:
+  - "in de oven"
+  - "rusten"
 oven: "200°C Hete lucht"
 foto: "/fotos/duitse-kwarktaart-met-deegbodem.jpg"
 foto_maker: "MyName (Claus Ableiter)"
