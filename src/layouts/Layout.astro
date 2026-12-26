@@ -15,9 +15,10 @@ interface Props {
   title?: string;
   description?: string;
   actief?: string;
+  image?: string;
 }
 const { taal, en, t, pad } = vertaler(Astro.url);
-const { title, description = t('De verzamelde recepten van Marleen, Peter en Steven.'), actief } = Astro.props;
+const { title, description = t('De verzamelde recepten van Marleen, Peter en Steven.'), actief, image } = Astro.props;
 const fullTitle = title ? `${title} · Detsme Recepten` : 'Detsme Recepten';
 const alleIds = (await getCollection('recepten')).map((r) => r.id);
 const nav = categorieen.map((c) => ({ c, href: pad(`/categorie/${catSlug(c)}/`), label: t(catInfo[c].meervoud) }));
@@ -46,6 +47,14 @@ const inEn = `/en${inNl}`;
         </>
       )
     }
+    <meta property="og:site_name" content="Detsme Recepten" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={en ? 'en_GB' : 'nl_NL'} />
+    <meta property="og:title" content={title ?? 'Detsme Recepten'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <title>{fullTitle}</title>
   </head>
   <body data-recepten={alleIds.join(',')}>

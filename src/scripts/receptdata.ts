@@ -14,6 +14,8 @@ export interface Recept {
   personen: number;
   ingredienten: string[];
   varianten: Variant[];
+  /** Supermarket department per ingredient line, see afdelingen.ts. */
+  afd: Record<string, string>;
 }
 
 // The variation a reader picked per recipe (index into varianten), stored in this browser.

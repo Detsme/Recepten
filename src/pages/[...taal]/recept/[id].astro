@@ -32,6 +32,7 @@ const varianten = await Promise.all(
   })),
 );
 const menu = await combinaties(recept);
+const deelUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 // Split "1,5 kg bloem" into a scalable quantity and the rest.
 const QTY = /^(\d+(?:[.,]\d+)?(?:\/\d+)?)(?:\s*(?:-|a|à|tot|to)\s*(\d+(?:[.,]\d+)?))?(?=\s|$)/i;
@@ -76,7 +77,7 @@ const licentieUrl = (l: string) => {
 const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].includes(cat);
 ---
 
-<Layout title={d.titel} description={t('{0}: {1}. Recept van Detsme.', t(d.categorie), d.titel)} actief={d.categorie}>
+<Layout title={d.titel} description={t('{0}: {1}. Recept van Detsme.', t(d.categorie), d.titel)} actief={d.categorie} image={d.foto}>
   <article class="recept wrap" data-personen={d.personen ?? ''} data-id={recept.id}>
     <nav class="terug" aria-label={t('Kruimelpad')}><a href={pad('/')}>Home</a> › <a href={pad(`/categorie/${catSlug(d.categorie)}/`)}>{t(catInfo[d.categorie].meervoud)}</a></nav>
 
@@ -98,6 +99,12 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
           </button>
           <button type="button" id="wakker" class="knop" hidden>{t('☀️ Scherm aan houden')}</button>
           <button type="button" id="print" class="knop">{t('🖨️ Printen')}</button>
+          <button type="button" id="delen" class="knop" data-url={deelUrl} data-titel={d.titel} aria-expanded="false" aria-controls="deel-menu">{t('📤 Delen')}</button>
+          <div id="deel-menu" class="deel-menu" hidden>
+            <a class="knop" href={`https://wa.me/?text=${encodeURIComponent(`${d.titel} ${deelUrl}`)}`} target="_blank" rel="noopener">WhatsApp</a>
+            <a class="knop" href={`mailto:?subject=${encodeURIComponent(d.titel)}&body=${encodeURIComponent(`${d.titel}\n${deelUrl}`)}`}>{t('E-mail')}</a>
+            <button type="button" id="deel-kopie" class="knop">{t('Link kopiëren')}</button>
+          </div>
         </div>
       </div>
       {
@@ -457,6 +464,35 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
 
   document.getElementById('print')!.addEventListener('click', () => window.print());
 
+  // --- Share -----------------------------------------------------------------
+  // Phones and tablets get their own share sheet (WhatsApp, Messages, mail...);
+  // a computer gets a small menu, because the Windows share window is awkward.
+  const delen = document.getElementById('delen') as HTMLButtonElement;
+  const deelMenu = document.getElementById('deel-menu')!;
+  const deelUrl = delen.dataset.url!;
+  const aanraak = matchMedia('(pointer: coarse)').matches;
+  delen.addEventListener('click', async () => {
+    if (aanraak && navigator.share) {
+      try {
+        await navigator.share({ title: delen.dataset.titel, url: deelUrl });
+      } catch {
+        /* cancelled */
+      }
+      return;
+    }
+    deelMenu.hidden = !deelMenu.hidden;
+    delen.setAttribute('aria-expanded', String(!deelMenu.hidden));
+  });
+  const kopie = document.getElementById('deel-kopie') as HTMLButtonElement;
+  kopie.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(deelUrl);
+      kopie.textContent = t('✓ Link gekopieerd');
+    } catch {
+      prompt(t('Kopieer deze link:'), deelUrl);
+    }
+  });
+
   // --- Variations ----------------------------------------------------------
   const receptId = art.dataset.id!;
   function toonVariant(kies: string) {
@@ -576,6 +612,15 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
+  }
+  .deel-menu:not([hidden]) {
+    flex-basis: 100%;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .deel-menu a {
+    text-decoration: none;
   }
   .fav-knop {
     color: var(--pink-ink);

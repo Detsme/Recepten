@@ -4,11 +4,19 @@
 import { getCollection } from 'astro:content';
 import { vertaler } from '../lib/taal';
 import { variantenPerRecept } from '../lib/varianten';
+import { afdelingVan } from '../scripts/afdelingen';
 
 const { lees, leesAlle, opTitel } = vertaler(Astro.url);
 
 const varianten = await variantenPerRecept();
-const recepten = opTitel(await getCollection('recepten')).map((r) => ({
+const recepten = opTitel(await getCollection('recepten')).map((r) => {
+  // Supermarket department per (translated) ingredient line, worked out from the Dutch text.
+  const afd: Record<string, string> = {};
+  const zet = (regels: string[]) => regels.forEach((nl) => !/:\s*$/.test(nl) && (afd[lees(nl)] = afdelingVan(nl)));
+  zet(r.data.ingredienten);
+  (varianten.get(r.id) ?? []).forEach((v) => zet(v.data.erbij));
+  return {
+    afd,
     varianten: (varianten.get(r.id) ?? []).map((v) => ({
       naam: lees(v.data.naam),
       erbij: leesAlle(v.data.erbij),
@@ -21,7 +29,8 @@ const recepten = opTitel(await getCollection('recepten')).map((r) => ({
     foto: r.data.foto ?? '',
     personen: r.data.personen ?? 0,
     ingredienten: leesAlle(r.data.ingredienten),
-  }));
+  };
+});
 
 // Escape '<' so the JSON can never close the script tag.
 const json = JSON.stringify(recepten).replace(/</g, '\\u003c');
