@@ -9,7 +9,7 @@ seizoen:
 personen: 4
 oven: "200°C"
 tijd_bereiden: 45
-tijd_wachten: 45
+tijd_wachten: 50
 wachten:
   - "in de oven"
   - "rusten"
@@ -42,16 +42,26 @@ ingredienten:
 benodigdheden:
   - "Grote ovenschaal"
 bereiding:
-  - "Snipper de ui, hak de knoflook fijn en snijd de wortel en de bleekselderij in kleine blokjes."
-  - "Verhit de olie in een grote pan en bak de ui en knoflook 2 minuten zachtjes."
-  - "Doe het gehakt erbij en bak het rul. Voeg wortel, bleekselderij, oregano en tijm toe en bak 5 minuten mee."
-  - "Roer de tomatenpuree erdoor en bak 1 minuut mee. Voeg de gezeefde tomaten, de tomatenblokjes en het verkruimelde bouillonblokje toe. Laat de saus met de deksel half op 20 minuten zachtjes pruttelen en breng op smaak met peper en zout."
-  - "Verwarm de oven voor op 200°C. Snijd de mozzarella in plakjes."
-  - "Maak de bechamelsaus: smelt de boter in een pan, roer de bloem erdoor en laat 1 minuut garen. Giet er al roerend scheutje voor scheutje de melk bij tot een gladde saus. Laat 2 minuten zachtjes koken en breng op smaak met peper en zout."
-  - "Schep een laagje gehaktsaus in de ovenschaal en leg er lasagnebladen op. Daarop weer gehaktsaus, een laagje bechamel en wat mozzarella. Herhaal tot alles op is en eindig met bechamel en mozzarella."
-  - "Strooi de geraspte kaas erover en bak de lasagne in 40 minuten goudbruin in het midden van de oven."
-  - "Laat de lasagne 5 minuten rusten, dan snijd je hem mooi in stukken."
+  - "Verwarm de oven voor op 200°C."
+  - "Snipper de ui en de knoflook en fruit ze in een grote pan in 1 eetlepel olie."
+  - "Snijd de wortel en de bleekselderij in kleine stukjes en doe ze erbij."
+  - "Voeg na een paar minuten het gehakt toe en bak het mee."
+  - "Roer de oregano, de tijm en de tomatenpuree erdoor."
+  - "Doe de tomatenblokjes en de gezeefde tomaten erbij en verkruimel het bouillonblokje erboven. Laat de saus ongeveer 30 minuten pruttelen."
+  - "Breng de saus eventueel nog op smaak met een snufje peper en zout."
+  - "Maak intussen de bechamelsaus: smelt de boter in een pannetje, voeg de bloem toe en bak deze roux 3 minuten zachtjes."
+  - "Giet er beetje bij beetje de melk bij en roer met een garde tot een gladde saus. Blijf goed roeren, want de saus dikt snel in. Breng op smaak met peper, zout en eventueel wat nootmuskaat."
+  - "Snijd de mozzarella in dunne plakjes en vet de ovenschaal in met een beetje olie of boter."
+  - "Schep een klein laagje tomatensaus op de bodem en leg er 3 lasagnebladen op. Daarop tomatensaus, wat bechamelsaus en een paar plakjes mozzarella. Herhaal tot alles op is en eindig met tomatensaus, bechamelsaus en mozzarella."
+  - "Bestrooi de lasagne met de geraspte kaas en zet hem 45 minuten in de oven."
+  - "Kijk of de lasagnebladen gaar zijn. Laat de lasagne een paar minuten staan, zodat hij steviger wordt, en snijd hem dan in stukken."
 ---
 ## Tip
 
-Een snuf nootmuskaat in de bechamelsaus maakt hem extra lekker. De lasagne kun je een dag van tevoren maken: dek hem af, zet hem in de koelkast en bak hem 10 minuten langer.
+De lasagnebladen hoef je niet voor te koken. Doe je dat wel, dan is de lasagne al na ongeveer 25 minuten in de oven klaar.
+
+Waterige lasagne? Laat de tomatensaus goed inkoken tot hij dik is, en laat de lasagne na de oven even rusten voordat je hem aansnijdt.
+
+Invriezen kan prima, gebakken of ongebakken. Laat hem in de koelkast ontdooien en warm hem op in de oven.
+
+De lasagne kun je ook een dag van tevoren maken: dek hem af, zet hem in de koelkast en bak hem 10 minuten langer.
