@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.club-build/
 .astro/
 .DS_Store
 public/api/_config.php

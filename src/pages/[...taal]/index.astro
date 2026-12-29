@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { isClub } from '../../lib/variant';
 import Layout from '../../layouts/Layout.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import StevenKaart from '../../components/StevenKaart.astro';
@@ -45,9 +46,16 @@ const secties = categorieen
       </p>
     </section>
 
-    <section class="wrap sectie">
-      <StevenKaart />
-    </section>
+    {
+      isClub ? (
+        // A cooking club gets its own welcome (logo, next club evening) here, filled in by PHP.
+        <Fragment set:html="<!--CLUB_WELKOM-->" />
+      ) : (
+        <section class="wrap sectie">
+          <StevenKaart />
+        </section>
+      )
+    }
 
     <section class="wrap sectie">
       <h2 class="lijnkop">{t('Uitgelicht uit eigen keuken')}</h2>
@@ -129,7 +137,7 @@ const secties = categorieen
     document.getElementById('startpagina')!.hidden = true;
     sectie.hidden = false;
     (document.getElementById('q') as HTMLInputElement).value = q;
-    document.title = `${t('Zoeken: {0}', q)} · Detsme Recepten`;
+    document.title = `${t('Zoeken: {0}', q)} · ${document.title}`;
   }
 </script>
 

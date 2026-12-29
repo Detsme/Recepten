@@ -1,5 +1,7 @@
 // Anonymous visitor counter: sends only the page and whether it is the start of a visit.
 // Nothing is stored in the visitor's browser and the server keeps daily totals only.
+import { kaalPad } from './taal';
+
 function tel() {
   let eigenApparaat = false;
   try {
@@ -21,7 +23,7 @@ function tel() {
   fetch('/api/teller.php', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pad: location.pathname, start }),
+    body: JSON.stringify({ pad: kaalPad(), start }),
     keepalive: true,
   }).catch(() => {});
 }

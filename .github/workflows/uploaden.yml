@@ -62,6 +62,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           test -f dist/.htaccess && test -f dist/api/.htaccess && test -f dist/beheer/.htaccess
+          test -f dist/club/.htaccess && test -f dist/club/index.php && test -f dist/club/_site/index.html
           php -r 'file_put_contents("dist/api/_config.php", "<?php\nreturn " . var_export([
             "setupcode" => getenv("SETUPCODE") ?: "",
             "github_token" => getenv("GH_TOKEN_BEHEER") ?: "",

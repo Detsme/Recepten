@@ -75,6 +75,7 @@ export function initVragen(blok: HTMLElement) {
           vraag: f.get('vraag'),
           website: f.get('website'),
           recept,
+          club: document.documentElement.dataset.club || '',
           bedenktijd: Math.round((Date.now() - geladen) / 1000),
         }),
       });

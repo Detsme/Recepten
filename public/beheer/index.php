@@ -179,6 +179,7 @@ function tabs(string $p, int $open, int $nieuw): void
         . $link('recepten', '📖', 'Recepten')
         . $link('scannen', '📷', 'Scannen', 0, 'breed')
         . $link('cijfers', '📊', 'Cijfers')
+        . $link('kookclubs', '🍳', 'Kookclubs', (int) platform()->query("SELECT COUNT(*) FROM clubs WHERE status = 'aangevraagd'")->fetchColumn())
         . '</nav><nav class="onderbalk" aria-label="Snel naar">'
         . $link('vragen', '💬', 'Vraag beantwoorden', $open)
         . $link('inzendingen', '📥', 'Recept beoordelen', $nieuw)
@@ -194,7 +195,7 @@ function voet(): void
 // ---- Input checks ------------------------------------------------------------------------
 $p = $_GET['p'] ?? '';
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
-if ($post && !hash_equals($_SESSION['csrf'] ?? '', (string) ($_POST['csrf'] ?? ''))) {
+if ($post && !(($_SESSION['csrf'] ?? '') !== '' && hash_equals($_SESSION['csrf'], (string) ($_POST['csrf'] ?? '')))) {
     naar('/beheer/', 'De pagina was verlopen. Probeer het nog eens.');
 }
 $f = fn(string $k, int $max = 200, bool $regels = false) => tekst($_POST[$k] ?? '', $max, $regels);
@@ -309,7 +310,7 @@ if ($p === 'vraag') {
     $r = recepten()[$v['recept']] ?? null;
     kop('Vraag beantwoorden', $wie); ?>
     <p class="meta">
-        <?= h($v['naam']) ?> · <?= datum($v['gesteld']) ?> ·
+        <?= h($v['naam']) ?><?= ($v['club'] ?? '') !== '' ? ' <span class="label">' . h($v['club']) . '</span>' : '' ?> · <?= datum($v['gesteld']) ?> ·
         <?= $r ? 'over <a href="/recept/' . h($v['recept']) . '/" target="_blank">' . h($r['titel']) . '</a>' : 'algemene vraag' ?>
         <?= $v['status'] === 'beantwoord' ? '· <span class="label groen">op de site</span>' : ($v['status'] === 'verborgen' ? '· <span class="label">verborgen</span>' : '') ?>
     </p>
@@ -348,7 +349,7 @@ if ($p === 'vragen' || $p === '') {
     <ul class="lijst">
         <?php foreach ($lijst as $v): $r = recepten()[$v['recept']] ?? null; ?>
             <li><a href="?p=vraag&amp;id=<?= (int) $v['id'] ?>">
-                <span class="meta"><?= h($v['naam']) ?> · <?= datum($v['gesteld']) ?> · <?= $r ? h($r['titel']) : 'algemeen' ?></span>
+                <span class="meta"><?= h($v['naam']) ?><?= ($v['club'] ?? '') !== '' ? ' · ' . h($v['club']) : '' ?> · <?= datum($v['gesteld']) ?> · <?= $r ? h($r['titel']) : 'algemeen' ?></span>
                 <span class="tekst"><?= h(mb_strimwidth($v['vraag'], 0, 140, '…')) ?></span>
             </a></li>
         <?php endforeach ?>
@@ -453,7 +454,7 @@ if ($p === 'inzending') {
     $cats = categorieen();
     kop($variant ? 'Variant redigeren' : 'Recept redigeren', $wie); ?>
     <p class="meta">
-        Ontvangen <?= datum($i['ontvangen']) ?>
+        Ontvangen <?= datum($i['ontvangen']) ?><?= ($i['club'] ?? '') !== '' ? ' via ' . h($i['club']) : '' ?>
         <?= $i['email'] !== '' ? '· <a href="mailto:' . h($i['email']) . '">' . h($i['email']) . '</a>' : '' ?>
         <?= $i['status'] === 'geplaatst' ? '· <span class="label groen">geplaatst</span>' : ($i['status'] === 'afgewezen' ? '· <span class="label">afgewezen</span>' : '') ?>
     </p>
@@ -538,7 +539,7 @@ if ($p === 'inzendingen') {
                 ? (recepten()[$d['recept'] ?? '']['titel'] ?? '?') . ': ' . ($d['variantnaam'] ?? '')
                 : ($d['titel'] ?? ''); ?>
             <li><a href="?p=inzending&amp;id=<?= (int) $i['id'] ?>">
-                <span class="meta"><span class="label"><?= $i['soort'] === 'variant' ? 'variant' : 'recept' ?></span> <?= h($i['naam']) ?> · <?= datum($i['ontvangen']) ?></span>
+                <span class="meta"><span class="label"><?= $i['soort'] === 'variant' ? 'variant' : 'recept' ?></span> <?= h($i['naam']) ?><?= ($i['club'] ?? '') !== '' ? ' · ' . h($i['club']) : '' ?> · <?= datum($i['ontvangen']) ?></span>
                 <span class="tekst"><?= h($titel) ?></span>
             </a></li>
         <?php endforeach ?>
@@ -638,6 +639,10 @@ if ($p === 'scannen') {
 // ---- Account ------------------------------------------------------------------------------
 if ($p === 'cijfers') {
     require __DIR__ . '/_cijfers.php';
+    exit;
+}
+if ($p === 'kookclubs') {
+    require __DIR__ . '/_kookclubs.php';
     exit;
 }
 

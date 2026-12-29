@@ -1,7 +1,7 @@
 <?php
 // POST a recipe or a variation; it waits in the beheer panel until an editor places it.
 declare(strict_types=1);
-require __DIR__ . '/_lib.php';
+require_once __DIR__ . '/_lib.php';
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_uit(['ok' => false], 405);
@@ -63,14 +63,15 @@ try {
     }
 
     db()->beginTransaction();
-    db()->prepare('INSERT INTO inzendingen (soort, naam, email, data, ontvangen) VALUES (?, ?, ?, ?, ?)')
-        ->execute([$soort, $naam, $email, json_encode($d, JSON_UNESCAPED_UNICODE), nu()]);
+    $club = club_herkomst($in['club'] ?? '');
+    db()->prepare('INSERT INTO inzendingen (soort, naam, email, data, ontvangen, club) VALUES (?, ?, ?, ?, ?, ?)')
+        ->execute([$soort, $naam, $email, json_encode($d, JSON_UNESCAPED_UNICODE), nu(), $club]);
     if ($foto !== '' && file_put_contents(foto_pad((int) db()->lastInsertId()), $foto) !== strlen($foto)) {
         throw new RuntimeException('Foto opslaan mislukt.'); // nothing is stored; the visitor sees an error
     }
     db()->commit();
 
-    meld(($soort === 'variant' ? 'Nieuwe variant' : 'Nieuw recept') . " ingestuurd: $titel", "Ingestuurd door $naam.", 'inzendingen');
+    meld(($soort === 'variant' ? 'Nieuwe variant' : 'Nieuw recept') . " ingestuurd: $titel", "Ingestuurd door $naam" . ($club !== '' ? " ($club)" : '') . '.', 'inzendingen');
     json_uit(['ok' => true]);
 } catch (Throwable $e) {
     error_log('[detsme insturen] ' . $e->getMessage());

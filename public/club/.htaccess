@@ -1,0 +1,24 @@
+# Kookclubs: every address under /club/ goes to index.php, except the built assets and the app's own css/js.
+DirectoryIndex index.php
+Options -Indexes
+
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^_site/_astro/ - [L]
+RewriteRule ^(club\.css|club\.js)$ - [L]
+RewriteRule ^ index.php [L,QSA]
+
+<FilesMatch "^_.*\.(php|txt)$|^LEESMIJ">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^index\.php$">
+  Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

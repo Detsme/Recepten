@@ -1,0 +1,5 @@
+<?php
+// Copy this folder's two files into the folder of a club subdomain (e.g. domains/detsme.nl/public_html/pollepel/
+// or wherever the hosting puts the subdomain). Everything is then served by the normal club app.
+// Adjust the path below if the subdomain folder is not directly inside the main web folder.
+require dirname(__DIR__) . '/club/index.php';

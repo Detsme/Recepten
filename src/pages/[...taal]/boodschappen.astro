@@ -100,6 +100,31 @@ const { t, pad } = vertaler(Astro.url);
   let vinkjes: string[] = lees(K_VINK, []);
   let los: string[] = lees(K_LOS, []);
 
+  // --- A menu from elsewhere, e.g. a cooking club: ?voeg=<id>:<persons>,<id>:<persons> -----------
+  // Puts those recipes in the menu with that number of persons; unknown recipes are skipped.
+  const voeg = new URLSearchParams(location.search).get('voeg');
+  let menuErbij = false;
+  if (voeg !== null) {
+    const favs = getFavorieten();
+    for (const deel of voeg.split(',')) {
+      const [id = '', n = ''] = deel.split(':');
+      const r = alle.get(id.trim());
+      if (!r) continue;
+      if (!favs.includes(r.id)) favs.push(r.id);
+      const p = Math.round(Number(n));
+      if (p >= 1) personen[r.id] = Math.min(99, p);
+      menuErbij = true;
+    }
+    if (menuErbij) {
+      schrijf('detsme-favorieten', favs);
+      schrijf(K_PERS, personen);
+      document.dispatchEvent(new CustomEvent('favorieten', { detail: favs }));
+    }
+    const url = new URL(location.href);
+    url.searchParams.delete('voeg');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }
+
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
   /** The current menu: favourite recipes with their (scaled) ingredient lines. */
@@ -250,11 +275,11 @@ const { t, pad } = vertaler(Astro.url);
     );
   }
 
-  function meld(bericht: string) {
+  function meld(bericht: string, ms = 3000) {
     const el = document.getElementById('melding')!;
     el.textContent = bericht;
     el.hidden = false;
-    setTimeout(() => (el.hidden = true), 3000);
+    setTimeout(() => (el.hidden = true), ms);
   }
   /** The text to share, after asking about the ultra-fresh things; '' if there is nothing (or cancelled). */
   async function nietsTeDoen() {
@@ -370,6 +395,7 @@ const { t, pad } = vertaler(Astro.url);
 
   document.addEventListener('favorieten', toon);
   toon();
+  if (menuErbij) meld(t('Het menu staat op je boodschappenlijst'), 6000);
 </script>
 
 <style>

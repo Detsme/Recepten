@@ -5,6 +5,11 @@ export const siteEn: Record<string, string> = {
   'De verzamelde recepten van Marleen, Peter en Steven.': 'The collected recipes of Marleen, Peter and Steven.',
   'Uit eigen keuken · sinds 2005': 'From our own kitchen · since 2005',
   'Detsme Recepten, naar de startpagina': 'Detsme Recepten, to the home page',
+  // Cooking club variant (DETSME_VARIANT=club)
+  'Met de recepten van detsme.nl': 'With the recipes of detsme.nl',
+  '{0}, naar de startpagina': '{0}, to the home page',
+  'Onze club': 'Our club',
+  'Een kookclub op detsme.nl': 'A cooking club on detsme.nl',
   'Vraag het Steven': 'Ask Steven',
   '💬 Vraag het Steven': '💬 Ask Steven',
   '🛒 Boodschappen': '🛒 Shopping list',

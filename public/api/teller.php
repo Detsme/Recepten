@@ -2,7 +2,7 @@
 // POST {pad, start} → adds one page view (and one visit if start) to the totals of today.
 // Anonymous by design: no address, browser, cookie or any other trace of the visitor is kept.
 declare(strict_types=1);
-require __DIR__ . '/_lib.php';
+require_once __DIR__ . '/_lib.php';
 
 const ROBOT = '/(?<!cu)bot|crawl|spider|slurp|preview|headless|lighthouse|scan|monitor|facebookexternalhit|whatsapp|python|curl|wget|java\/|go-http|node|axios|okhttp/i';
 

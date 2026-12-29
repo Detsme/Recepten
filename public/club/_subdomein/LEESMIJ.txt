@@ -1,0 +1,16 @@
+Een kookclub op een eigen subdomein (bijvoorbeeld pollepel.detsme.nl)
+=====================================================================
+
+Elke club werkt al meteen op https://www.detsme.nl/club/<korte-naam>/. Een eigen subdomein is extra.
+
+1. Mijn Antagonist / DirectAdmin: maak het subdomein aan (Subdomeinen beheren), bijvoorbeeld "pollepel".
+2. Zet SSL aan voor het subdomein (Let's Encrypt, in DirectAdmin bij SSL-certificaten).
+3. Zet de twee voorbeeldbestanden uit deze map in de map van het subdomein, en hernoem ze:
+   index.php.voorbeeld -> index.php   en   htaccess.voorbeeld -> .htaccess
+   Staat die map niet direct in de hoofdmap van de website, pas dan het pad in index.php aan.
+4. Beheer van detsme.nl > Kookclubs > de club > Eigen adres: vul "pollepel.detsme.nl" in.
+
+Herinneringen (optioneel, maar netjes):
+  DirectAdmin > Cronjobs, elke dag om 9:00:
+  php /home/<account>/domains/detsme.nl/public_html/club/_herinner.php
+Zonder cronjob gaan de herinneringen ook, bij het eerste bezoek aan de club.

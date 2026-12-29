@@ -1,0 +1,187 @@
+<?php
+// Front door of every kookclub.
+//   www.detsme.nl/club/<naam>/…   → club <naam>, address base /club/<naam>
+//   <naam>.detsme.nl/…            → the same club on its own subdomain, base '' (see _subdomein/)
+// Recipe pages come from the club build of the site (_site/), with the club's name and logo filled
+// in; everything under /onze-club is the members' part (PHP).
+declare(strict_types=1);
+require __DIR__ . '/_kern.php';
+
+/** Look of the welcome block on the club's homepage. */
+const WELKOM_CSS = '.club-welkom{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:8px 0 28px;padding:20px;border-radius:16px;background:var(--club-licht,#e6f0e8)}.club-welkom img{width:120px;height:120px;object-fit:contain;flex:none}.club-welkom h1{margin:0 0 4px}.club-welkom p{margin:4px 0}.club-welkom .club-knop{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:var(--club,#3f7d4e);color:#fff;text-decoration:none;font-weight:600}.club-welkom .club-taak{font-weight:600}@media (max-width:520px){.club-welkom img{width:84px;height:84px}}';
+
+header('X-Robots-Tag: noindex, nofollow');
+header('Referrer-Policy: same-origin');
+
+$host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
+$pad = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+if (str_contains($pad, "\0") || str_contains($pad, '..')) {
+    http_response_code(400);
+    exit;
+}
+
+// Files of the app itself, whatever the address.
+if (preg_match('~/club-app\.(css|js)$~', $pad, $m)) statisch(__DIR__ . '/club.' . $m[1]);
+if ($pad === '/club/club-logo') {
+    $GLOBALS['ctx']['club'] = ['kleur' => '#5f8f40'];
+    header('Content-Type: image/svg+xml');
+    header('Cache-Control: public, max-age=86400');
+    echo standaard_logo();
+    exit;
+}
+
+// Which club?
+$club = null;
+$rest = $pad;
+$q = platform()->prepare("SELECT * FROM clubs WHERE domein = ? AND domein != ''");
+$q->execute([$host]);
+$club = $q->fetch() ?: null;
+if ($club) {
+    $GLOBALS['ctx']['subdomein'] = true;
+} elseif (preg_match('~^/club/([a-z0-9-]{2,40})(/.*)?$~', $pad, $m) && $m[1] !== '_site') {
+    $q = platform()->prepare('SELECT * FROM clubs WHERE slug = ?');
+    $q->execute([$m[1]]);
+    $club = $q->fetch() ?: null;
+    $rest = $m[2] ?? '';
+    if ($club && $rest === '') {
+        header('Location: /club/' . $club['slug'] . '/', true, 301);
+        exit;
+    }
+    $GLOBALS['ctx']['basis'] = '/club/' . $m[1];
+} elseif (preg_match('~^/club/?$~', $pad) || str_starts_with($pad, '/club/aanvragen')) {
+    require __DIR__ . '/_platform.php';
+    platform_pagina($pad);
+    exit;
+}
+if ($club && $GLOBALS['ctx']['subdomein'] && str_starts_with($rest, '/club/_site/_astro/')) {
+    statisch(__DIR__ . substr($rest, 5));
+}
+if (!$club || $club['status'] !== 'actief') {
+    http_response_code(404);
+    $GLOBALS['ctx']['club'] = ['id' => 0, 'naam' => 'Kookclub', 'kleur' => '#3f7d4e', 'slug' => ''];
+    require __DIR__ . '/_opmaak.php';
+    kale_pagina('Deze kookclub bestaat niet', '<p>Er is (nog) geen kookclub op dit adres. Kijk of het adres goed is gespeld.</p>'
+        . '<p><a class="knop" href="/club/">Zelf een kookclub beginnen</a></p>');
+    exit;
+}
+$GLOBALS['ctx']['club'] = $club;
+
+// Files of the main site that a club on its own subdomain also needs.
+if ($GLOBALS['ctx']['subdomein']) {
+    $web = dirname(__DIR__);
+    if (preg_match('~^/fotos/[a-z0-9._/-]+$~i', $rest) || $rest === '/favicon.svg') statisch($web . $rest);
+    if (preg_match('~^/api/(vragen|insturen|teller)\.php$~', $rest)) {
+        chdir($web . '/api');
+        require $web . $rest;
+        exit;
+    }
+}
+
+// The club's own files.
+if ($rest === '/club-logo') {
+    $logo = club_map($club) . '/logo.png';
+    if (is_file($logo)) stuur_beeld($logo, 'image/png', true);
+    header('Content-Type: image/svg+xml');
+    header('Cache-Control: public, max-age=3600');
+    echo standaard_logo();
+    exit;
+}
+if ($rest === '/club-stijl.css') {
+    header('Content-Type: text/css; charset=utf-8');
+    header('Cache-Control: public, max-age=3600');
+    echo kleur_css($club['kleur']);
+    exit;
+}
+
+// Members' part.
+if ($rest === '/onze-club' || str_starts_with($rest, '/onze-club/')) {
+    require __DIR__ . '/_opmaak.php';
+    require __DIR__ . '/_app.php';
+    app(substr($rest, strlen('/onze-club')) ?: '/');
+    exit;
+}
+
+// Recipe pages: the club build of the site.
+$site = __DIR__ . '/_site';
+$p = trim($rest, '/');
+if ($p !== '' && !preg_match('~^[a-z0-9][a-z0-9/_.-]*$~', $p)) $p = '__niet__';
+$bestand = $p === '' ? "$site/index.html" : (preg_match('~\.(json)$~', $p) ? "$site/$p" : "$site/$p/index.html");
+if (!is_file($bestand)) {
+    http_response_code(404);
+    $bestand = "$site/404.html";
+    if (!is_file($bestand)) {
+        echo 'Pagina niet gevonden.';
+        exit;
+    }
+}
+if (str_ends_with($bestand, '.json')) statisch($bestand);
+if (isset($_COOKIE['kookclub']) || isset($_COOKIE['kookclub_apparaat'])) {
+    sessie_start();
+    $GLOBALS['ctx']['lid'] = huidig_lid();
+    session_write_close();
+}
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: private, no-cache');
+echo site_html((string) file_get_contents($bestand));
+exit;
+
+// ---------------------------------------------------------------------------------------------
+
+function statisch(string $f): never
+{
+    $soorten = ['js' => 'text/javascript', 'css' => 'text/css', 'json' => 'application/json', 'svg' => 'image/svg+xml',
+        'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'woff2' => 'font/woff2', 'woff' => 'font/woff'];
+    $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
+    if (!isset($soorten[$ext]) || !is_file($f)) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: ' . $soorten[$ext] . ($ext === 'json' || $ext === 'css' || $ext === 'js' ? '; charset=utf-8' : ''));
+    header('Cache-Control: ' . (str_contains($f, '/_astro/') ? 'public, max-age=31536000, immutable' : 'public, max-age=600'));
+    readfile($f);
+    exit;
+}
+
+/** Fills in the club in a page of the club build. */
+function site_html(string $html): string
+{
+    $c = club();
+    $b = basis();
+    $html = str_replace('__CLUB_NAAM__', h($c['naam']), $html);
+    // Internal links get the club's base address; shared files stay where they are.
+    if ($b !== '') {
+        $html = preg_replace('~\b(href|action)="/(?!/|club/_site/|fotos/|api/)~', '$1="' . $b . '/', $html) ?? $html;
+    }
+    $html = str_replace(['src="/club-logo"', 'href="' . $b . '/club-stijl.css"'],
+        ['src="' . $b . '/club-logo?v=' . (int) $c['logo_versie'] . '"', 'href="' . $b . '/club-stijl.css?v=' . substr(md5($c['kleur']), 0, 6) . '"'], $html);
+    $html = preg_replace('/<html\b/', '<html data-basis="' . h($b) . '" data-club="' . h($c['slug']) . '"', $html, 1) ?? $html;
+    if (str_contains($html, '<!--CLUB_WELKOM-->')) {
+        require_once __DIR__ . '/_opmaak.php';
+        $html = str_replace('<!--CLUB_WELKOM-->', welkom_blok(), $html);
+    }
+    return $html;
+}
+
+/** A simple pan with the club's colour, until the club uploads its own logo. */
+function standaard_logo(): string
+{
+    $k = h(club()['kleur']);
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="' . $k . '"/>'
+        . '<path d="M12 30h34a17 17 0 0 1-34 0z" fill="#fff"/><rect x="45" y="28" width="11" height="4" rx="2" fill="#fff"/>'
+        . '<path d="M22 24c0-3 3-3 3-6M29 24c0-3 3-3 3-6M36 24c0-3 3-3 3-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+}
+
+/** The club colour plus a lighter and a darker shade, as CSS custom properties. */
+function kleur_css(string $hex): string
+{
+    if (!preg_match('/^#[0-9a-f]{6}$/i', $hex)) $hex = '#3f7d4e';
+    [$r, $g, $b] = sscanf($hex, '#%02x%02x%02x');
+    $meng = fn(int $c, int $doel, float $f) => (int) round($c + ($doel - $c) * $f);
+    $licht = sprintf('#%02x%02x%02x', $meng($r, 255, .86), $meng($g, 255, .86), $meng($b, 255, .86));
+    $donker = sprintf('#%02x%02x%02x', $meng($r, 0, .25), $meng($g, 0, .25), $meng($b, 0, .25));
+    $vars = "--club:$hex;--club-licht:$licht;--club-donker:$donker;";
+    foreach (SITE_KLEUR_VARS as $naam => $soort) {
+        $vars .= "$naam:" . ['basis' => $hex, 'licht' => $licht, 'donker' => $donker][$soort] . ';';
+    }
+    return ":root{{$vars}}\n" . WELKOM_CSS . "\n";
+}

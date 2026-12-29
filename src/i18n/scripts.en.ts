@@ -74,6 +74,7 @@ export const scriptsEn: Record<string, string> = {
   Boodschappenlijst: 'Shopping list',
   'Alles is afgevinkt: er hoeft niets gehaald te worden.': 'Everything is ticked off: there is nothing to buy.',
   'Gekopieerd! Plak de lijst waar je maar wilt.': 'Copied! Paste the list wherever you like.',
+  'Het menu staat op je boodschappenlijst': 'The menu is on your shopping list',
   'Kopiëren lukte niet in deze browser.': 'Copying did not work in this browser.',
   'Alle recepten uit je menu halen?': 'Remove all recipes from your menu?',
   // Fridge

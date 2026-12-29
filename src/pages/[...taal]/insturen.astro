@@ -236,7 +236,7 @@ const recepten = opTitel(await getCollection('recepten')).map((r) => ({ id: r.id
       const res = await fetch('/api/insturen.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ...data, bedenktijd: Math.round((Date.now() - geladen) / 1000) }),
+        body: JSON.stringify({ ...data, club: document.documentElement.dataset.club || '', bedenktijd: Math.round((Date.now() - geladen) / 1000) }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.fout || '');

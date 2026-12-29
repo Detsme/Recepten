@@ -377,7 +377,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
   import { gekozenVarianten, kiesVariant, schaalRegel } from '../../../scripts/receptdata';
   import { gekozenMaten, hoeveelheid, kiesMaten, zetOm, type Stelsel } from '../../../scripts/maten';
   import { getFavorieten } from '../../../scripts/favorieten';
-  import { pad, t } from '../../../scripts/taal';
+  import { opClub, pad, t } from '../../../scripts/taal';
 
   // --- Portions ---------------------------------------------------------
   const art = document.querySelector<HTMLElement>('.recept')!;
@@ -484,6 +484,13 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
   // a computer gets a small menu, because the Windows share window is awkward.
   const delen = document.getElementById('delen') as HTMLButtonElement;
   const deelMenu = document.getElementById('deel-menu')!;
+  // On the pages of a cooking club, share the club's own address instead of the one on detsme.nl.
+  if (opClub) {
+    const hier = location.origin + location.pathname;
+    const oud = delen.dataset.url!;
+    delen.dataset.url = hier;
+    deelMenu.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => (a.href = a.href.split(encodeURIComponent(oud)).join(encodeURIComponent(hier))));
+  }
   const deelUrl = delen.dataset.url!;
   const aanraak = matchMedia('(pointer: coarse)').matches;
   delen.addEventListener('click', async () => {

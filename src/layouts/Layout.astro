@@ -10,6 +10,7 @@ import { categorieen } from '../content.config';
 import { catInfo, catSlug } from '../lib/categorie';
 import Logo from '../components/Logo.astro';
 import { vertaler } from '../lib/taal';
+import { CLUB_NAAM, isClub } from '../lib/variant';
 
 interface Props {
   title?: string;
@@ -19,7 +20,9 @@ interface Props {
 }
 const { taal, en, t, pad } = vertaler(Astro.url);
 const { title, description = t('De verzamelde recepten van Marleen, Peter en Steven.'), actief, image } = Astro.props;
-const fullTitle = title ? `${title} · Detsme Recepten` : 'Detsme Recepten';
+// A cooking club (see src/lib/variant.ts) shows its own name; PHP fills it in.
+const merk = isClub ? CLUB_NAAM : 'Detsme Recepten';
+const fullTitle = title ? `${title} · ${merk}` : merk;
 const alleIds = (await getCollection('recepten')).map((r) => r.id);
 const nav = categorieen.map((c) => ({ c, href: pad(`/categorie/${catSlug(c)}/`), label: t(catInfo[c].meervoud) }));
 // The same page in the other language; the page that is shown for a wrong address has none.
@@ -47,10 +50,11 @@ const inEn = `/en${inNl}`;
         </>
       )
     }
-    <meta property="og:site_name" content="Detsme Recepten" />
+    {isClub && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:site_name" content={merk} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={en ? 'en_GB' : 'nl_NL'} />
-    <meta property="og:title" content={title ?? 'Detsme Recepten'} />
+    <meta property="og:title" content={title ?? merk} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
@@ -59,11 +63,20 @@ const inEn = `/en${inNl}`;
   </head>
   <body data-recepten={alleIds.join(',')}>
     <header class="top">
-      <div class="wrap top-rij">
-        <span class="sinds">{t('Uit eigen keuken · sinds 2005')}</span>
-        <a href={pad('/')} class="logo-link" aria-label={t('Detsme Recepten, naar de startpagina')}>
-          <Logo />
-        </a>
+      <div class:list={['wrap top-rij', { 'club-rij': isClub }]}>
+        <span class="sinds">{isClub ? t('Met de recepten van detsme.nl') : t('Uit eigen keuken · sinds 2005')}</span>
+        {
+          isClub ? (
+            <a href={pad('/')} class="logo-link club-merk" aria-label={t('{0}, naar de startpagina', CLUB_NAAM)}>
+              <img src="/club-logo" alt="" class="club-logo" width="120" height="40" />
+              <span class="club-naam">{CLUB_NAAM}</span>
+            </a>
+          ) : (
+            <a href={pad('/')} class="logo-link" aria-label={t('Detsme Recepten, naar de startpagina')}>
+              <Logo />
+            </a>
+          )
+        }
         <div class="rechts">
         <a href={en ? inNl : inEn} class="taal-knop" lang={en ? 'nl' : 'en'} hreflang={en ? 'nl' : 'en'} aria-label={en ? 'Deze pagina in het Nederlands' : 'This page in English'}>
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M3.4 12h17.2M12 3.4c5 5 5 12.200 0 17.200M12 3.4c-5 5-5 12.200 0 17.200" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
@@ -84,6 +97,7 @@ const inEn = `/en${inNl}`;
         <div class="wrap menu-rij">
           <ul>
             <li><a href={pad('/')} class:list={{ actief: actief === 'home' }}>Home</a></li>
+            {isClub && <li class="menu-club"><a href="/onze-club">{t('Onze club')}</a></li>}
             {
               nav.map((n) => (
                 <li>
@@ -118,11 +132,21 @@ const inEn = `/en${inNl}`;
 
     <footer class="voet">
       <div class="wrap">
-        <p class="voet-logo"><Logo variant="footer" /></p>
+        {
+          isClub ? (
+            <p class="voet-logo club-merk voet-merk">
+              <img src="/club-logo" alt="" class="club-logo" width="96" height="32" />
+              <span class="club-naam">{CLUB_NAAM}</span>
+            </p>
+          ) : (
+            <p class="voet-logo"><Logo variant="footer" /></p>
+          )
+        }
         <p>{t('Gekookt, geproefd en opgeschreven door Marleen, Peter & Steven')}</p>
         <p class="voet-links">
           <a href={pad('/insturen/')}>{t('Zelf een recept insturen')}</a> · <a href={pad('/vragen/')}>{t('Vraag het Steven')}</a> · <a href={pad('/over-steven/')}>{t('Wie is Steven?')}</a> · <a href={pad('/technieken/')}>{t('Kooktechnieken')}</a> · <a href={pad('/koelkast/')}>{t('Wat ligt er in de koelkast?')}</a>
         </p>
+        {isClub && <p class="voet-club"><a href="https://www.detsme.nl/">{t('Een kookclub op detsme.nl')}</a></p>}
       </div>
     </footer>
 
@@ -175,6 +199,58 @@ const inEn = `/en${inNl}`;
   .logo-link {
     display: inline-block;
     text-decoration: none;
+  }
+  /* Cooking club (DETSME_VARIANT=club): the club's own logo and name instead of the Detsme logo. */
+  .club-rij {
+    column-gap: 24px;
+  }
+  .club-merk {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: var(--strong);
+  }
+  .club-logo {
+    display: block;
+    height: 40px;
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .club-naam {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    max-width: 15ch;
+    overflow-wrap: anywhere;
+    letter-spacing: -0.01em;
+    color: var(--strong);
+  }
+  .voet-merk {
+    justify-content: center;
+    gap: 10px;
+  }
+  .voet-merk .club-logo {
+    height: 32px;
+    max-width: 96px;
+  }
+  .voet-merk .club-naam {
+    font-size: 1.4rem;
+  }
+  .voet-club {
+    margin-top: 14px !important;
+    font-size: 0.85rem;
+  }
+  .voet-club a {
+    color: var(--muted);
+  }
+  .menu .menu-club a {
+    color: var(--accent-dark);
+    font-weight: 700;
+    border-bottom-color: var(--accent);
   }
   .rechts {
     justify-self: end;
@@ -474,6 +550,13 @@ const inEn = `/en${inNl}`;
     }
     .logo-link {
       justify-self: start;
+    }
+    .club-logo {
+      height: 34px;
+      max-width: 90px;
+    }
+    .club-naam {
+      font-size: 1.35rem;
     }
     .menu-rij {
       padding-right: 0;

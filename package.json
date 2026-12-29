@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/bouw.mjs",
+    "build:normaal": "astro build",
     "preview": "astro preview",
     "vertaling": "node scripts/vertaling.mjs"
   },

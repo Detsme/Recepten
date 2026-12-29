@@ -21,6 +21,7 @@ function config(): array
         'github_branch' => 'main',
         'melding_email' => '',
         'data_dir' => '',
+        'lokaal' => false,
     ];
     return $c;
 }
@@ -32,7 +33,7 @@ function data_dir(): string
     if ($dir !== null) return $dir;
     $kandidaten = array_filter([
         config()['data_dir'],
-        dirname($_SERVER['DOCUMENT_ROOT'] ?? dirname(__DIR__)) . '/detsme-data',
+        dirname(__DIR__, 2) . '/detsme-data', // next to public_html; also right for subdomains and cron
         __DIR__ . '/_data',
     ]);
     foreach ($kandidaten as $k) {
@@ -131,7 +132,53 @@ function db(): PDO
         );
         CREATE INDEX IF NOT EXISTS pogingen_idx ON pogingen (soort, sleutel, moment);
         SQL);
+    // Questions and submissions from a kookclub site remember which club (name), shown in beheer.
+    foreach (['vragen', 'inzendingen'] as $t) {
+        $kolommen = array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(), 'name');
+        if (!in_array('club', $kolommen, true)) $pdo->exec("ALTER TABLE $t ADD COLUMN club TEXT NOT NULL DEFAULT ''");
+    }
     return $pdo;
+}
+
+// ---- Kookclubs ---------------------------------------------------------------------------------
+
+/** The list of clubs (shared by all clubs and the beheer panel). */
+function platform(): PDO
+{
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    $pdo = new PDO('sqlite:' . data_dir() . '/kookclubs.sqlite', null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    $pdo->exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+    $pdo->exec(<<<SQL
+        CREATE TABLE IF NOT EXISTS clubs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT NOT NULL UNIQUE,                 -- in the address: /club/<slug>/ or <slug>.detsme.nl
+            naam TEXT NOT NULL,
+            kleur TEXT NOT NULL DEFAULT '#3f7d4e',
+            status TEXT NOT NULL DEFAULT 'aangevraagd', -- aangevraagd | actief | geblokkeerd | afgewezen
+            domein TEXT NOT NULL DEFAULT '',           -- own host name, e.g. pollepel.detsme.nl
+            aanvrager TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',            -- encrypted
+            toelichting TEXT NOT NULL DEFAULT '',
+            logo_versie INTEGER NOT NULL DEFAULT 0,
+            start_hash TEXT NOT NULL DEFAULT '',       -- link for the first member, made on approval
+            gemaakt TEXT NOT NULL,
+            besloten TEXT
+        );
+        SQL);
+    return $pdo;
+}
+
+/** Name of the active kookclub with this short name, or '' (for questions and submissions from a club site). */
+function club_herkomst($slug): string
+{
+    if (!is_string($slug) || !preg_match('/^[a-z0-9-]{2,40}$/', $slug) || !is_file(data_dir() . '/kookclubs.sqlite')) return '';
+    $q = platform()->prepare("SELECT naam FROM clubs WHERE slug = ? AND status = 'actief'");
+    $q->execute([$slug]);
+    return (string) ($q->fetchColumn() ?: '');
 }
 
 /** Date in the Netherlands, $terug days ago. */
@@ -323,6 +370,56 @@ function meld(string $onderwerp, string $tekst, string $pagina): void
     $host = preg_replace('/^www\./', '', parse_url(site_url(), PHP_URL_HOST) ?: 'detsme.nl');
     $kop = "From: Detsme Recepten <noreply@$host>\r\nContent-Type: text/plain; charset=utf-8";
     @mail($aan, '=?UTF-8?B?' . base64_encode($onderwerp) . '?=', $tekst . "\n\n" . site_url() . '/beheer/', $kop);
+}
+
+// ---- Encryption of personal details (kookclubs: address, phone, diet, e-mail) ----------------
+
+/** True on a test machine: mail is then written to a folder instead of sent. Never decided by CLI, so cron mails. */
+function is_lokaal(): bool
+{
+    return !empty(config()['lokaal']) || preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', (string) ($_SERVER['HTTP_HOST'] ?? '')) === 1;
+}
+
+function sleutel(): string
+{
+    $f = data_dir() . '/clubsleutel.key';
+    if (!is_file($f) && ($h = @fopen($f, 'x'))) { // 'x': only the first request writes the key
+        fwrite($h, base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)));
+        fclose($h);
+        @chmod($f, 0600);
+    }
+    for ($i = 0; $i < 20 && trim((string) @file_get_contents($f)) === ''; $i++) usleep(50_000);
+    return base64_decode(trim((string) file_get_contents($f)));
+}
+
+function versleutel(string $s): string
+{
+    if ($s === '') return '';
+    $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+    return 'v1:' . base64_encode($nonce . sodium_crypto_secretbox($s, $nonce, sleutel()));
+}
+
+function ontsleutel(?string $s): string
+{
+    if (!$s || !str_starts_with($s, 'v1:')) return '';
+    $ruw = base64_decode(substr($s, 3), true);
+    if ($ruw === false || strlen($ruw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) return '';
+    $uit = sodium_crypto_secretbox_open(substr($ruw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($ruw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), sleutel());
+    return $uit === false ? '' : $uit;
+}
+
+/** Plain-text e-mail from detsme.nl; on a local test machine written to data_dir/mail-uit instead. */
+function stuur_tekstmail(string $aan, string $onderwerp, string $tekst, string $van = 'Detsme Recepten'): void
+{
+    if (is_lokaal()) {
+        $map = data_dir() . '/mail-uit';
+        if (!is_dir($map)) mkdir($map, 0700, true);
+        file_put_contents("$map/" . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.txt', "Aan: $aan\nOnderwerp: $onderwerp\n\n$tekst");
+        return;
+    }
+    if (!function_exists('mail')) return;
+    @mail($aan, '=?UTF-8?B?' . base64_encode($onderwerp) . '?=', $tekst,
+        'From: =?UTF-8?B?' . base64_encode($van) . "?= <noreply@detsme.nl>\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit", '-fnoreply@detsme.nl');
 }
 
 // ---- Publishing to the site via GitHub ------------------------------------------------
