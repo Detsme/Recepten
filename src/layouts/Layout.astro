@@ -41,7 +41,13 @@ const inEn = `/en${inNl}`;
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     {
-      !isClub && (
+      isClub ? (
+        <>
+          <link rel="apple-touch-icon" href="/app-icoon.png" />
+          <link rel="manifest" href="/manifest.webmanifest" />
+          <meta name="apple-mobile-web-app-title" content={CLUB_NAAM} />
+        </>
+      ) : (
         <>
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="manifest" href="/manifest.webmanifest" />

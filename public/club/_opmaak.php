@@ -20,6 +20,11 @@ function kop(string $titel, string $actief = '', array $opties = []): void
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="<?= h($c['kleur']) ?>">
 <link rel="icon" href="<?= h($b) ?>/club-logo?v=<?= (int) ($c['logo_versie'] ?? 0) ?>">
+<?php if (!empty($c['slug'])): ?>
+<link rel="apple-touch-icon" href="<?= h($b) ?>/app-icoon.png?v=<?= h(icoon_versie($c)) ?>">
+<link rel="manifest" href="<?= h($b) ?>/manifest.webmanifest?v=<?= h(icoon_versie($c)) ?>">
+<meta name="apple-mobile-web-app-title" content="<?= h($c['naam']) ?>">
+<?php endif ?>
 <link rel="stylesheet" href="<?= h($b) ?>/club-app.css?v=<?= CLUB_VERSIE ?>">
 <link rel="stylesheet" href="<?= h($b) ?>/club-stijl.css?v=<?= substr(md5($c['kleur']), 0, 6) ?>">
 <script src="<?= h($b) ?>/club-app.js?v=<?= CLUB_VERSIE ?>" defer></script>

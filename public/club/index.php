@@ -98,6 +98,36 @@ if ($rest === '/club-logo') {
     echo standaard_logo();
     exit;
 }
+// The club as an app on a phone's home screen: its own icon and name.
+if ($rest === '/app-icoon.png') {
+    $maat = (int) ($_GET['maat'] ?? 180);
+    if (!in_array($maat, [180, 192, 512], true)) $maat = 180;
+    header('Content-Type: image/png');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=86400');
+    imagepng(app_icoon($club, $maat), null, 6);
+    exit;
+}
+if ($rest === '/manifest.webmanifest') {
+    $b = basis();
+    $v = icoon_versie($club);
+    header('Content-Type: application/manifest+json; charset=utf-8');
+    header('Cache-Control: public, max-age=3600');
+    echo json_encode([
+        'name' => $club['naam'],
+        'short_name' => $club['naam'],
+        'start_url' => "$b/",
+        'scope' => "$b/",
+        'display' => 'standalone',
+        'background_color' => '#ffffff',
+        'theme_color' => preg_match('/^#[0-9a-f]{6}$/i', $club['kleur']) ? $club['kleur'] : '#3f7d4e',
+        'icons' => [
+            ['src' => "$b/app-icoon.png?maat=192&v=$v", 'sizes' => '192x192', 'type' => 'image/png'],
+            ['src' => "$b/app-icoon.png?maat=512&v=$v", 'sizes' => '512x512', 'type' => 'image/png'],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
 if ($rest === '/club-stijl.css') {
     header('Content-Type: text/css; charset=utf-8');
     header('Cache-Control: public, max-age=3600');
@@ -164,14 +194,70 @@ function site_html(string $html): string
     if ($b !== '') {
         $html = preg_replace('~\b(href|action)="/(?!/|club/_site/|fotos/|api/)~', '$1="' . $b . '/', $html) ?? $html;
     }
-    $html = str_replace(['src="/club-logo"', 'href="' . $b . '/club-stijl.css"'],
-        ['src="' . $b . '/club-logo?v=' . (int) $c['logo_versie'] . '"', 'href="' . $b . '/club-stijl.css?v=' . substr(md5($c['kleur']), 0, 6) . '"'], $html);
+    $html = str_replace(['src="/club-logo"', 'href="' . $b . '/club-stijl.css"', 'href="' . $b . '/app-icoon.png"', 'href="' . $b . '/manifest.webmanifest"'],
+        ['src="' . $b . '/club-logo?v=' . (int) $c['logo_versie'] . '"', 'href="' . $b . '/club-stijl.css?v=' . substr(md5($c['kleur']), 0, 6) . '"',
+            'href="' . $b . '/app-icoon.png?v=' . icoon_versie($c) . '"', 'href="' . $b . '/manifest.webmanifest?v=' . icoon_versie($c) . '"'], $html);
     $html = preg_replace('/<html\b/', '<html data-basis="' . h($b) . '" data-club="' . h($c['slug']) . '"', $html, 1) ?? $html;
     if (str_contains($html, '<!--CLUB_WELKOM-->')) {
         require_once __DIR__ . '/_opmaak.php';
         $html = str_replace('<!--CLUB_WELKOM-->', welkom_blok(), $html);
     }
     return $html;
+}
+
+/** Changes when the logo, colour or name changes, so phones fetch the new icon. */
+function icoon_versie(array $c): string
+{
+    return (int) ($c['logo_versie'] ?? 0) . substr(md5(($c['kleur'] ?? '') . ($c['naam'] ?? '')), 0, 6);
+}
+
+/**
+ * Square app icon for the home screen: the club's own logo on white, with room around it because
+ * phones round the corners; without a logo the pan of standaard_logo() on the club colour.
+ */
+function app_icoon(array $c, int $maat): GdImage
+{
+    $logo = club_map($c) . '/logo.png';
+    $bron = is_file($logo) ? @imagecreatefrompng($logo) : false;
+    if ($bron) {
+        $doek = imagecreatetruecolor($maat, $maat);
+        imagefill($doek, 0, 0, imagecolorallocate($doek, 255, 255, 255));
+        [$b, $h] = [imagesx($bron), imagesy($bron)];
+        $f = $maat * 0.78 / max($b, $h);
+        $nb = max(1, (int) round($b * $f));
+        $nh = max(1, (int) round($h * $f));
+        imagealphablending($doek, true);
+        imagecopyresampled($doek, $bron, intdiv($maat - $nb, 2), intdiv($maat - $nh, 2), 0, 0, $nb, $nh, $b, $h);
+        return $doek;
+    }
+    // Drawn four times as large and then scaled down, for smooth edges.
+    $s = $maat * 4;
+    $u = $s / 64; // one unit of the 64×64 drawing in standaard_logo()
+    $g = imagecreatetruecolor($s, $s);
+    $kleur = preg_match('/^#[0-9a-f]{6}$/i', (string) ($c['kleur'] ?? '')) ? $c['kleur'] : '#3f7d4e';
+    [$r, $gr, $bl] = sscanf($kleur, '#%02x%02x%02x');
+    imagefill($g, 0, 0, imagecolorallocate($g, $r, $gr, $bl));
+    $wit = imagecolorallocate($g, 255, 255, 255);
+    $p = fn(float $x) => (int) round($x * $u);
+    imagefilledarc($g, $p(29), $p(30), $p(34), $p(34), 0, 180, $wit, IMG_ARC_PIE);  // the pot
+    imagefilledrectangle($g, $p(12), $p(29), $p(46), $p(30.5), $wit);
+    imagefilledrectangle($g, $p(46), $p(28), $p(54), $p(32), $wit);               // the handle
+    imagefilledellipse($g, $p(54), $p(30), $p(4), $p(4), $wit);
+    $dik = max(1, $p(2.4));
+    foreach ([22, 29, 36] as $x) {                                                  // the steam
+        $punten = [[$x, 24], [$x + 0.3, 21.6], [$x + 1.5, 20.9], [$x + 2.7, 20.2], [$x + 3, 18]];
+        for ($i = 1; $i < count($punten); $i++) {
+            [$x1, $y1] = $punten[$i - 1];
+            [$x2, $y2] = $punten[$i];
+            imagefilledellipse($g, $p($x1), $p($y1), $dik, $dik, $wit);
+            imagesetthickness($g, $dik);
+            imageline($g, $p($x1), $p($y1), $p($x2), $p($y2), $wit);
+        }
+        imagefilledellipse($g, $p($x + 3), $p(18), $dik, $dik, $wit);
+    }
+    $doek = imagecreatetruecolor($maat, $maat);
+    imagecopyresampled($doek, $g, 0, 0, 0, 0, $maat, $maat, $s, $s);
+    return $doek;
 }
 
 /** A simple pan with the club's colour, until the club uploads its own logo. */
