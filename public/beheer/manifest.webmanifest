@@ -7,7 +7,7 @@
   "background_color": "#f4f4f2",
   "theme_color": "#3f7d4e",
   "icons": [
-    { "src": "/beheer/icoon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/beheer/icoon.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/favicon.svg?v=2", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

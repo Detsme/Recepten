@@ -151,7 +151,7 @@ function kop(string $titel, ?array $wie): void
 <meta name="theme-color" content="#3f7d4e">
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/beheer/icoon.png">
+<link rel="apple-touch-icon" href="/beheer/icoon.png?v=2">
 <link rel="stylesheet" href="/beheer/beheer.css?v=13">
 <?php if ($p === 'scannen'): ?><script src="/beheer/scan.js?v=2" defer></script><?php endif ?>
 <script src="/beheer/beheer.js?v=9" defer></script>
