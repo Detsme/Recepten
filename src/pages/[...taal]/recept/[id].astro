@@ -107,12 +107,23 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
           {d.kcal && <li>⚡ <strong>{d.kcal}</strong> {t('kcal p.p.')}</li>}
           {d.bereiding.length > 0 && <li>📝 <strong>{d.bereiding.length}</strong> {t('stappen')}</li>}
         </ul>
+        <div class="pannen" data-recept={recept.id}>
+          <div class="pannen-rij" role="radiogroup" aria-label={t('Geef dit recept pannetjes')}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button type="button" data-pannen={n} role="radio" aria-checked="false" aria-label={t(n === 1 ? '1 pannetje' : '{0} pannetjes', n)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pan-lijn" d="M4.5 10.5h15v5.8a3.7 3.7 0 0 1-3.7 3.7H8.2a3.7 3.7 0 0 1-3.7-3.7Z M4 9c1.6-2.1 4.6-3.2 8-3.2s6.4 1.1 8 3.2Z M12 5.8V4.3 M10.6 4.3h2.8 M2 12.5h2.5 M19.5 12.5H22" /></svg>
+                <svg class="vol" viewBox="0 0 24 24" aria-hidden="true"><path class="pan-vul" d="M4.5 10.5h15v5.8a3.7 3.7 0 0 1-3.7 3.7H8.2a3.7 3.7 0 0 1-3.7-3.7Z M4 9c1.6-2.1 4.6-3.2 8-3.2s6.4 1.1 8 3.2Z" /><path class="pan-lijn" d="M12 5.8V4.3 M10.6 4.3h2.8 M2 12.5h2.5 M19.5 12.5H22" /></svg>
+              </button>
+            ))}
+          </div>
+          <p class="pannen-tekst" aria-live="polite">{t('Hoeveel pannetjes geef jij?')}</p>
+        </div>
         <div class="acties">
           <button type="button" class="knop fav-knop" data-fav={recept.id} aria-pressed="false">
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
             {t('Bewaren')}
           </button>
-          <button type="button" id="wakker" class="knop" hidden>{t('☀️ Scherm aan houden')}</button>
+          {d.bereiding.length > 0 && <button type="button" id="kookstand-aan" class="knop groen">{t('👩‍🍳 Kookstand')}</button>}
           <button type="button" id="print" class="knop">{t('🖨️ Printen')}</button>
           <button type="button" id="delen" class="knop" data-url={deelUrl} data-titel={d.titel} aria-expanded="false" aria-controls="deel-menu">{t('📤 Delen')}</button>
           <div id="deel-menu" class="deel-menu" hidden>
@@ -370,6 +381,34 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     }
 
     <Vragen recept={{ id: recept.id, titel: d.titel }} />
+
+    {
+      d.bereiding.length > 0 && (
+        <dialog id="kookstand" class="ks" aria-label={t('Kookstand')}>
+          <div class="ks-kop">
+            <p class="ks-titel">{d.titel}</p>
+            <div class="ks-knoppen">
+              <button type="button" id="ks-ingr" class="ks-ronde" aria-expanded="false" aria-controls="ks-ingrlijst">🧾 <span>{t('Ingrediënten')}</span></button>
+              <button type="button" id="ks-lees" class="ks-ronde" aria-pressed="false" hidden>🔊 <span>{t('Voorlezen')}</span></button>
+              <button type="button" id="ks-dicht" class="ks-ronde" aria-label={t('Kookstand sluiten')}>✕</button>
+            </div>
+          </div>
+          <div class="ks-voortgang" aria-hidden="true"><span id="ks-balk"></span></div>
+          <div id="ks-ingrlijst" class="ks-ingr" hidden><ul></ul></div>
+          <div class="ks-stap">
+            <p class="ks-nummer" id="ks-nummer"></p>
+            <p class="ks-tekst" id="ks-tekst" aria-live="polite"></p>
+            <div class="ks-wekkers" id="ks-wekkers"></div>
+          </div>
+          <div class="ks-lopend" id="ks-lopend" aria-live="polite"></div>
+          <div class="ks-voet">
+            <button type="button" id="ks-vorige" class="knop">{t('← Vorige')}</button>
+            <p class="ks-scherm" id="ks-scherm" hidden>{t('☀️ Scherm blijft aan')}</p>
+            <button type="button" id="ks-volgende" class="knop groen">{t('Volgende →')}</button>
+          </div>
+        </dialog>
+      )
+    }
   </article>
 </Layout>
 
@@ -377,6 +416,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
   import { gekozenVarianten, kiesVariant, schaalRegel } from '../../../scripts/receptdata';
   import { gekozenMaten, hoeveelheid, kiesMaten, zetOm, type Stelsel } from '../../../scripts/maten';
   import { getFavorieten } from '../../../scripts/favorieten';
+  import { initKookstand } from '../../../scripts/kookstand';
   import { opClub, pad, t } from '../../../scripts/taal';
 
   // --- Portions ---------------------------------------------------------
@@ -452,30 +492,8 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     });
   });
 
-  // --- Keep screen awake while cooking ------------------------------------
-  const wakker = document.getElementById('wakker') as HTMLButtonElement;
-  let lock: WakeLockSentinel | null = null;
-  if ('wakeLock' in navigator) {
-    wakker.hidden = false;
-    wakker.addEventListener('click', async () => {
-      if (lock) {
-        await lock.release();
-        return;
-      }
-      try {
-        lock = await navigator.wakeLock.request('screen');
-        wakker.classList.add('aan');
-        wakker.textContent = t('☀️ Scherm blijft aan');
-        lock.addEventListener('release', () => {
-          lock = null;
-          wakker.classList.remove('aan');
-          wakker.textContent = t('☀️ Scherm aan houden');
-        });
-      } catch {
-        /* not allowed, ignore */
-      }
-    });
-  }
+  // --- Cooking mode: step by step on a full screen ---------------------------
+  initKookstand();
 
   document.getElementById('print')!.addEventListener('click', () => window.print());
 
@@ -1124,6 +1142,297 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
       position: static;
     }
     .lijst input {
+      display: none;
+    }
+  }
+</style>
+
+<style>
+  /* Rating with pans */
+  .pannen {
+    margin: -4px 0 20px;
+    border-radius: 12px;
+    transition: box-shadow 0.4s;
+  }
+  .pannen.wenk {
+    box-shadow: 0 0 0 4px #f6dfc9;
+  }
+  .pannen-rij {
+    display: flex;
+    gap: 2px;
+  }
+  .pannen-rij button {
+    --vul: 0%;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 3px;
+    border: 0;
+    background: none;
+    color: #b4532a;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .pannen-rij button:hover,
+  .pannen-rij button:focus-visible {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+  .pannen-rij svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .pannen-rij .vol {
+    position: absolute;
+    inset: 3px;
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    clip-path: inset(0 calc(100% - var(--vul)) 0 0);
+  }
+  .pannen-rij button:global(.eigen) {
+    color: #d9622b;
+  }
+  .pannen.pop .pannen-rij {
+    animation: pannen-pop 0.4s ease;
+  }
+  @keyframes pannen-pop {
+    40% {
+      transform: scale(1.08);
+    }
+  }
+  .pannen-tekst {
+    margin: 2px 0 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  @media print {
+    .pannen,
+    .ks {
+      display: none !important;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Kookstand (src/scripts/kookstand.ts): a full-screen dialog, big text, big buttons. */
+  html.ks-open {
+    overflow: hidden;
+  }
+  .ks {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #fbf8f3;
+    color: var(--strong);
+  }
+  .ks[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .ks::backdrop {
+    background: #fbf8f3;
+  }
+  .ks-kop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px clamp(14px, 4vw, 40px);
+  }
+  .ks-titel {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ks-knoppen {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .ks-ronde {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .ks-ronde.aan {
+    background: var(--accent);
+    color: #fff;
+  }
+  @media (max-width: 600px) {
+    .ks-ronde span {
+      display: none;
+    }
+  }
+  .ks-voortgang {
+    height: 5px;
+    background: #ece6dc;
+  }
+  .ks-voortgang span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .ks-ingr {
+    max-height: 40vh;
+    overflow: auto;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 10px clamp(14px, 4vw, 40px);
+  }
+  .ks-ingr ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 2 260px;
+  }
+  .ks-ingr li {
+    break-inside: avoid;
+    padding: 5px 0;
+    font-size: 1.05rem;
+  }
+  .ks-ingr label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .ks-ingr input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent-dark);
+  }
+
+  .ks-ingr label:has(input:checked) {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .ks-ingr .weg {
+    display: none;
+  }
+  .ks-subkop {
+    font-weight: 600;
+    padding-top: 10px !important;
+  }
+  .ks-stap {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px clamp(18px, 7vw, 90px);
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .ks-nummer {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+  .ks-tekst {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 4.2vw, 2.6rem);
+    line-height: 1.35;
+  }
+  .ks-wekkers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .ks-wekkers .knop {
+    font-size: 1rem;
+    padding: 12px 20px;
+  }
+  .ks-lopend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 0 14px;
+  }
+  .ks-lopend:not(:empty) {
+    padding-bottom: 10px;
+  }
+  .ks-wekker {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--strong);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  .ks-wekker .ks-tijd {
+    font-size: 1.3rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ks-wekker small {
+    opacity: 0.75;
+  }
+  .ks-wekker.klaar {
+    background: #c4402a;
+    animation: ks-bel 0.6s ease-in-out infinite alternate;
+  }
+  @keyframes ks-bel {
+    to {
+      transform: scale(1.06);
+    }
+  }
+  .ks-voet {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px clamp(14px, 4vw, 40px) calc(14px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid var(--line);
+  }
+  .ks-voet .knop {
+    font-size: 1rem;
+    padding: 14px 26px;
+  }
+  .ks-voet .knop:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .ks-scherm {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  @media (max-width: 420px) {
+    .ks-scherm {
       display: none;
     }
   }

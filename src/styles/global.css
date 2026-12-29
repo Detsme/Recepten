@@ -215,3 +215,29 @@ h3 {
 .link-knop:hover {
   color: var(--accent-dark);
 }
+
+/* Pans for ratings (src/scripts/waardering.ts): an outline, with the fill clipped to --vul. */
+.pan-vul {
+  fill: currentColor;
+}
+.pan-lijn {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pannen-mini[hidden] {
+  display: none !important;
+}
+.pannen-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b4532a;
+  font-weight: 600;
+}
+.pannen-mini svg {
+  width: 16px;
+  height: 16px;
+}

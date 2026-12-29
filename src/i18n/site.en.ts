@@ -258,4 +258,15 @@ export const siteEn: Record<string, string> = {
   'Tips of opmerkingen': 'Tips or comments',
   'Ik vind het goed dat dit met mijn naam (en bij een recept de bron) op detsme.nl wordt geplaatst. *':
     'I agree to this being published on detsme.nl with my name (and, for a recipe, the source). *',
+  'Geef dit recept pannetjes': 'Rate this recipe with pans',
+  '1 pannetje': '1 pan',
+  '{0} pannetjes': '{0} pans',
+  'Hoeveel pannetjes geef jij?': 'How many pans would you give it?',
+  '👩\u200d🍳 Kookstand': '👩\u200d🍳 Cooking mode',
+  'Kookstand': 'Cooking mode',
+  'Voorlezen': 'Read aloud',
+  'Kookstand sluiten': 'Close cooking mode',
+  '← Vorige': '← Back',
+  'Volgende →': 'Next →',
+  '☀️ Scherm blijft aan': '☀️ Screen stays on',
 };
