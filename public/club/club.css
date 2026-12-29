@@ -345,3 +345,10 @@ body.platform main { max-width: 1120px; padding-inline: max(16px, 4vw); }
 .pf-stappen span { color: var(--grijs); }
 .pf-twee { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; margin-bottom: 30px; }
 @media (max-width: 700px) { .pf-held { grid-template-columns: 1fr; } .pf-telefoon { width: 220px; transform: none; } }
+.pf-gratis { display: inline-block; margin: 0 0 10px; padding: 5px 14px; border-radius: 99px; background: var(--club); color: #fff; font-weight: 700; font-size: 0.95rem; }
+.pf-vinkjes { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 600; color: var(--club-donker); }
+.pf-vinkjes li::before { content: '✓ '; color: var(--club); font-weight: 800; }
+.pf-vragen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 10px 16px; align-items: start; }
+.pf-vragen details { background: var(--wit); border: 1px solid var(--lijn); border-radius: 14px; padding: 0 16px; }
+.pf-vragen summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
+.pf-vragen details p { margin: 0 0 14px; color: var(--grijs); }

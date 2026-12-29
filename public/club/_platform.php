@@ -5,6 +5,18 @@ declare(strict_types=1);
 
 const GERESERVEERD = ['club-logo', 'club-app', 'club-stijl', 'aanvragen', 'onze-club', 'www', 'beheer', 'api', 'admin', 'mail', 'test', 'detsme', 'recepten', 'recept', 'fotos', 'en'];
 
+const PLATFORM_VRAGEN = [
+    ['Wat kost het?', 'Niets. Een kookclub op detsme.nl is volkomen gratis. Er is geen abonnement, geen proefperiode die ineens geld gaat kosten en er zijn geen betaalde extra\'s. Alles op deze pagina zit er gewoon in.'],
+    ['Waarom is het gratis?', 'Omdat we het leuk vinden als mensen samen koken. Er zit geen verdienmodel achter: geen reclame, geen abonnement, en we verkopen niets door.'],
+    ['Wie ziet onze gegevens en recepten?', 'Alleen de leden van jullie club. Adressen, telefoonnummers en dieetwensen staan versleuteld opgeslagen. Jullie eigen recepten blijven binnen de club, tenzij iemand er zelf een instuurt voor detsme.nl.'],
+    ['Moeten we een app installeren?', 'Nee. Het werkt in de browser van je telefoon, tablet of computer. Je hoeft niets te downloaden.'],
+    ['Moet ik een wachtwoord onthouden?', 'Nee. Je logt in met een code die je per mail krijgt. Op je eigen telefoon kun je ingelogd blijven, dan hoeft dat maar af en toe.'],
+    ['Hoeveel leden mag een club hebben?', 'Zoveel als jullie willen. Van een vriendengroep van vier tot een grote club.'],
+    ['Wat gebeurt er met een recept dat we insturen?', 'De redactie van detsme.nl kijkt het na en zet het op de site, met de naam van de kok en de club erbij. Het recept blijft ook gewoon in jullie eigen receptenboek staan.'],
+    ['Kunnen we een eigen adres krijgen, zoals pollepel.detsme.nl?', 'Dat kan, ook gratis. Zet het bij je aanvraag onder "Iets over de club", dan regelen we het.'],
+    ['En als we willen stoppen?', 'De beheerder van de club kan alles downloaden en daarna de club sluiten. Dan wordt alles gewist. Leden kunnen ook zelf opzeggen.'],
+];
+
 function platform_pagina(string $pad): void
 {
     $GLOBALS['ctx']['club'] = ['id' => 0, 'naam' => 'Kookclubs op detsme.nl', 'kleur' => '#5f8f40', 'slug' => '', 'logo_versie' => 0];
@@ -59,10 +71,11 @@ function platform_pagina(string $pad): void
     ?>
 <section class="pf-held">
   <div class="pf-tekst">
-    <p class="bovenschrift">Nieuw op detsme.nl</p>
+    <p class="pf-gratis">Helemaal gratis</p>
     <h1>Jullie eigen kookclub, met een eigen receptenboek</h1>
-    <p class="pf-lead">Een eigen plek voor jullie club, met jullie naam en logo. Bewaar en deel jullie eigen recepten, plan de kookavonden en kies uit alle recepten van detsme.nl.</p>
-    <p class="knoppen"><a class="knop" href="#aanvragen">Club aanvragen</a> <a class="knop licht" href="#naar-je-club">Naar je club</a></p>
+    <p class="pf-lead">Een eigen plek voor jullie club, met jullie naam en logo. Bewaar en deel jullie eigen recepten, plan de kookavonden en kies uit alle recepten van detsme.nl. <strong>Volkomen gratis: geen abonnement, geen reclame, geen kleine lettertjes.</strong></p>
+    <p class="knoppen"><a class="knop" href="#aanvragen">Gratis club aanvragen</a> <a class="knop licht" href="#naar-je-club">Naar je club</a></p>
+    <ul class="pf-vinkjes"><li>100% gratis</li><li>Geen reclame</li><li>Geen app nodig</li><li>Geen wachtwoord</li></ul>
   </div>
   <div class="pf-telefoon" aria-hidden="true"><img src="/club/beeld/app-recepten.png" alt="" width="300" height="600"></div>
 </section>
@@ -85,6 +98,15 @@ function platform_pagina(string $pad): void
   </ol>
 </section>
 
+<section class="pf-sectie" id="vragen">
+  <h2>Vragen en antwoorden</h2>
+  <div class="pf-vragen">
+  <?php foreach (PLATFORM_VRAGEN as $n => [$vraag, $antwoord]): ?>
+    <details<?= $n === 0 ? ' open' : '' ?>><summary><?= h($vraag) ?></summary><p><?= h($antwoord) ?></p></details>
+  <?php endforeach ?>
+  </div>
+</section>
+
 <div class="pf-twee">
 <section class="kaart" id="aanvragen">
   <h2>Een kookclub beginnen</h2>
@@ -99,7 +121,7 @@ function platform_pagina(string $pad): void
     <label>Iets over de club <small>(optioneel: hoeveel leden, hoe vaak koken jullie?)</small><textarea name="toelichting" rows="3" maxlength="500"></textarea></label>
     <label class="niet-zichtbaar" aria-hidden="true">Laat dit leeg<input name="website" tabindex="-1" autocomplete="off"></label>
     <p class="klein">Je e-mailadres gebruiken we alleen om de club voor je klaar te zetten en je in te laten loggen.</p>
-    <button class="knop">Aanvragen</button>
+    <button class="knop">Gratis aanvragen</button>
   </form>
   <?php endif ?>
 </section>
