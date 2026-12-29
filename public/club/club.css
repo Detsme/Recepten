@@ -352,3 +352,83 @@ body.platform main { max-width: 1120px; padding-inline: max(16px, 4vw); }
 .pf-vragen details { background: var(--wit); border: 1px solid var(--lijn); border-radius: 14px; padding: 0 16px; }
 .pf-vragen summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
 .pf-vragen details p { margin: 0 0 14px; color: var(--grijs); }
+
+/* Pans: members rate the club's own recipes (1 to 5) */
+.clubpannen {
+  margin: 0 0 18px;
+  scroll-margin-top: 90px;
+}
+.clubpannen .pannen-rij {
+  display: flex;
+  gap: 2px;
+}
+.clubpannen .pannen-rij button {
+  width: 42px;
+  height: 42px;
+  padding: 3px;
+  border: 0;
+  background: none;
+  color: #b4532a;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.clubpannen .pannen-rij button:hover,
+.clubpannen .pannen-rij button:focus-visible {
+  transform: translateY(-2px) rotate(-6deg);
+}
+.clubpannen .pannen-rij button.eigen {
+  color: #d9622b;
+}
+.clubpannen svg,
+.pannen-mini svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pan-lijn {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pan-vul {
+  fill: transparent;
+}
+.clubpannen button.vol .pan-vul,
+.pannen-mini .pan-vul {
+  fill: currentColor;
+}
+/* Hovering shows what you would give: all pans up to the one under the pointer. */
+.clubpannen .pannen-rij:hover button .pan-vul {
+  fill: transparent;
+}
+.clubpannen .pannen-rij:hover button:has(~ button:hover) .pan-vul,
+.clubpannen .pannen-rij button:hover .pan-vul {
+  fill: currentColor;
+}
+.clubpannen .pannen-tekst {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: #6f6f6b;
+}
+.clubpannen .link-knop {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pannen-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #b4532a;
+  font-weight: 600;
+}
+.pannen-mini svg {
+  width: 14px;
+  height: 14px;
+}

@@ -215,7 +215,7 @@ function club_wissen(array $c): void
 function export(): void
 {
     $uit = ['club' => ['naam' => club()['naam'], 'adres' => volledige_url('/'), 'gemaakt' => club()['gemaakt'], 'export' => nu()]];
-    foreach (['leden', 'avonden', 'aanwezig', 'gangen', 'meenemen', 'uitgaven', 'betalingen', 'cijfers', 'nog_eens', 'fotos', 'prikkers', 'prikopties', 'prikstemmen', 'clubrecepten', 'logboek'] as $tabel) {
+    foreach (['leden', 'avonden', 'aanwezig', 'gangen', 'meenemen', 'uitgaven', 'betalingen', 'cijfers', 'nog_eens', 'fotos', 'prikkers', 'prikopties', 'prikstemmen', 'clubrecepten', 'clubpannen', 'logboek'] as $tabel) {
         $rijen = rijen("SELECT * FROM $tabel");
         foreach ($rijen as &$r) {
             foreach (['adres', 'telefoon', 'dieet'] as $v) if (isset($r[$v])) $r[$v] = ontsleutel($r[$v]);

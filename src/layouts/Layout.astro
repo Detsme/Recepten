@@ -83,6 +83,7 @@ const inEn = `/en${inNl}`;
           {en ? 'NL' : 'EN'}
         </a>
         <a href={pad('/vragen/')} class="boodschap-link vraag-link">{t('💬 Vraag het Steven')}</a>
+        <a href={pad('/weekmenu/')} class="boodschap-link week-link">{t('📅 Weekmenu')}</a>
         <a href={pad('/boodschappen/')} class="boodschap-link">{t('🛒 Boodschappen')}</a>
         <a href={pad('/favorieten/')} class="fav-link" aria-label={t('Mijn favorieten')}>
           <span class="hartje-rond">
@@ -109,6 +110,7 @@ const inEn = `/en${inNl}`;
             }
             <li><a href={pad('/technieken/')} class:list={{ actief: actief === 'technieken' }}>{t('Technieken')}</a></li>
             <li><a href={pad('/koelkast/')} class:list={{ actief: actief === 'koelkast' }}>{t('Koelkast')}</a></li>
+            <li class="menu-week"><a href={pad('/weekmenu/')} class:list={{ actief: actief === 'weekmenu' }}>{t('Weekmenu')}</a></li>
             <li class="menu-vraag"><a href={pad('/vragen/')} class:list={{ actief: actief === 'vragen' }}>{t('Vraag het Steven')}</a></li>
           </ul>
           <button type="button" class="knop roze verras">{t('🎲 Verras me')}</button>
@@ -380,6 +382,17 @@ const inEn = `/en${inNl}`;
   /* Hier staat "Vraag het Steven" al bovenaan (.vraag-link). */
   @media (min-width: 1101px) {
     .menu-vraag {
+      display: none;
+    }
+  }
+  /* "Weekmenu" stands at the top on a wide screen and in the menu on a narrower one. */
+  @media (min-width: 901px) {
+    .menu-week {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .week-link {
       display: none;
     }
   }

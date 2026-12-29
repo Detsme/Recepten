@@ -124,8 +124,10 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
             {t('Bewaren')}
           </button>
           {d.bereiding.length > 0 && <button type="button" id="kookstand-aan" class="knop groen">{t('👩‍🍳 Kookstand')}</button>}
+          <button type="button" id="inplannen" class="knop" data-id={recept.id} data-personen={d.personen ?? ''} aria-expanded="false" aria-controls="plan-menu">{t('📅 Inplannen')}</button>
           <button type="button" id="print" class="knop">{t('🖨️ Printen')}</button>
           <button type="button" id="delen" class="knop" data-url={deelUrl} data-titel={d.titel} aria-expanded="false" aria-controls="deel-menu">{t('📤 Delen')}</button>
+          <div id="plan-menu" class="deel-menu plan-menu" hidden></div>
           <div id="deel-menu" class="deel-menu" hidden>
             <a class="knop" href={`https://wa.me/?text=${encodeURIComponent(`${d.titel} ${deelUrl}`)}`} target="_blank" rel="noopener">WhatsApp</a>
             <a class="knop" href={`mailto:?subject=${encodeURIComponent(d.titel)}&body=${encodeURIComponent(`${d.titel}\n${deelUrl}`)}`}>{t('E-mail')}</a>
@@ -292,6 +294,11 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
             </div>
           ))
         }
+        <div class="notitie" data-recept={recept.id}>
+          <label for="notitie-veld">{t('📝 Mijn notitie')}</label>
+          <textarea id="notitie-veld" rows="2" maxlength="2000" placeholder={t('Bijv. volgende keer minder zout, of: lekker met rijst')}></textarea>
+          <p class="notitie-uitleg"><span class="notitie-status" aria-live="polite"></span> <span>{t('Alleen jij ziet dit; het blijft op dit apparaat.')}</span></p>
+        </div>
         <p class="variant-insturen">
           <a href={pad(`/insturen/?variant=${encodeURIComponent(recept.id)}`)}>
             {t('✏️ Maak jij dit recept op je eigen manier? Stuur je variant in')}
@@ -394,6 +401,7 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
             </div>
           </div>
           <div class="ks-voortgang" aria-hidden="true"><span id="ks-balk"></span></div>
+          <p id="ks-notitie" class="ks-notitie" hidden></p>
           <div id="ks-ingrlijst" class="ks-ingr" hidden><ul></ul></div>
           <div class="ks-stap">
             <p class="ks-nummer" id="ks-nummer"></p>
@@ -417,6 +425,8 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
   import { gekozenMaten, hoeveelheid, kiesMaten, zetOm, type Stelsel } from '../../../scripts/maten';
   import { getFavorieten } from '../../../scripts/favorieten';
   import { initKookstand } from '../../../scripts/kookstand';
+  import { initNotitie } from '../../../scripts/notitie';
+  import { initInplannen } from '../../../scripts/weekmenu';
   import { opClub, pad, t } from '../../../scripts/taal';
 
   // --- Portions ---------------------------------------------------------
@@ -494,6 +504,8 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
 
   // --- Cooking mode: step by step on a full screen ---------------------------
   initKookstand();
+  initNotitie();
+  initInplannen();
 
   document.getElementById('print')!.addEventListener('click', () => window.print());
 
@@ -1205,7 +1217,49 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     font-size: 0.86rem;
     color: var(--muted);
   }
+  .notitie {
+    margin: 28px 0 0;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: #fff8e6;
+    border: 1px dashed #e6cf8f;
+  }
+  .notitie label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .notitie textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    border: 1px solid #ecdcae;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #fff;
+    resize: vertical;
+  }
+  .notitie-uitleg {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .notitie-status {
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
   @media print {
+    .notitie:not(.gevuld) {
+      display: none !important;
+    }
+    .notitie textarea {
+      border: 0;
+      padding: 0;
+      resize: none;
+    }
+    .notitie-uitleg {
+      display: none;
+    }
     .pannen,
     .ks {
       display: none !important;
@@ -1291,6 +1345,14 @@ const isMenu = (cat: string) => ['Hoofdgerecht', 'Voorgerecht', 'Nagerecht'].inc
     width: 0;
     background: var(--accent);
     transition: width 0.3s ease;
+  }
+  .ks-notitie {
+    margin: 0;
+    padding: 8px clamp(14px, 4vw, 40px);
+    background: #fff8e6;
+    border-bottom: 1px dashed #e6cf8f;
+    font-size: 0.95rem;
+    white-space: pre-line;
   }
   .ks-ingr {
     max-height: 40vh;

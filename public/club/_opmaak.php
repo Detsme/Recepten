@@ -3,7 +3,7 @@
 // the homepage of the club's recipe site shows.
 declare(strict_types=1);
 
-const CLUB_VERSIE = '3';
+const CLUB_VERSIE = '4';
 
 function kop(string $titel, string $actief = '', array $opties = []): void
 {

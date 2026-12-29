@@ -1,0 +1,413 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ReceptData from '../../components/ReceptData.astro';
+import { taalPaden, vertaler } from '../../lib/taal';
+
+export function getStaticPaths() {
+  return taalPaden();
+}
+const { t } = vertaler(Astro.url);
+---
+
+<Layout title={t('Weekmenu')} description={t('Plan je eten voor de week en maak er met één tik een boodschappenlijst van.')} actief="weekmenu">
+  <ReceptData />
+  <section class="wrap weekmenu">
+    <h1 class="lijnkop">{t('Weekmenu')}</h1>
+    <p class="intro">{t('Kies voor elke dag wat je kookt. Met één tik staat alles op je boodschappenlijst. Je weekmenu blijft op dit apparaat bewaard.')}</p>
+
+    <div class="week-nav">
+      <button type="button" class="knop" id="week-terug" aria-label={t('Vorige week')}>‹</button>
+      <h2 id="week-titel" aria-live="polite"></h2>
+      <button type="button" class="knop" id="week-verder" aria-label={t('Volgende week')}>›</button>
+    </div>
+
+    <ol class="dagen" id="dagen"></ol>
+
+    <div class="week-acties">
+      <a class="knop groen" id="week-boodschappen" href="#">{t('🛒 Boodschappen voor deze week')}</a>
+      <button type="button" class="knop" id="week-vul">{t('🎲 Vul de lege dagen')}</button>
+      <button type="button" class="knop" id="week-deel">{t('📤 Delen')}</button>
+      <button type="button" class="link-knop" id="week-wis">{t('Week leegmaken')}</button>
+    </div>
+    <p class="melding" id="week-melding" role="status" hidden></p>
+  </section>
+
+  <dialog id="kies" class="kies">
+    <form method="dialog" class="kies-kop">
+      <h2 id="kies-titel">{t('Kies een recept')}</h2>
+      <button class="link-knop" value="" aria-label={t('Sluiten')}>✕</button>
+    </form>
+    <input type="search" id="kies-zoek" placeholder={t('Zoek een recept of ingrediënt')} aria-label={t('Zoek een recept of ingrediënt')} />
+    <div id="kies-lijst" class="kies-lijst"></div>
+  </dialog>
+</Layout>
+
+<script>
+  import { leesRecepten, type Recept } from '../../scripts/receptdata';
+  import { getFavorieten } from '../../scripts/favorieten';
+  import { norm } from '../../scripts/zoeken';
+  import { pad, t } from '../../scripts/taal';
+  import { dagNaam, datumVan, langDatum, maandag, plus, vandaag, weekmenu, zetDag } from '../../scripts/weekmenu';
+
+  const recepten = leesRecepten();
+  const perId = new Map(recepten.map((r) => [r.id, r]));
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const lijst = document.getElementById('dagen')!;
+  const melding = document.getElementById('week-melding')!;
+  let begin = maandag(vandaag());
+  let kiesDatum = '';
+
+  const dagenVanWeek = () => Array.from({ length: 7 }, (_, i) => plus(begin, i));
+  const meld = (s: string) => {
+    melding.textContent = s;
+    melding.hidden = false;
+    setTimeout(() => (melding.hidden = true), 4000);
+  };
+
+  function toon() {
+    const menu = weekmenu();
+    const eind = plus(begin, 6);
+    const ditWeek = datumVan(begin) === datumVan(maandag(vandaag()));
+    document.getElementById('week-titel')!.textContent = ditWeek
+      ? t('Deze week · {0} – {1}', langDatum(begin), langDatum(eind))
+      : `${langDatum(begin)} – ${langDatum(eind)}`;
+    const nu = datumVan(vandaag());
+    lijst.innerHTML = dagenVanWeek()
+      .map((d) => {
+        const datum = datumVan(d);
+        const keus = menu[datum];
+        const r = keus && perId.get(keus.id);
+        const klas = [datum === nu ? 'vandaag' : '', datum < nu ? 'voorbij' : ''].join(' ');
+        const kop = `<p class="dag-naam">${esc(dagNaam(d))}<small>${esc(langDatum(d))}${datum === nu ? ` · ${t('vandaag')}` : ''}</small></p>`;
+        if (!r)
+          return `<li class="dag leeg ${klas}">${kop}<button type="button" class="kies-knop" data-kies="${datum}">${t('＋ Kies een recept')}</button></li>`;
+        const p = keus.personen || r.personen;
+        return `<li class="dag ${klas}">${kop}
+          <a class="dag-recept" href="${pad(`/recept/${r.id}/`)}">
+            <span class="dag-foto">${r.foto ? `<img src="${esc(r.foto)}" alt="" loading="lazy">` : '🍽️'}</span>
+            <span class="dag-titel">${esc(r.titel)}${p ? `<small>${t('{0} personen', p)}</small>` : ''}</span>
+          </a>
+          <span class="dag-knoppen">
+            <button type="button" class="link-knop" data-kies="${datum}">${t('Wisselen')}</button>
+            <button type="button" class="link-knop" data-weg="${datum}" aria-label="${esc(t('Weghalen'))}">✕</button>
+          </span>
+        </li>`;
+      })
+      .join('');
+    // Shopping list: the planned recipes with the persons added up (twice the same dish = more).
+    const tel = new Map<string, number>();
+    for (const d of dagenVanWeek()) {
+      const k = menu[datumVan(d)];
+      const r = k && perId.get(k.id);
+      if (r) tel.set(r.id, (tel.get(r.id) ?? 0) + (k.personen || r.personen || 0));
+    }
+    const link = document.getElementById('week-boodschappen') as HTMLAnchorElement;
+    link.href = pad(`/boodschappen/?voeg=${[...tel].map(([id, p]) => `${id}:${p}`).join(',')}`);
+    link.classList.toggle('uit', tel.size === 0);
+    link.setAttribute('aria-disabled', String(tel.size === 0));
+  }
+
+  // --- Choosing a recipe ------------------------------------------------------
+  const kies = document.getElementById('kies') as HTMLDialogElement;
+  const zoek = document.getElementById('kies-zoek') as HTMLInputElement;
+  const kiesLijst = document.getElementById('kies-lijst')!;
+  const knopVoor = (r: Recept) =>
+    `<button type="button" class="kies-item" data-id="${esc(r.id)}"><span class="dag-foto">${r.foto ? `<img src="${esc(r.foto)}" alt="" loading="lazy">` : '🍽️'}</span><span>${esc(r.titel)}<small>${esc(t(r.categorie))}</small></span></button>`;
+  function vulKeus() {
+    const q = norm(zoek.value.trim());
+    const past = (r: Recept) => !q || norm(r.titel).includes(q) || r.ingredienten.some((i) => norm(i).includes(q));
+    const favs = getFavorieten().map((id) => perId.get(id)).filter((r): r is Recept => !!r && past(r));
+    const hoofd = recepten.filter((r) => r.categorie === 'Hoofdgerecht' && past(r) && !favs.includes(r));
+    const rest = q ? recepten.filter((r) => r.categorie !== 'Hoofdgerecht' && past(r) && !favs.includes(r)) : [];
+    const blok = (kop: string, rs: Recept[]) => (rs.length ? `<h3>${esc(kop)}</h3><div class="kies-groep">${rs.map(knopVoor).join('')}</div>` : '');
+    kiesLijst.innerHTML =
+      blok(t('Je favorieten'), favs) + blok(t('Hoofdgerechten'), hoofd) + blok(t('Andere recepten'), rest) ||
+      `<p class="leeg">${esc(t('Niets gevonden.'))}</p>`;
+  }
+  zoek.addEventListener('input', vulKeus);
+  kiesLijst.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-id]');
+    if (!b) return;
+    zetDag(kiesDatum, { id: b.dataset.id! });
+    kies.close();
+    toon();
+  });
+  lijst.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    const k = el.closest<HTMLElement>('[data-kies]');
+    const w = el.closest<HTMLElement>('[data-weg]');
+    if (k) {
+      kiesDatum = k.dataset.kies!;
+      document.getElementById('kies-titel')!.textContent = t('Wat eet je op {0}?', dagNaam(new Date(`${kiesDatum}T12:00:00`)));
+      zoek.value = '';
+      vulKeus();
+      kies.showModal();
+      zoek.focus();
+    } else if (w) {
+      zetDag(w.dataset.weg!, null);
+      toon();
+    }
+  });
+
+  // --- Week buttons ---------------------------------------------------------------
+  document.getElementById('week-terug')!.addEventListener('click', () => {
+    begin = plus(begin, -7);
+    toon();
+  });
+  document.getElementById('week-verder')!.addEventListener('click', () => {
+    begin = plus(begin, 7);
+    toon();
+  });
+  document.getElementById('week-boodschappen')!.addEventListener('click', (e) => {
+    if ((e.currentTarget as HTMLElement).classList.contains('uit')) {
+      e.preventDefault();
+      meld(t('Kies eerst wat je deze week kookt.'));
+    }
+  });
+  // Fill empty days from today on: favourite main courses first, then other main courses; no repeats.
+  document.getElementById('week-vul')!.addEventListener('click', () => {
+    const menu = weekmenu();
+    const nu = datumVan(vandaag());
+    const al = new Set(dagenVanWeek().map((d) => menu[datumVan(d)]?.id).filter(Boolean));
+    const schud = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+    const favs = getFavorieten().filter((id) => perId.get(id)?.categorie === 'Hoofdgerecht');
+    const pot = [...schud(favs), ...schud(recepten.filter((r) => r.categorie === 'Hoofdgerecht').map((r) => r.id))].filter((id) => !al.has(id));
+    const uniek = [...new Set(pot)];
+    let n = 0;
+    for (const d of dagenVanWeek()) {
+      const datum = datumVan(d);
+      if (datum < nu || menu[datum] || !uniek.length) continue;
+      zetDag(datum, { id: uniek.shift()! });
+      n++;
+    }
+    toon();
+    meld(n ? t('{0} dagen ingevuld. Niet naar je zin? Tik op Wisselen.', n) : t('Er waren geen lege dagen meer.'));
+  });
+  document.getElementById('week-wis')!.addEventListener('click', () => {
+    if (!confirm(t('Alle dagen van deze week leegmaken?'))) return;
+    for (const d of dagenVanWeek()) zetDag(datumVan(d), null);
+    toon();
+  });
+  document.getElementById('week-deel')!.addEventListener('click', async () => {
+    const menu = weekmenu();
+    const regels = dagenVanWeek()
+      .map((d) => {
+        const r = perId.get(menu[datumVan(d)]?.id ?? '');
+        return r ? `${dagNaam(d)}: ${r.titel} – ${location.origin}${pad(`/recept/${r.id}/`)}` : '';
+      })
+      .filter(Boolean);
+    if (!regels.length) return meld(t('Kies eerst wat je deze week kookt.'));
+    const tekst = `${t('Ons weekmenu')}\n\n${regels.join('\n')}`;
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+      try {
+        await navigator.share({ text: tekst });
+      } catch {}
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(tekst)}`, '_blank', 'noopener');
+  });
+
+  toon();
+</script>
+
+<style>
+  .weekmenu {
+    padding-top: 28px;
+    padding-bottom: 60px;
+  }
+  .intro {
+    text-align: center;
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto 26px;
+  }
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .week-nav h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 400;
+    min-width: 0;
+    text-align: center;
+  }
+  .week-nav .knop {
+    font-size: 1.3rem;
+    padding: 4px 16px;
+  }
+  .dagen {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto;
+    max-width: 820px;
+    display: grid;
+    gap: 10px;
+  }
+  .dagen :global(.dag) {
+    display: grid;
+    grid-template-columns: 130px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+  }
+  .dagen :global(.dag.vandaag) {
+    box-shadow: inset 4px 0 0 var(--accent);
+  }
+  .dagen :global(.dag.voorbij) {
+    opacity: 0.6;
+  }
+  .dagen :global(.dag-naam) {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    text-transform: capitalize;
+  }
+  .dagen :global(.dag-naam small),
+  .dagen :global(.dag-titel small),
+  .kies :global(.kies-item small) {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: none;
+  }
+  .dagen :global(.dag-recept) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    min-width: 0;
+  }
+  :global(.dag-foto) {
+    flex-shrink: 0;
+    width: 64px;
+    height: 48px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+  }
+  :global(.dag-foto img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .dagen :global(.dag-titel) {
+    font-weight: 500;
+  }
+  .dagen :global(.dag-knoppen) {
+    display: flex;
+    gap: 10px;
+  }
+  .dagen :global(.kies-knop) {
+    grid-column: 2 / 4;
+    justify-self: start;
+    font: inherit;
+    border: 1px dashed #c9c9c3;
+    background: #fff;
+    border-radius: 999px;
+    padding: 10px 20px;
+    color: var(--accent-dark);
+    cursor: pointer;
+  }
+  .dagen :global(.kies-knop:hover) {
+    border-color: var(--accent);
+  }
+  @media (max-width: 600px) {
+    .dagen :global(.dag) {
+      grid-template-columns: 1fr auto;
+    }
+    .dagen :global(.dag-naam) {
+      grid-column: 1 / -1;
+    }
+    .dagen :global(.dag-naam small) {
+      display: inline;
+      margin-left: 8px;
+    }
+    .dagen :global(.kies-knop) {
+      grid-column: 1 / -1;
+    }
+  }
+  .week-acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin: 26px auto 0;
+  }
+  .week-acties :global(.knop.uit) {
+    opacity: 0.5;
+  }
+  .melding {
+    text-align: center;
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
+  .kies {
+    width: min(640px, 100% - 24px);
+    max-height: min(80vh, 760px);
+    border: 0;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow-lift);
+  }
+  .kies::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+  .kies-kop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .kies-kop h2 {
+    margin: 0;
+    font-weight: 400;
+    font-size: 1.3rem;
+  }
+  #kies-zoek {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 12px 0;
+    font: inherit;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .kies-lijst :global(h3) {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+  .kies-lijst :global(.kies-groep) {
+    display: grid;
+    gap: 4px;
+  }
+  .kies-lijst :global(.kies-item) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    border: 0;
+    background: none;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .kies-lijst :global(.kies-item:hover),
+  .kies-lijst :global(.kies-item:focus-visible) {
+    background: var(--surface);
+  }
+</style>

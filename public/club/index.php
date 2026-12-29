@@ -12,6 +12,8 @@ const WELKOM_CSS = '.club-welkom{display:flex;gap:20px;align-items:center;flex-w
 
 /** The Detsme Recepten pot with the steam heart, as on the main site. */
 const DETSME_LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 21.5c-6.6-4.3-10.5-7.8-10.5-11.8a5.2 5.2 0 0 1 10.5-1.6 5.2 5.2 0 0 1 10.5 1.6c0 4-3.9 7.5-10.5 11.8Z" fill="#e98a9a"/><path d="M17 17c-2-2.5 2-4 0-7M47 17c2-2.5-2-4 0-7" fill="none" stroke="#e98a9a" stroke-width="2" stroke-linecap="round" opacity="0.7"/><circle cx="32" cy="26" r="2.6" fill="#4f4f4c"/><rect x="9" y="28" width="46" height="5" rx="2.5" fill="#4f4f4c"/><rect x="3" y="36" width="9" height="4.5" rx="2.25" fill="#4f4f4c"/><rect x="52" y="36" width="9" height="4.5" rx="2.25" fill="#4f4f4c"/><path d="M11 33h42v9.5A13.5 13.5 0 0 1 39.5 56h-15A13.5 13.5 0 0 1 11 42.5Z" fill="#7fae5e"/><path d="M16 39.5h32" stroke="#a9cc8f" stroke-width="2.4" stroke-linecap="round"/></svg>';
+// A small cooking pot for ratings with pans (filled when the button has the class vol).
+const PAN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pan-vul" d="M4.5 10.5h15v5.8a3.7 3.7 0 0 1-3.7 3.7H8.2a3.7 3.7 0 0 1-3.7-3.7Z M4 9c1.6-2.1 4.6-3.2 8-3.2s6.4 1.1 8 3.2Z"/><path class="pan-lijn" d="M4.5 10.5h15v5.8a3.7 3.7 0 0 1-3.7 3.7H8.2a3.7 3.7 0 0 1-3.7-3.7Z M4 9c1.6-2.1 4.6-3.2 8-3.2s6.4 1.1 8 3.2Z M12 5.8V4.3 M10.6 4.3h2.8 M2 12.5h2.5 M19.5 12.5H22"/></svg>';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: same-origin');

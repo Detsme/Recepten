@@ -331,6 +331,13 @@ function cdb(): PDO
             gemaakt TEXT NOT NULL,
             gewijzigd TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS clubpannen (         -- members rate the club's own recipes with 1 to 5 pans
+            recept INTEGER NOT NULL REFERENCES clubrecepten(id),
+            lid INTEGER NOT NULL REFERENCES leden(id),
+            pannen INTEGER NOT NULL,
+            moment TEXT NOT NULL,
+            PRIMARY KEY (recept, lid)
+        );
         CREATE INDEX IF NOT EXISTS gangen_avond ON gangen (avond);
         CREATE INDEX IF NOT EXISTS uitgaven_avond ON uitgaven (avond);
         SQL);

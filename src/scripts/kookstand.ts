@@ -1,6 +1,7 @@
 // Kookstand: the recipe step by step on a full screen, made for a phone or tablet in the kitchen.
 // The screen stays on, times in a step become timers, steps can be read aloud and you swipe to go on.
 import { engels, t } from './taal';
+import { notities } from './notitie';
 
 type Wekker = { id: number; stap: number; label: string; eind: number; klaar: boolean; el: HTMLElement };
 
@@ -264,6 +265,9 @@ export function initKookstand() {
     try {
       begin = Number(sessionStorage.getItem(`kookstand-${receptId}`)) || 0;
     } catch {}
+    const notitie = notities()[receptId];
+    $('ks-notitie').hidden = !notitie;
+    $('ks-notitie').textContent = notitie ? `📝 ${notitie}` : '';
     ingr.hidden = true;
     ingrKnop.setAttribute('aria-expanded', 'false');
     ingrKnop.classList.remove('aan');

@@ -720,3 +720,16 @@ input::-ms-reveal {
 .camera .knop:only-child {
   grid-column: 1 / -1;
 }
+
+/* Recepten: button for typing a new recipe */
+.nieuw-recept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 14px;
+}
+.pannen-top b span {
+  color: #b4532a;
+  letter-spacing: 1px;
+}

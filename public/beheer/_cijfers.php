@@ -23,9 +23,33 @@ $kort = fn(string $dag) => (new DateTime($dag))->format('j-n');
 $metDag = fn(string $dag) => WEEKDAG[(int) (new DateTime($dag))->format('w')] . ' ' . $kort($dag);
 $keer = fn(int $n, string $een, string $meer) => number_format($n, 0, ',', '.') . ' ' . ($n === 1 ? $een : $meer);
 
+$toonPannen = function () use ($keer): void {
+    // Ratings with pans (api/waardering.php); the table exists once someone has voted.
+    $heeftTabel = (bool) db()->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'waarderingen'")->fetchColumn();
+    $pannen = $heeftTabel ? db()->query('SELECT recept, ROUND(AVG(pannen), 1) AS gem, COUNT(*) AS aantal, MAX(moment) AS laatst FROM waarderingen GROUP BY recept ORDER BY gem DESC, aantal DESC, recept')->fetchAll() : [];
+    $stemmen = array_sum(array_column($pannen, 'aantal'));
+    $pannetjes = fn(float $gem) => str_repeat('●', (int) round($gem)) . str_repeat('○', 5 - (int) round($gem));
+?>
+<div class="kaart">
+    <h2>Best gewaardeerd</h2>
+    <?php if (!$pannen): ?>
+        <p>Nog geen pannetjes gegeven. Bezoekers kunnen bij elk recept 1 tot 5 pannetjes geven.</p>
+    <?php else: ?>
+        <p class="meta"><?= $keer($stemmen, 'stem', 'stemmen') ?> op <?= $keer(count($pannen), 'recept', 'recepten') ?>. Het gemiddelde aantal pannetjes, van 1 tot 5.</p>
+        <ol class="top pannen-top">
+            <?php foreach ($pannen as $r): ?>
+                <li><a href="/recept/<?= h($r['recept']) ?>/"><?= h(recepten()[$r['recept']]['titel'] ?? $r['recept']) ?></a><b title="<?= h($keer((int) $r['aantal'], 'stem', 'stemmen')) ?>"><span aria-hidden="true"><?= $pannetjes((float) $r['gem']) ?></span> <?= number_format((float) $r['gem'], 1, ',', '') ?> <small>(<?= (int) $r['aantal'] ?>)</small></b></li>
+            <?php endforeach ?>
+        </ol>
+    <?php endif ?>
+</div>
+<?php
+};
+
 kop('Cijfers', $wie);
 if (!$sinds) {
     echo '<p class="leeg">Er is nog niets geteld. Zodra iemand de site bezoekt, staan hier de cijfers.</p>';
+    $toonPannen();
     voet();
     return;
 }
@@ -127,6 +151,7 @@ $lijst = function (array $rijen): void {
     <?php if (count($recepten) > 10): ?><details><summary>De andere <?= count($recepten) - 10 ?> recepten</summary><?php $lijst(array_slice($recepten, 10)) ?></details><?php endif ?>
     <?php if ($andere): ?><details><summary>Andere pagina's</summary><?php $lijst($andere) ?></details><?php endif ?>
 </div>
+<?php $toonPannen(); ?>
 <p class="meta">Geteld sinds <?= (new DateTime($sinds))->format('j-n-Y') ?>. Een bezoek begint als iemand van buiten op de site komt; wie 's avonds terugkomt, telt opnieuw. Bekende zoekrobots tellen niet mee, en een apparaat waarop je hier bent ingelogd ook niet. Van bezoekers wordt niets bewaard, alleen de aantallen per dag.</p>
 <?php
 voet();

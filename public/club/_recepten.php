@@ -41,7 +41,7 @@ function mag_recept_bewerken(array $r): bool
 function clubrecepten_lijst(): void
 {
     $zoek = tekst($_GET['zoek'] ?? '', 60);
-    $sql = 'SELECT * FROM clubrecepten';
+    $sql = 'SELECT r.*, (SELECT AVG(pannen) FROM clubpannen p WHERE p.recept = r.id) AS pannen FROM clubrecepten r';
     $p = [];
     if ($zoek !== '') {
         $sql .= ' WHERE titel LIKE ? OR ingredienten LIKE ?';
@@ -61,7 +61,7 @@ function clubrecepten_lijst(): void
   <li><a href="<?= h(url('/onze-club/recepten/' . $r['id'])) ?>">
     <?php if ($r['foto']): ?><img src="<?= h(url('/onze-club/recepten/' . $r['id'] . '/foto-k')) ?>?v=<?= (int) $r['foto'] ?>" alt="" loading="lazy"><?php else: ?><span class="geen-foto" aria-hidden="true">🍲</span><?php endif ?>
     <strong><?= h($r['titel']) ?></strong>
-    <small><?= h($r['categorie']) ?> · van <?= h(wie((int) $r['lid'], true)) ?></small></a></li>
+    <small><?= h($r['categorie']) ?> · van <?= h(wie((int) $r['lid'], true)) ?><?php if ($r['pannen']): ?> · <span class="pannen-mini"><?= PAN_SVG ?> <?= h(number_format((float) $r['pannen'], 1, ',', '')) ?></span><?php endif ?></small></a></li>
 <?php endforeach ?>
 </ul>
 <?php endif;
@@ -146,7 +146,20 @@ function clubrecept_pagina(array $r): void
     $vanMij = (int) $r['lid'] === (int) lid()['id'];
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $doe = $_POST['doe'] ?? '';
+        if ($doe === 'pannen') {
+            $n = (int) ($_POST['pannen'] ?? 0);
+            if ($n >= 1 && $n <= 5) {
+                doe('INSERT INTO clubpannen (recept, lid, pannen, moment) VALUES (?, ?, ?, ?)
+                     ON CONFLICT (recept, lid) DO UPDATE SET pannen = excluded.pannen, moment = excluded.moment', [$id, lid()['id'], $n, nu()]);
+                naar("/onze-club/recepten/$id#pannen", $n === 1 ? 'Je gaf 1 pannetje.' : "Je gaf $n pannetjes.");
+            }
+            if ($n === 0) {
+                doe('DELETE FROM clubpannen WHERE recept = ? AND lid = ?', [$id, lid()['id']]);
+                naar("/onze-club/recepten/$id#pannen", 'Je pannetjes zijn weggehaald.');
+            }
+        }
         if ($doe === 'weg' && $mag) {
+            doe('DELETE FROM clubpannen WHERE recept = ?', [$id]);
             doe("UPDATE gangen SET omschrijving = ?, recept = '' WHERE recept = ?", [$r['titel'], "c$id"]);
             doe('DELETE FROM nog_eens WHERE recept = ?', ["c$id"]);
             doe('DELETE FROM clubrecepten WHERE id = ?', [$id]);
@@ -163,6 +176,10 @@ function clubrecept_pagina(array $r): void
 
     $avonden = rijen("SELECT a.id, a.datum, (SELECT AVG(cijfer) FROM cijfers c WHERE c.gang = g.id) AS gem
         FROM gangen g JOIN avonden a ON a.id = g.avond WHERE g.recept = ? AND a.status = 'gepland' ORDER BY a.datum DESC", ["c$id"]);
+    $stemmen = rijen('SELECT lid, pannen FROM clubpannen WHERE recept = ? ORDER BY pannen DESC, moment', [$id]);
+    $mijn = 0;
+    foreach ($stemmen as $s) if ((int) $s['lid'] === (int) lid()['id']) $mijn = (int) $s['pannen'];
+    $gem = $stemmen ? array_sum(array_column($stemmen, 'pannen')) / count($stemmen) : 0;
     $stappen = array_values(array_filter(array_map('trim', explode("\n", $r['bereiding'])), 'strlen'));
     $ingredienten = array_values(array_filter(array_map('trim', explode("\n", $r['ingredienten'])), 'strlen'));
     kop($r['titel'], 'eigen', ['geen_titel' => true]);
@@ -172,6 +189,17 @@ function clubrecept_pagina(array $r): void
   <p class="bovenschrift"><?= h($r['categorie']) ?></p>
   <h1><?= h($r['titel']) ?></h1>
   <p class="feitjes"><span>Van <?= h(wie((int) $r['lid'])) ?></span><?php if ($r['personen']): ?><span><?= (int) $r['personen'] ?> personen</span><?php endif ?><?php if ($r['tijd']): ?><span><?= h(duur((int) $r['tijd'])) ?></span><?php endif ?><?php if ($r['bron'] !== ''): ?><span><?= h($r['bron']) ?></span><?php endif ?></p>
+  <form method="post" class="clubpannen" id="pannen"><?= csrf() ?><input type="hidden" name="doe" value="pannen">
+    <div class="pannen-rij" role="group" aria-label="Geef dit recept pannetjes">
+      <?php for ($n = 1; $n <= 5; $n++): ?><button name="pannen" value="<?= $n ?>" class="<?= $n <= ($mijn ?: round($gem)) ? 'vol' : '' ?><?= $mijn ? ' eigen' : '' ?>" aria-label="<?= $n === 1 ? '1 pannetje' : "$n pannetjes" ?>" aria-pressed="<?= $n === $mijn ? 'true' : 'false' ?>"><?= PAN_SVG ?></button><?php endfor ?>
+    </div>
+    <p class="pannen-tekst">
+      <?php if ($stemmen): ?><?= h(number_format($gem, 1, ',', '')) ?> pannetjes van <?= count($stemmen) === 1 ? '1 lid' : count($stemmen) . ' leden' ?>:
+        <?= h(implode(', ', array_map(fn($s) => ((int) $s['lid'] === (int) lid()['id'] ? 'jij' : lidnaam((int) $s['lid'], true)) . ' ' . $s['pannen'], $stemmen))) ?>
+      <?php else: ?>Nog geen pannetjes. Wat vond jij ervan?<?php endif ?>
+      <?php if ($mijn): ?> · <button name="pannen" value="0" class="link-knop">mijn pannetjes weghalen</button><?php endif ?>
+    </p>
+  </form>
   <section class="kaart"><h2>Ingrediënten</h2><ul class="ingredienten"><?php foreach ($ingredienten as $i) echo '<li>' . h($i) . '</li>'; ?></ul></section>
   <section class="kaart"><h2>Bereiding</h2><ol class="stappen"><?php foreach ($stappen as $s) echo '<li>' . h($s) . '</li>'; ?></ol></section>
   <?php if ($r['tips'] !== ''): ?><section class="kaart"><h2>Tips</h2><p><?= nl2br(h($r['tips'])) ?></p></section><?php endif ?>

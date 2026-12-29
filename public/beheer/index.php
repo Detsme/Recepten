@@ -615,9 +615,19 @@ if ($p === 'recept') {
 }
 
 if ($p === 'recepten') {
+    // A new recipe typed in here: it becomes a submission without a sender name (so the site shows no
+    // "Ingestuurd door"), and the same form
+    // (with Opschonen and "Op de site zetten") is used as for recipes sent in by visitors.
+    if ($post && ($_POST['actie'] ?? '') === 'nieuw') {
+        db()->prepare("INSERT INTO inzendingen (soort, naam, data, ontvangen) VALUES ('recept', '', ?, ?)")
+            ->execute([json_encode(['titel' => '', 'categorie' => 'Hoofdgerecht'], JSON_UNESCAPED_UNICODE), nu()]);
+        naar('?p=inzending&id=' . db()->lastInsertId(), 'Typ of plak het recept hieronder. Met Opschonen worden de regels netjes gemaakt.');
+    }
     $lijst = recepten();
     uasort($lijst, fn($a, $b) => strcasecmp($a['titel'], $b['titel']));
     kop('Recepten', $wie); ?>
+    <form method="post" class="nieuw-recept"><?= csrf() ?><button class="knop" name="actie" value="nieuw">＋ Nieuw recept typen</button>
+        <span class="meta">Of maak een foto van een receptpagina onder <a href="?p=scannen">Scannen</a>.</span></form>
     <p><input type="search" data-filter=".lijst li" placeholder="Zoek een recept…" aria-label="Zoek een recept"></p>
     <ul class="lijst">
         <?php foreach ($lijst as $rid => $r): ?>
