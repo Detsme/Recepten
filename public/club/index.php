@@ -10,6 +10,9 @@ require __DIR__ . '/_kern.php';
 /** Look of the welcome block on the club's homepage. */
 const WELKOM_CSS = '.club-welkom{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:8px 0 28px;padding:20px;border-radius:16px;background:var(--club-licht,#e6f0e8)}.club-welkom img{width:120px;height:120px;object-fit:contain;flex:none}.club-welkom h1{margin:0 0 4px}.club-welkom p{margin:4px 0}.club-welkom .club-knop{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:var(--club,#3f7d4e);color:#fff;text-decoration:none;font-weight:600}.club-welkom .club-taak{font-weight:600}@media (max-width:520px){.club-welkom img{width:84px;height:84px}}';
 
+/** The Detsme Recepten pot with the steam heart, as on the main site. */
+const DETSME_LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 21.5c-6.6-4.3-10.5-7.8-10.5-11.8a5.2 5.2 0 0 1 10.5-1.6 5.2 5.2 0 0 1 10.5 1.6c0 4-3.9 7.5-10.5 11.8Z" fill="#e98a9a"/><path d="M17 17c-2-2.5 2-4 0-7M47 17c2-2.5-2-4 0-7" fill="none" stroke="#e98a9a" stroke-width="2" stroke-linecap="round" opacity="0.7"/><circle cx="32" cy="26" r="2.6" fill="#4f4f4c"/><rect x="9" y="28" width="46" height="5" rx="2.5" fill="#4f4f4c"/><rect x="3" y="36" width="9" height="4.5" rx="2.25" fill="#4f4f4c"/><rect x="52" y="36" width="9" height="4.5" rx="2.25" fill="#4f4f4c"/><path d="M11 33h42v9.5A13.5 13.5 0 0 1 39.5 56h-15A13.5 13.5 0 0 1 11 42.5Z" fill="#7fae5e"/><path d="M16 39.5h32" stroke="#a9cc8f" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: same-origin');
 
@@ -22,6 +25,13 @@ if (str_contains($pad, "\0") || str_contains($pad, '..')) {
 
 // Files of the app itself, whatever the address.
 if (preg_match('~/club-app\.(css|js)$~', $pad, $m)) statisch(__DIR__ . '/club.' . $m[1]);
+if ($pad === '/club/detsme-logo.svg') {
+    header('Content-Type: image/svg+xml');
+    header('Cache-Control: public, max-age=86400');
+    echo DETSME_LOGO;
+    exit;
+}
+if (preg_match('~^/club/beeld/([a-z0-9-]+\.(png|jpg|webp))$~', $pad, $m)) statisch(__DIR__ . '/beeld/' . $m[1]);
 if ($pad === '/club/club-logo') {
     $GLOBALS['ctx']['club'] = ['kleur' => '#5f8f40'];
     header('Content-Type: image/svg+xml');

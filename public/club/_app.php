@@ -54,6 +54,10 @@ function app(string $pad): void
             $r('_avonden.php');
             avonden_route($pad);
             break;
+        case $pad === '/recepten' || str_starts_with($pad, '/recepten/'):
+            $r('_recepten.php');
+            clubrecepten_route($pad);
+            break;
         case str_starts_with($pad, '/prikker'):
             $r('_prikker.php');
             prikker_route($pad);

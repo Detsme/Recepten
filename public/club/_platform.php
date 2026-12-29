@@ -43,36 +43,54 @@ function platform_pagina(string $pad): void
     }
     $klaar = !empty($_SESSION['aangevraagd']);
     unset($_SESSION['aangevraagd']);
-    kop('Kookclubs');
+    kop('Kookclubs', '', ['platform' => true, 'geen_titel' => true]);
+    $tegels = [
+        ['📒', 'Jullie eigen receptenboek', 'Bewaar de recepten van de club: van oma, van de vakantie of zelf bedacht. Met foto, alleen voor de leden.'],
+        ['🌍', 'Delen met de wereld', 'Te lekker om voor jezelf te houden? Stuur een recept in en het komt op detsme.nl, met jullie naam erbij.'],
+        ['📅', 'Datumprikker', 'Stel een paar data voor, iedereen stemt, de beste datum wordt met één klik een kookavond.'],
+        ['🍽️', 'Gangen verdelen', 'Wie doet het voorgerecht, wie het nagerecht? Kies uit jullie eigen recepten of alle recepten van de site.'],
+        ['🛒', 'Boodschappenlijst', 'Per afdeling van de supermarkt, voor precies het aantal eters.'],
+        ['🥗', 'Dieetwensen', 'Een seintje als er iets op het menu staat dat iemand niet eet.'],
+        ['💶', 'Kosten verdelen', 'Bonnetjes erbij, en de app rekent uit wie wie hoeveel moet.'],
+        ['⭐', 'Cijfers en jaaroverzicht', 'Wat was het lekkerst? Foto\'s, het gerecht van het jaar en de chef van het jaar.'],
+        ['🧑‍🍳', 'Vraag het Steven', 'Geen chatbot, maar een echte kok die je vraag beantwoordt.'],
+        ['🔒', 'Besloten en veilig', 'Alleen leden zien de club. Inloggen met een code per mail, geen wachtwoord, geen reclame.'],
+    ];
     ?>
-<section class="kaart uitgelicht intro">
-  <p class="bovenschrift">Nieuw op detsme.nl</p>
-  <h2>Jullie eigen kookclub, met alle recepten van detsme.nl</h2>
-  <p>Een eigen plek voor je kookclub, met jullie naam en logo. Alles wat bij een kookavond hoort, op één plek:</p>
-  <ul class="voordelen">
-    <li>📅 <strong>Datumprikker</strong>: wanneer kan iedereen?</li>
-    <li>🍽️ <strong>Gangen verdelen</strong>: wie doet het voorgerecht, wie het nagerecht? Kies uit alle recepten van de site.</li>
-    <li>🛒 <strong>Boodschappenlijst</strong> per afdeling van de supermarkt, voor het aantal eters.</li>
-    <li>🥗 <strong>Dieetwensen</strong>: een seintje als er iets op het menu staat dat iemand niet eet.</li>
-    <li>💶 <strong>Kosten verdelen</strong> met bonnetjes, en wie betaalt wie.</li>
-    <li>⭐ <strong>Cijfers en herinneringen</strong>: wat hebben we gekookt, wat was het lekkerst, foto's en een jaaroverzicht.</li>
-    <li>🧑‍🍳 <strong>Vraag het Steven</strong>: geen chatbot, maar een echte kok die je vraag beantwoordt.</li>
-    <li>🔒 <strong>Besloten en veilig</strong>: alleen leden zien de club, inloggen met een code per mail, geen reclame.</li>
+<section class="pf-held">
+  <div class="pf-tekst">
+    <p class="bovenschrift">Nieuw op detsme.nl</p>
+    <h1>Jullie eigen kookclub, met een eigen receptenboek</h1>
+    <p class="pf-lead">Een eigen plek voor jullie club, met jullie naam en logo. Bewaar en deel jullie eigen recepten, plan de kookavonden en kies uit alle recepten van detsme.nl.</p>
+    <p class="knoppen"><a class="knop" href="#aanvragen">Club aanvragen</a> <a class="knop licht" href="#naar-je-club">Naar je club</a></p>
+  </div>
+  <div class="pf-telefoon" aria-hidden="true"><img src="/club/beeld/app-recepten.png" alt="" width="300" height="600"></div>
+</section>
+
+<section class="pf-sectie">
+  <h2>Alles voor jullie kookavonden</h2>
+  <ul class="pf-tegels">
+  <?php foreach ($tegels as $n => [$teken, $titel, $tekst]): ?>
+    <li class="<?= $n < 2 ? 'groot' : '' ?>"><span class="pf-teken" aria-hidden="true"><?= $teken ?></span><h3><?= h($titel) ?></h3><p><?= h($tekst) ?></p></li>
+  <?php endforeach ?>
   </ul>
 </section>
 
-<section class="kaart">
-  <h2>Naar je club</h2>
-  <form method="post" class="rij"><?= csrf() ?><input type="hidden" name="doe" value="zoek">
-    <label>Naam van je club<input name="club" required maxlength="60" placeholder="bijvoorbeeld: de-pollepel"></label><button class="knop">Ga</button></form>
+<section class="pf-sectie">
+  <h2>Zo begin je</h2>
+  <ol class="pf-stappen">
+    <li><strong>Vraag je club aan</strong><span>Met de naam van de club en je e-mailadres.</span></li>
+    <li><strong>Wij zetten hem klaar</strong><span>Je krijgt een mail met een link om in te loggen.</span></li>
+    <li><strong>Nodig de anderen uit</strong><span>Per mail of met één link in de groepsapp.</span></li>
+  </ol>
 </section>
 
+<div class="pf-twee">
 <section class="kaart" id="aanvragen">
   <h2>Een kookclub beginnen</h2>
   <?php if ($klaar): ?>
   <p>We hebben je aanvraag ontvangen. Je krijgt een mail zodra de club klaarstaat, met een link om in te loggen en de anderen uit te nodigen.</p>
   <?php else: ?>
-  <p>Vul hieronder je club in; we zetten hem zo snel mogelijk voor je klaar.</p>
   <form method="post"><?= csrf() ?><input type="hidden" name="doe" value="aanvragen">
     <label>Naam van de club<input name="naam" required maxlength="50" placeholder="Kookclub De Pollepel"></label>
     <label>Korte naam voor het adres <small>(kleine letters en streepjes; leeg = uit de naam)</small><input name="slug" maxlength="40" pattern="[a-z0-9\-]*" placeholder="de-pollepel"></label>
@@ -85,6 +103,14 @@ function platform_pagina(string $pad): void
   </form>
   <?php endif ?>
 </section>
+
+<section class="kaart" id="naar-je-club">
+  <h2>Al lid van een club?</h2>
+  <p>Vul de korte naam van je club in. Die staat in je uitnodiging.</p>
+  <form method="post" class="rij"><?= csrf() ?><input type="hidden" name="doe" value="zoek">
+    <label>Naam van je club<input name="club" required maxlength="60" placeholder="bijvoorbeeld: de-pollepel"></label><button class="knop">Ga</button></form>
+</section>
+</div>
 <?php
     voet();
 }

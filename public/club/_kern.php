@@ -315,6 +315,22 @@ function cdb(): PDO
             wat TEXT NOT NULL,
             moment TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS clubrecepten (       -- the club's own recipes; on a menu as recept 'c<id>'
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lid INTEGER REFERENCES leden(id),
+            titel TEXT NOT NULL,
+            categorie TEXT NOT NULL DEFAULT 'Overig',
+            personen INTEGER NOT NULL DEFAULT 0,
+            tijd INTEGER NOT NULL DEFAULT 0,          -- minutes
+            ingredienten TEXT NOT NULL DEFAULT '',
+            bereiding TEXT NOT NULL DEFAULT '',
+            tips TEXT NOT NULL DEFAULT '',
+            bron TEXT NOT NULL DEFAULT '',
+            foto INTEGER NOT NULL DEFAULT 0,          -- time of the last photo, 0 = none
+            gedeeld TEXT NOT NULL DEFAULT '',         -- when it was sent to detsme.nl
+            gemaakt TEXT NOT NULL,
+            gewijzigd TEXT NOT NULL
+        );
         CREATE INDEX IF NOT EXISTS gangen_avond ON gangen (avond);
         CREATE INDEX IF NOT EXISTS uitgaven_avond ON uitgaven (avond);
         SQL);
@@ -420,7 +436,31 @@ function lidnaam(?int $id, bool $kort = false): string
 
 function recept_titel(string $slug): string
 {
+    if ($r = clubrecept_van($slug)) return $r['titel'];
     return recepten()[$slug]['titel'] ?? $slug;
+}
+
+/** A club recipe from a menu reference like 'c12'; null for recipes of the site. */
+function clubrecept_van(string $ref): ?array
+{
+    return preg_match('/^c(\d+)$/', $ref, $m) ? clubrecept((int) $m[1]) : null;
+}
+
+function clubrecept(int $id): ?array
+{
+    static $cache = [];
+    return $cache[(int) club()['id'] . ":$id"] ??= rij('SELECT * FROM clubrecepten WHERE id = ?', [$id]) ?: null;
+}
+
+/** Address of a recipe: the club's own page, or the recipe site. */
+function recept_url(string $ref): string
+{
+    return preg_match('/^c(\d+)$/', $ref, $m) ? '/onze-club/recepten/' . $m[1] : '/recept/' . $ref . '/';
+}
+
+function bestaand_recept(string $ref): bool
+{
+    return isset(recepten()[$ref]) || clubrecept_van($ref) !== null;
 }
 
 // ---- Sessions and login --------------------------------------------------------------------
@@ -743,12 +783,23 @@ function dieet_van(array $lid): array
 /** Which of the diet codes a dish probably clashes with. */
 function dieet_botsingen(string $recept, string $omschrijving, array $codes): array
 {
-    $tekst = mb_strtolower($omschrijving . ' ' . recept_titel($recept) . ' ' . implode(' ', recepten()[$recept]['ingredienten'] ?? []));
+    $eigen = $recept !== '' ? clubrecept_van($recept) : null;
+    $tekst = mb_strtolower($omschrijving . ' ' . ($recept !== '' ? recept_titel($recept) : '') . ' ' . ($eigen ? $eigen['ingredienten'] : implode(' ', recepten()[$recept]['ingredienten'] ?? [])));
     $uit = [];
     foreach ($codes as $c) {
         if (isset(DIEET[$c]) && preg_match('/' . DIEET[$c][1] . '/u', $tekst)) $uit[] = $c;
     }
     return $uit;
+}
+
+/** Smaller copy of a stored photo, for the grid. */
+function beeld_kopie(string $bron, string $doel, int $max): bool
+{
+    $b = @imagecreatefromjpeg($bron);
+    if (!$b) return false;
+    $f = min(1, $max / max(imagesx($b), imagesy($b)));
+    $k = imagescale($b, max(1, (int) round(imagesx($b) * $f)), max(1, (int) round(imagesy($b) * $f)));
+    return $k && imagejpeg($k, $doel, 78);
 }
 
 // ---- Costs ----------------------------------------------------------------------------------------

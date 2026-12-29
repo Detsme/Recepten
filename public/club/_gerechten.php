@@ -49,12 +49,12 @@ function gerechten(): void
     kop('Gerechten', 'gerechten');
 
     $nogEens = rijen('SELECT recept, COUNT(*) AS n, GROUP_CONCAT(lid) AS wie FROM nog_eens GROUP BY recept ORDER BY n DESC, recept LIMIT 12');
-    $nogEens = array_filter($nogEens, fn($r) => isset(recepten()[$r['recept']]));
+    $nogEens = array_filter($nogEens, fn($r) => bestaand_recept($r['recept']));
     if ($nogEens) {
         echo '<section class="kaart"><h2>♥ Nog eens maken</h2><ul class="lijst eenvoudig">';
         foreach ($nogEens as $r) {
             $namen = array_map(fn($id) => lidnaam((int) $id, true), explode(',', (string) $r['wie']));
-            echo '<li><span><a href="' . h(url('/recept/' . $r['recept'] . '/')) . '">' . h(recept_titel($r['recept'])) . '</a><br><small>' . h(implode(', ', $namen)) . '</small></span><span class="label">♥ ' . (int) $r['n'] . '</span></li>';
+            echo '<li><span><a href="' . h(url(recept_url($r['recept']))) . '">' . h(recept_titel($r['recept'])) . '</a><br><small>' . h(implode(', ', $namen)) . '</small></span><span class="label">♥ ' . (int) $r['n'] . '</span></li>';
         }
         echo '</ul></section>';
     }
@@ -69,7 +69,7 @@ function gerechten(): void
         }
         echo '</p><ul class="lijst eenvoudig gerechten">';
         foreach ($per as $x) {
-            $naam = $x['recept'] ? '<a href="' . h(url('/recept/' . $x['recept'] . '/')) . '">' . h($x['naam']) . '</a>' : h($x['naam']);
+            $naam = $x['recept'] ? '<a href="' . h(url(recept_url($x['recept']))) . '">' . h($x['naam']) . '</a>' : h($x['naam']);
             $koks = implode(', ', array_map(fn($id) => lidnaam($id, true), array_keys($x['koks'])));
             echo "<li><span>$naam<br><small>" . h(GANGEN[$x['soort']] ?? '') . ' · ' . $x['keer'] . '× · laatst <a href="' . h(url('/onze-club/avond/' . $x['avond'])) . '">' . h(datum_nl($x['laatst'], true)) . '</a>'
                 . ($koks ? ' · door ' . h($koks) : '') . '</small></span>'
@@ -138,7 +138,7 @@ function jaaroverzicht(int $jaar): void
     if ($beoordeeld) {
         $top = array_slice($beoordeeld, 0, 3, true);
         $eerste = reset($top);
-        echo '<section class="kaart uitgelicht"><p class="bovenschrift">🏆 Gerecht van het jaar</p><h2>' . ($eerste['recept'] ? '<a href="' . h(url('/recept/' . $eerste['recept'] . '/')) . '">' . h($eerste['naam']) . '</a>' : h($eerste['naam'])) . '</h2>'
+        echo '<section class="kaart uitgelicht"><p class="bovenschrift">🏆 Gerecht van het jaar</p><h2>' . ($eerste['recept'] ? '<a href="' . h(url(recept_url($eerste['recept']))) . '">' . h($eerste['naam']) . '</a>' : h($eerste['naam'])) . '</h2>'
             . '<p>Gemiddeld een <strong>' . number_format($eerste['gem'], 1, ',', '') . '</strong>' . ($eerste['koks'] ? ', gemaakt door ' . h(implode(' en ', array_map(fn($id) => lidnaam($id, true), array_keys($eerste['koks'])))) : '') . '.</p>';
         if (count($top) > 1) {
             echo '<ol start="2" class="podium">';

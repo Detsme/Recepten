@@ -298,3 +298,50 @@ form.inline { display: inline; margin: 0; }
   .menukaart { border: 0; margin: 0 auto; padding-top: 10mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---- Own recipes of the club ---- */
+.receptentegels { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 620px) { .receptentegels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.receptentegels a { display: flex; flex-direction: column; height: 100%; background: var(--wit); border: 1px solid var(--lijn); border-radius: var(--rond); overflow: hidden; text-decoration: none; color: var(--inkt); }
+.receptentegels a:hover { border-color: var(--club); }
+.receptentegels img, .receptentegels .geen-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.receptentegels .geen-foto { display: grid; place-items: center; font-size: 2.4rem; background: var(--club-licht); }
+.receptentegels strong { padding: 10px 12px 0; line-height: 1.25; }
+.receptentegels small { padding: 2px 12px 12px; color: var(--grijs); }
+.clubrecept .recept-foto { width: 100%; max-height: 420px; object-fit: cover; border-radius: var(--rond); display: block; margin-bottom: 14px; }
+.clubrecept h1 { margin-top: 0; }
+.feitjes { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--grijs); font-size: 0.95rem; }
+.ingredienten { padding-left: 1.2em; margin: 0; }
+.ingredienten li { padding: 3px 0; }
+.stappen { padding-left: 0; margin: 0; list-style: none; counter-reset: stap; }
+.stappen li { counter-increment: stap; position: relative; padding: 0 0 12px 40px; }
+.stappen li::before { content: counter(stap); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--club); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 0.9rem; }
+
+/* ---- www.detsme.nl/club/: the platform page ---- */
+body.platform main { max-width: 1120px; padding-inline: max(16px, 4vw); }
+.detsme-merk img { width: 44px; height: 44px; }
+.detsme-merk span { font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; font-weight: 600; color: #4f4f4c; }
+.detsme-merk em { font-weight: 400; color: var(--club); }
+.pf-held { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(20px, 5vw, 64px); align-items: center; margin: 10px calc(-1 * max(16px, 4vw)) 0; padding: clamp(24px, 5vw, 56px) max(16px, 4vw); background: var(--club-licht); border-radius: 0 0 28px 28px; }
+.pf-held h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.08; margin: 4px 0 14px; }
+.pf-lead { font-size: 1.15rem; max-width: 34em; }
+.pf-held .knop { font-size: 1.05rem; padding: 12px 20px; }
+.pf-telefoon { justify-self: center; width: min(280px, 100%); border: 9px solid #2f2f2d; border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 24px 48px -20px rgba(40, 60, 25, 0.55); transform: rotate(2deg); }
+.pf-telefoon img { display: block; width: 100%; height: auto; }
+.pf-sectie { margin: 44px 0; }
+.pf-sectie > h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 16px; }
+.pf-tegels { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.pf-tegels li { background: var(--wit); border: 1px solid var(--lijn); border-radius: 18px; padding: 18px; }
+.pf-tegels li.groot { background: var(--club); border-color: var(--club); color: #fff; }
+@media (min-width: 760px) { .pf-tegels li.groot { grid-column: span 2; } .pf-tegels li.groot h3 { font-size: 1.35rem; } }
+.pf-tegels h3 { margin: 10px 0 4px; font-size: 1.1rem; }
+.pf-tegels p { margin: 0; color: var(--grijs); }
+.pf-tegels li.groot p { color: rgba(255, 255, 255, 0.92); font-size: 1.05rem; }
+.pf-teken { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--club-licht); font-size: 1.5rem; }
+.pf-tegels li.groot .pf-teken { background: rgba(255, 255, 255, 0.2); }
+.pf-stappen { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; counter-reset: s; }
+.pf-stappen li { counter-increment: s; display: flex; flex-direction: column; gap: 2px; padding: 16px 18px 16px 64px; position: relative; background: var(--club-licht); border-radius: 18px; }
+.pf-stappen li::before { content: counter(s); position: absolute; left: 16px; top: 16px; width: 34px; height: 34px; border-radius: 50%; background: var(--club); color: #fff; font-weight: 700; display: grid; place-items: center; }
+.pf-stappen span { color: var(--grijs); }
+.pf-twee { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; margin-bottom: 30px; }
+@media (max-width: 700px) { .pf-held { grid-template-columns: 1fr; } .pf-telefoon { width: 220px; transform: none; } }

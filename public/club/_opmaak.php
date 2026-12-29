@@ -3,7 +3,7 @@
 // the homepage of the club's recipe site shows.
 declare(strict_types=1);
 
-const CLUB_VERSIE = '1';
+const CLUB_VERSIE = '2';
 
 function kop(string $titel, string $actief = '', array $opties = []): void
 {
@@ -25,15 +25,16 @@ function kop(string $titel, string $actief = '', array $opties = []): void
 <script src="<?= h($b) ?>/club-app.js?v=<?= CLUB_VERSIE ?>" defer></script>
 <title><?= h($titel) ?> · <?= h($c['naam']) ?></title>
 </head>
-<body class="<?= $l ? 'met-balk' : '' ?><?= !empty($opties['print']) ? ' printpagina' : '' ?>">
+<body class="<?= $l ? 'met-balk' : '' ?><?= !empty($opties['print']) ? ' printpagina' : '' ?><?= !empty($opties['platform']) ? ' platform' : '' ?>">
 <header class="kop">
-  <a href="<?= h($b) ?>/" class="merk"><img src="<?= h($b) ?>/club-logo?v=<?= (int) ($c['logo_versie'] ?? 0) ?>" alt="" width="40" height="40"><span><?= h($c['naam']) ?></span></a>
+  <?php if (!empty($opties['platform'])): ?><a href="/" class="merk detsme-merk"><img src="/club/detsme-logo.svg" alt="" width="44" height="44"><span>Detsme <em>recepten</em></span></a>
+  <?php else: ?><a href="<?= h($b) ?>/" class="merk"><img src="<?= h($b) ?>/club-logo?v=<?= (int) ($c['logo_versie'] ?? 0) ?>" alt="" width="40" height="40"><span><?= h($c['naam']) ?></span></a><?php endif ?>
   <?php if ($l): ?><a href="<?= h(url('/onze-club/account')) ?>" class="wie" aria-label="Mijn gegevens"><span class="rondje"><?= h(mb_strtoupper(mb_substr($l['naam'], 0, 1))) ?></span><span class="breed"><?= h(voornaam($l['naam'])) ?></span></a><?php endif ?>
 </header>
 <?php if ($l) menu($actief); ?>
 <main>
 <?php if ($melding !== ''): ?><p class="melding" role="status"><?= h($melding) ?></p><?php endif ?>
-<?php if ($titel !== ''): ?><h1><?= h($titel) ?></h1><?php endif ?>
+<?php if ($titel !== '' && empty($opties['geen_titel'])): ?><h1><?= h($titel) ?></h1><?php endif ?>
 <?php
 }
 
@@ -44,18 +45,20 @@ function menu(string $actief): void
         'avonden' => ['/onze-club/avonden', '🍽️', 'Avonden'],
         'prikker' => ['/onze-club/prikker', '📅', 'Prikker'],
         'kosten' => ['/onze-club/kosten', '💶', 'Kosten'],
-        'gerechten' => ['/onze-club/gerechten', '⭐', 'Gerechten'],
+        'eigen' => ['/onze-club/recepten', '📒', 'Onze recepten', 'Eigen'],
+        'gerechten' => ['/onze-club/gerechten', '⭐', 'Gekookt'],
         'leden' => ['/onze-club/leden', '👥', 'Leden'],
-        'recepten' => ['/', '📖', 'Recepten'],
+        'recepten' => ['/', '📖', 'Alle recepten', 'Recepten'],
     ];
     $link = function (string $k, bool $kort = false) use ($items, $actief): string {
         [$pad, $teken, $tekst] = $items[$k];
+        if ($kort) $tekst = $items[$k][3] ?? $tekst;
         return '<a href="' . h(url($pad)) . '"' . ($k === $actief ? ' class="aan" aria-current="page"' : '') . "><span aria-hidden=\"true\">$teken</span> $tekst</a>";
     };
     echo '<nav class="tabs" aria-label="Menu">';
     foreach (array_keys($items) as $k) echo $link($k);
     echo '</nav><nav class="onderbalk" aria-label="Snel naar">';
-    foreach (['start', 'avonden', 'prikker', 'kosten', 'recepten'] as $k) echo $link($k);
+    foreach (['start', 'avonden', 'eigen', 'kosten', 'recepten'] as $k) echo $link($k, true);
     echo '</nav>';
 }
 

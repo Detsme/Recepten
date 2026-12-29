@@ -206,7 +206,7 @@ function avond_pagina(array $a): void
                 $g = $gang();
                 if ($g) {
                     $recept = (string) ($_POST['recept'] ?? '');
-                    $recept = isset(recepten()[$recept]) ? $recept : '';
+                    $recept = bestaand_recept($recept) ? $recept : '';
                     $wie = getal('lid');
                     $wie = isset(actieve_leden()[$wie]) ? $wie : null; // "Nog niemand" frees the course
                     doe('UPDATE gangen SET recept = ?, omschrijving = ?, lid = ? WHERE id = ?', [$recept, $recept ? '' : veld('omschrijving', 120), $wie, $g['id']]);
@@ -256,7 +256,7 @@ function avond_pagina(array $a): void
                 naar($terug . '#cijfers', 'Dank je wel voor je cijfers!');
             case 'nog-eens':
                 $r = (string) ($_POST['recept'] ?? '');
-                if (isset(recepten()[$r])) {
+                if (bestaand_recept($r)) {
                     if (waarde('SELECT 1 FROM nog_eens WHERE recept = ? AND lid = ?', [$r, $mij])) doe('DELETE FROM nog_eens WHERE recept = ? AND lid = ?', [$r, $mij]);
                     else doe('INSERT INTO nog_eens (recept, lid) VALUES (?, ?)', [$r, $mij]);
                 }
@@ -317,7 +317,7 @@ function avond_pagina(array $a): void
     <li class="gang<?= $vanMij ? ' van-mij' : '' ?>">
       <div class="gang-kop"><span class="gang-soort"><?= h(GANGEN[$g['soort']] ?? $g['soort']) ?></span>
         <?= $g['lid'] ? rondje((int) $g['lid']) . ' <span>' . h(lidnaam((int) $g['lid'])) . '</span>' : '<span class="vrij">nog vrij</span>' ?></div>
-      <?php if ($g['recept']): ?><p class="gerecht"><a href="<?= h(url('/recept/' . $g['recept'] . '/')) ?>"><?= h(recept_titel($g['recept'])) ?></a></p>
+      <?php if ($g['recept']): ?><p class="gerecht"><a href="<?= h(url(recept_url($g['recept']))) ?>"><?= h(recept_titel($g['recept'])) ?></a></p>
       <?php elseif ($g['omschrijving'] !== ''): ?><p class="gerecht"><?= h($g['omschrijving']) ?></p><?php endif ?>
       <?php if (!$geweest): ?>
         <?php if (!$g['lid']): ?><?= knop_post('Ik doe dit', ['doe' => 'gang-neem', 'gang' => $g['id']], 'knop klein') ?>
@@ -325,7 +325,7 @@ function avond_pagina(array $a): void
         <?php if ($vanMij || is_beheerder() || $isGastheer || !$g['lid']): ?>
         <details class="gang-kies"<?= $vanMij && !$g['recept'] && $g['omschrijving'] === '' ? ' open' : '' ?>><summary><?= $g['recept'] || $g['omschrijving'] !== '' ? 'Ander gerecht kiezen' : 'Gerecht kiezen' ?></summary>
           <form method="post"><?= csrf() ?><input type="hidden" name="doe" value="gang-zet"><input type="hidden" name="gang" value="<?= (int) $g['id'] ?>">
-            <label>Recept van de site<?= recept_kiezer($g['soort'], $g['recept']) ?></label>
+            <label>Recept<?= recept_kiezer($g['soort'], $g['recept']) ?></label>
             <label>of een eigen gerecht<input name="omschrijving" maxlength="120" value="<?= h($g['omschrijving']) ?>" placeholder="bijvoorbeeld: oma's appeltaart"></label>
             <label>Wie maakt het?<select name="lid"><option value="0">Nog niemand</option><?php foreach (leden() as $lid => $l): if ($l['rol'] === 'weg') continue; ?><option value="<?= $lid ?>"<?= (int) $g['lid'] === $lid ? ' selected' : '' ?>><?= h($l['naam']) ?></option><?php endforeach ?></select></label>
             <p class="knoppen"><button class="knop klein">Opslaan</button></p>
@@ -346,8 +346,9 @@ function avond_pagina(array $a): void
 
 <?php
     // Shopping: the recipes of this evening, for the number of people eating.
-    $mijnRecepten = array_filter($gangen, fn($g) => $g['recept'] && (int) $g['lid'] === $mij);
-    $alleRecepten = array_filter($gangen, fn($g) => $g['recept']);
+    // Only recipes of the site go on the shopping list page; own recipes have their list on their own page.
+    $mijnRecepten = array_filter($gangen, fn($g) => isset(recepten()[$g['recept']]) && (int) $g['lid'] === $mij);
+    $alleRecepten = array_filter($gangen, fn($g) => isset(recepten()[$g['recept']]));
     $n = max(1, $eters);
     $link = fn(array $gs) => url('/boodschappen?voeg=' . implode(',', array_map(fn($g) => rawurlencode($g['recept']) . ':' . $n, $gs)));
     if (!$geweest && $alleRecepten): ?>
@@ -446,7 +447,13 @@ function recept_kiezer(string $soort, string $gekozen): string
     $per = [];
     foreach (recepten() as $slug => $r) $per[$r['categorie'] ?? 'Overig'][$slug] = $r['titel'];
     $volgorde = array_unique([...(GANG_CATEGORIE[$soort] ?? []), ...array_keys($per)]);
-    $uit = '<select name="recept"><option value="">– geen recept van de site –</option>';
+    $uit = '<select name="recept"><option value="">– geen recept gekozen –</option>';
+    $eigen = rijen('SELECT id, titel FROM clubrecepten ORDER BY titel COLLATE NOCASE');
+    if ($eigen) {
+        $uit .= '<optgroup label="Onze eigen recepten">';
+        foreach ($eigen as $e) $uit .= '<option value="c' . (int) $e['id'] . '"' . ('c' . $e['id'] === $gekozen ? ' selected' : '') . '>' . h($e['titel']) . '</option>';
+        $uit .= '</optgroup>';
+    }
     foreach ($volgorde as $cat) {
         if (empty($per[$cat])) continue;
         asort($per[$cat], SORT_NATURAL | SORT_FLAG_CASE);
@@ -499,15 +506,6 @@ function foto_upload(int $avond): int
     return $n;
 }
 
-/** Smaller copy of a stored photo, for the grid. */
-function beeld_kopie(string $bron, string $doel, int $max): bool
-{
-    $b = @imagecreatefromjpeg($bron);
-    if (!$b) return false;
-    $f = min(1, $max / max(imagesx($b), imagesy($b)));
-    $k = imagescale($b, max(1, (int) round(imagesx($b) * $f)), max(1, (int) round(imagesy($b) * $f)));
-    return $k && imagejpeg($k, $doel, 78);
-}
 
 function foto_wissen(int $id): void
 {
