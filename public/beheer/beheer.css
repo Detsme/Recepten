@@ -733,3 +733,14 @@ input::-ms-reveal {
   color: #b4532a;
   letter-spacing: 1px;
 }
+
+/* Account: which jobs an editor gets a notification and a red dot for. */
+.taken {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e4e4e0;
+}
+.taken h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}

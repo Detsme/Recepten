@@ -137,6 +137,9 @@ function db(): PDO
         $kolommen = array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(), 'name');
         if (!in_array('club', $kolommen, true)) $pdo->exec("ALTER TABLE $t ADD COLUMN club TEXT NOT NULL DEFAULT ''");
     }
+    // What each editor wants a notification and a red dot for (see TAKEN in _push.php).
+    $kolommen = array_column($pdo->query('PRAGMA table_info(gebruikers)')->fetchAll(), 'name');
+    if (!in_array('taken', $kolommen, true)) $pdo->exec("ALTER TABLE gebruikers ADD COLUMN taken TEXT NOT NULL DEFAULT 'vragen,inzendingen,kookclubs,scannen'");
     return $pdo;
 }
 

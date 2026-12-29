@@ -90,7 +90,7 @@ function vertrouw_apparaat(int $gebruiker): int
 function gebruiker(): ?array
 {
     if (!empty($_SESSION['gebruiker'])) {
-        $q = db()->prepare('SELECT id, naam, weergave, hash FROM gebruikers WHERE id = ?');
+        $q = db()->prepare('SELECT id, naam, weergave, hash, taken FROM gebruikers WHERE id = ?');
         $q->execute([$_SESSION['gebruiker']]);
         $g = $q->fetch();
         $apparaat = $_SESSION['apparaat'] ?? null;
@@ -140,6 +140,7 @@ function kop(string $titel, ?array $wie): void
     unset($_SESSION['melding']);
     $open = $wie ? aantal("SELECT COUNT(*) FROM vragen WHERE status = 'nieuw'") : 0;
     $nieuw = $wie ? aantal("SELECT COUNT(*) FROM inzendingen WHERE status = 'nieuw'") : 0;
+    $werk = $wie ? werk_voor($wie['taken'] ?? null) : 0; // the red dot on the app icon: only this editor's jobs
     $p = $_GET['p'] ?? '';
     ?><!doctype html>
 <html lang="nl">
@@ -151,12 +152,12 @@ function kop(string $titel, ?array $wie): void
 <link rel="manifest" href="/beheer/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/beheer/icoon.png">
-<link rel="stylesheet" href="/beheer/beheer.css?v=12">
+<link rel="stylesheet" href="/beheer/beheer.css?v=13">
 <?php if ($p === 'scannen'): ?><script src="/beheer/scan.js?v=2" defer></script><?php endif ?>
 <script src="/beheer/beheer.js?v=9" defer></script>
 <title><?= h($titel) ?> · Recepten beheer</title>
 </head>
-<body<?= $wie ? ' class="met-balk" data-csrf="' . h(csrf_code()) . '" data-werk="' . ($open + $nieuw) . '"' : '' ?>>
+<body<?= $wie ? ' class="met-balk" data-csrf="' . h(csrf_code()) . '" data-werk="' . $werk . '"' : '' ?>>
 <div class="boven">
 <header class="kop"><a href="/beheer/" class="merk">Recepten beheer</a><?php if ($wie): ?><a href="?p=account" class="wie">👤 <?= h($wie['weergave']) ?></a><?php endif ?></header>
 <?php if ($wie) tabs($p, $open, $nieuw); ?>
@@ -698,6 +699,11 @@ if ($p === 'account') {
             db()->prepare('DELETE FROM apparaten WHERE id = ? AND gebruiker = ?')->execute([(int) ($_POST['id'] ?? 0), $wie['id']]);
             naar('?p=account', 'Dat apparaat moet opnieuw inloggen.');
         }
+        if ($actie === 'taken') {
+            $gekozen = array_values(array_intersect(array_keys(TAKEN), (array) ($_POST['taken'] ?? [])));
+            db()->prepare('UPDATE gebruikers SET taken = ? WHERE id = ?')->execute([implode(',', $gekozen), $wie['id']]);
+            naar('?p=account', $gekozen ? 'Opgeslagen. Je krijgt alleen nog een seintje voor wat je hebt aangevinkt.' : 'Opgeslagen. Je krijgt geen seintjes meer.');
+        }
         if ($actie === 'weergave') {
             db()->prepare('UPDATE gebruikers SET weergave = ? WHERE id = ?')->execute([$f('weergave', 40) ?: $wie['weergave'], $wie['id']]);
             naar('?p=account', 'Opgeslagen.');
@@ -742,7 +748,7 @@ if ($p === 'account') {
     <?php if ($pushsleutel !== ''): ?>
     <div class="kaart" id="push" data-sleutel="<?= h($pushsleutel) ?>">
         <h2>🔔 Meldingen</h2>
-        <p class="meta">Krijg bericht bij een nieuwe vraag, een ingestuurd recept, klaarstaande scans en gescande recepten die op de site staan. Zet het per apparaat aan.</p>
+        <p class="meta">Krijg bericht als er iets voor je klaarstaat. Op het icoon van de app staat dan een rood bolletje met het aantal. Zet het per apparaat aan.</p>
         <p id="pushstand" role="status"></p>
         <button type="button" class="knop" id="pushknop" hidden>Meldingen aanzetten op dit apparaat</button>
         <?php if ($meldingen): ?>
@@ -755,6 +761,14 @@ if ($p === 'account') {
             </ul>
             <form method="post"><?= csrf() ?><input type="hidden" name="actie" value="push_test"><button class="knop licht">Stuur een proefmelding</button></form>
         <?php endif ?>
+        <form method="post" class="taken"><?= csrf() ?><input type="hidden" name="actie" value="taken">
+            <h3>Waar wil je een seintje voor?</h3>
+            <?php $mijn = taken_van($wie['taken'] ?? null);
+            foreach (TAKEN as $sleutel => $tekst): ?>
+                <label class="vink"><input type="checkbox" name="taken[]" value="<?= $sleutel ?>"<?= in_array($sleutel, $mijn, true) ? ' checked' : '' ?>> <?= h($tekst) ?></label>
+            <?php endforeach ?>
+            <button class="knop licht">Opslaan</button>
+        </form>
     </div>
     <?php endif ?>
     <form method="post" class="kaart">

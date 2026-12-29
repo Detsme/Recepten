@@ -162,15 +162,44 @@ function push_verstuur(array $apparaten, array $bericht): array
     return [$goed, $fouten];
 }
 
+/** Kinds of jobs an editor can look after: notifications and the red dot follow this choice. */
+const TAKEN = [
+    'vragen' => 'Nieuwe vragen van bezoekers',
+    'inzendingen' => 'Ingestuurde recepten',
+    'kookclubs' => 'Aanvragen voor een kookclub',
+    'scannen' => 'Scans en gescande recepten',
+];
+
+/** The jobs in a stored list, unknown ones left out. */
+function taken_van(?string $lijst): array
+{
+    return array_values(array_intersect(explode(',', (string) $lijst), array_keys(TAKEN)));
+}
+
 /** What is waiting for the editors. */
 function werkvoorraad(): array
 {
     $tel = fn(string $sql) => (int) db()->query($sql)->fetchColumn();
+    try {
+        $clubs = (int) platform()->query("SELECT COUNT(*) FROM clubs WHERE status = 'aangevraagd'")->fetchColumn();
+    } catch (Throwable $e) {
+        $clubs = 0;
+    }
     return [
         'vragen' => $tel("SELECT COUNT(*) FROM vragen WHERE status = 'nieuw'"),
         'inzendingen' => $tel("SELECT COUNT(*) FROM inzendingen WHERE status = 'nieuw'"),
+        'kookclubs' => $clubs,
         'scans' => $tel("SELECT COUNT(*) FROM scans WHERE status = 'nieuw'"),
     ];
+}
+
+/** The number on the app icon for an editor: what waits in the jobs they look after. Scans are done on the computer, so they are left out. */
+function werk_voor(?string $taken, ?array $v = null): int
+{
+    $v ??= werkvoorraad();
+    $n = 0;
+    foreach (array_diff(taken_van($taken), ['scannen']) as $t) $n += $v[$t] ?? 0;
+    return $n;
 }
 
 /** Published recipes made from this scan: id => title. */
@@ -204,15 +233,21 @@ function push_melding(string $titel, string $tekst, string $pagina, string $beha
 {
     register_shutdown_function(function () use ($titel, $tekst, $pagina, $behalve) {
         try {
-            $q = db()->prepare('SELECT p.* FROM pushapparaten p JOIN gebruikers g ON g.id = p.gebruiker WHERE p.adres <> ?');
+            $q = db()->prepare('SELECT p.*, g.taken FROM pushapparaten p JOIN gebruikers g ON g.id = p.gebruiker WHERE p.adres <> ?');
             $q->execute([$behalve]);
-            $apparaten = $q->fetchAll();
+            // Only the editors who look after this kind of job; the rest is not bothered.
+            $apparaten = array_filter($q->fetchAll(), fn($a) => in_array($pagina, taken_van($a['taken']), true));
             if (!$apparaten) return;
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
             elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
             $v = werkvoorraad();
-            push_verstuur($apparaten, ['titel' => mb_substr($titel, 0, 100), 'tekst' => mb_substr($tekst, 0, 200), 'pagina' => $pagina, 'aantal' => $v['vragen'] + $v['inzendingen']]);
+            // The number on the app icon is each editor's own: grouped by what they look after.
+            $groepen = [];
+            foreach ($apparaten as $a) $groepen[$a['taken']][] = $a;
+            foreach ($groepen as $taken => $groep) {
+                push_verstuur($groep, ['titel' => mb_substr($titel, 0, 100), 'tekst' => mb_substr($tekst, 0, 200), 'pagina' => $pagina, 'aantal' => werk_voor((string) $taken, $v)]);
+            }
         } catch (Throwable $e) {
             error_log('[detsme push] ' . $e->getMessage());
         }
