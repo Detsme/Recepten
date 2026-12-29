@@ -12,6 +12,9 @@ RedirectMatch 301 ^/gerecht/.*$ /
 RedirectMatch 301 ^/index2\.htm$ /
 RedirectMatch 301 ^/recept/caramel-au-buerre-demi-sel/?$ /recept/caramel-au-beurre-demi-sel/
 
+# App-gegevens (pictogram en naam voor op het beginscherm)
+AddType application/manifest+json .webmanifest
+
 ErrorDocument 404 /404.html
 Options -Indexes
 DirectoryIndex index.html
